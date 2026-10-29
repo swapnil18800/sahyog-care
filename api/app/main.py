@@ -10,6 +10,8 @@ from .schemas import Booking,Question,UploadIntent,NoteAction,Draft,Symptom,Appo
 from .services import core,booking,records,scribe,directory as directory_service,handoff,patients,reception
 from .services.access import patient_access
 from .config import utc_now,STORAGE_BACKEND
+from .schemas import PreparationNote,PreparationAttachment,AppointmentPreparation,PatientOverview
+from .services import preparation
 app=FastAPI(title='Sahyog Care API',version='1.0.0')
 Actor=Annotated[dict,Depends(actor)]
 @app.middleware('http')
@@ -34,6 +36,16 @@ def directory(q:str='',specialty:str='',offset:int=0,limit:int=20):
 def reception_workspace(a:Actor,date:CalendarDate|None=None):return reception.workspace(a,date)
 @app.get('/api/v1/me')
 def me(a:Actor):return {'id':a['id'],'role':a['role'],'patients':patients.for_actor(a)}
+@app.get('/api/v1/patient/overview',response_model=PatientOverview)
+def patient_overview(a:Actor):return preparation.overview(a)
+@app.get('/api/v1/bookings/{id}/preparation',response_model=AppointmentPreparation)
+def appointment_preparation(id:str,a:Actor):return preparation.read(a,id)
+@app.put('/api/v1/bookings/{id}/preparation',response_model=AppointmentPreparation)
+def save_preparation(id:str,r:PreparationNote,a:Actor):return preparation.save(a,id,r)
+@app.post('/api/v1/bookings/{id}/documents',response_model=AppointmentPreparation)
+def share_document(id:str,r:PreparationAttachment,a:Actor):return preparation.attach(a,id,r.document_id)
+@app.get('/api/v1/bookings/{id}/documents/{document_id}/pages')
+def appointment_document_pages(id:str,document_id:str,a:Actor):return preparation.pages(a,id,document_id)
 @app.post('/api/v1/bookings',response_model=AppointmentOut)
 def create_booking(r:Booking,a:Actor):return booking.book(a,r)
 @app.get('/api/v1/bookings')

@@ -5582,7 +5582,7 @@
           "clinic-001"
         ],
         "created_at": "2026-10-28T12:00:00+05:30",
-        "credential_label": "General medicine \u00b7 Synthetic profile",
+        "credential_label": "Type 2 diabetes and hypothyroidism care",
         "display_name": "Dr Aarav Menon",
         "id": "doctor-001",
         "inherited_from": {
@@ -5601,7 +5601,8 @@
           "specialty-001"
         ],
         "synthetic": true,
-        "presentation_version": "mvp1.v1.2"
+        "presentation_version": "mvp1.v1.2",
+        "specialty": "Endocrinology"
       },
       {
         "active": true,
@@ -5609,7 +5610,7 @@
           "clinic-002"
         ],
         "created_at": "2026-10-28T12:00:00+05:30",
-        "credential_label": "General medicine \u00b7 Synthetic profile",
+        "credential_label": "Hypothyroidism and allergic rhinitis care",
         "display_name": "Dr Nisha Shah",
         "id": "doctor-002",
         "inherited_from": {
@@ -5628,7 +5629,8 @@
           "specialty-001"
         ],
         "synthetic": true,
-        "presentation_version": "mvp1.v1.2"
+        "presentation_version": "mvp1.v1.2",
+        "specialty": "Internal medicine"
       },
       {
         "active": true,
@@ -5636,7 +5638,7 @@
           "clinic-001"
         ],
         "created_at": "2026-10-28T12:00:00+05:30",
-        "credential_label": "General medicine \u00b7 Synthetic profile",
+        "credential_label": "Type 2 diabetes and hypertension care",
         "display_name": "Dr Meera Iyer",
         "id": "doctor-003",
         "inherited_from": {
@@ -5655,7 +5657,8 @@
           "specialty-001"
         ],
         "synthetic": true,
-        "presentation_version": "mvp1.v1.2"
+        "presentation_version": "mvp1.v1.2",
+        "specialty": "Internal medicine"
       },
       {
         "active": true,
@@ -5663,7 +5666,7 @@
           "clinic-002"
         ],
         "created_at": "2026-10-28T12:00:00+05:30",
-        "credential_label": "General medicine \u00b7 Synthetic profile",
+        "credential_label": "Hypertension and blood pressure care",
         "display_name": "Dr Rohan Deshmukh",
         "id": "doctor-004",
         "inherited_from": {
@@ -5682,7 +5685,8 @@
           "specialty-001"
         ],
         "synthetic": true,
-        "presentation_version": "mvp1.v1.2"
+        "presentation_version": "mvp1.v1.2",
+        "specialty": "Cardiology"
       },
       {
         "active": true,
@@ -5690,7 +5694,7 @@
           "clinic-001"
         ],
         "created_at": "2026-10-28T12:00:00+05:30",
-        "credential_label": "General medicine \u00b7 Synthetic profile",
+        "credential_label": "Type 2 diabetes and hypothyroidism care",
         "display_name": "Dr Ananya Sen",
         "id": "doctor-005",
         "inherited_from": {
@@ -5709,7 +5713,8 @@
           "specialty-001"
         ],
         "synthetic": true,
-        "presentation_version": "mvp1.v1.2"
+        "presentation_version": "mvp1.v1.2",
+        "specialty": "Endocrinology"
       },
       {
         "active": true,
@@ -5717,7 +5722,7 @@
           "clinic-002"
         ],
         "created_at": "2026-10-28T12:00:00+05:30",
-        "credential_label": "General medicine \u00b7 Synthetic profile",
+        "credential_label": "Allergic rhinitis care",
         "display_name": "Dr Kabir Sethi",
         "id": "doctor-006",
         "inherited_from": {
@@ -5736,7 +5741,8 @@
           "specialty-001"
         ],
         "synthetic": true,
-        "presentation_version": "mvp1.v1.2"
+        "presentation_version": "mvp1.v1.2",
+        "specialty": "Allergy and immunology"
       },
       {
         "active": false,
@@ -5744,7 +5750,7 @@
           "clinic-001"
         ],
         "created_at": "2026-10-28T12:00:00+05:30",
-        "credential_label": "General medicine \u00b7 Synthetic profile",
+        "credential_label": "Allergic rhinitis care",
         "display_name": "Dr Priya Nair",
         "id": "doctor-007",
         "inherited_from": {
@@ -5763,7 +5769,8 @@
           "specialty-001"
         ],
         "synthetic": true,
-        "presentation_version": "mvp1.v1.2"
+        "presentation_version": "mvp1.v1.2",
+        "specialty": "Allergy and immunology"
       },
       {
         "active": false,
@@ -5771,7 +5778,7 @@
           "clinic-002"
         ],
         "created_at": "2026-10-28T12:00:00+05:30",
-        "credential_label": "General medicine \u00b7 Synthetic profile",
+        "credential_label": "Hypertension and blood pressure care",
         "display_name": "Dr Vikram Joshi",
         "id": "doctor-008",
         "inherited_from": {
@@ -5790,7 +5797,8 @@
           "specialty-001"
         ],
         "synthetic": true,
-        "presentation_version": "mvp1.v1.2"
+        "presentation_version": "mvp1.v1.2",
+        "specialty": "Cardiology"
       }
     ],
     "slots": [

@@ -123,6 +123,8 @@ def check():
     if not checkpoint:private_write(checkpoint_path,json.dumps({'credentials':credential_digest,'config':config_digest,'booking_id':booking['id'],'upload_id':upload['id'],'signed_version':signed['version'],'signed_hash':signed['hash']}))
     from docker.check_scheduling import check_scheduling
     check_scheduling(c,tokens['patient@sahyog.demo'],passed)
+    from docker.check_preparation import check_preparation
+    check_preparation(c,tokens,upload['id'],passed)
     from docker.check_reception import check_reception
     check_reception(c,tokens,passed)
     from docker.check_registration import check_registration

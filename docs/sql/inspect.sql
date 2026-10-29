@@ -20,4 +20,7 @@ SELECT id,payload->>'title' AS title,payload->>'url' AS source_url FROM care.fix
 SELECT id,actor_id,display_name,created_at FROM care.patient_profiles ORDER BY created_at DESC LIMIT 10;
 SELECT id,patient_id,state,reason FROM care.documents ORDER BY created_at DESC LIMIT 10;
 SELECT encounter_id,version,payload->>'state' AS state,hash FROM care.note_versions ORDER BY created_at DESC LIMIT 10;
+-- Preparation metadata only: never print patient note text or attached page contents.
+SELECT appointment_id,version,char_length(note) AS note_characters,updated_at FROM care.appointment_preparations ORDER BY updated_at DESC LIMIT 20;
+SELECT ad.appointment_id,ad.document_id,ad.added_at,d.state FROM care.appointment_documents ad JOIN care.documents d ON d.id=ad.document_id ORDER BY ad.added_at DESC LIMIT 20;
 COMMIT;

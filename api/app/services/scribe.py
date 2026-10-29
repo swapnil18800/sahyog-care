@@ -28,7 +28,8 @@ def workspace(actor,id):
         note=latest(id,db)
         history=db.execute('select version,hash,actor_id,created_at from care.note_versions where encounter_id=%s order by version',(id,)).fetchall()
     audit(actor,'encounter_read',id)
-    return {'encounter':e,'transcript':fixture('transcripts',e['transcript_id']),'note':note,'history':history,'patient_display_name':fixture('patients',e['patient_id'])['display_name'],'mode':'deterministic_development_fixture_no_STT'}
+    from . import preparation
+    return {'encounter':e,'transcript':fixture('transcripts',e['transcript_id']),'note':note,'history':history,'patient_display_name':fixture('patients',e['patient_id'])['display_name'],'preparation':preparation.read(actor,e['appointment_id']),'mode':'deterministic_development_fixture_no_STT'}
 
 def draft(actor,id,scenario):
     active_encounter=encounter(actor,id)

@@ -2,6 +2,8 @@
 
 Local MVP for appointment booking, private medical records and clinician consultation review. It covers **type 2 diabetes, hypertension, hypothyroidism and allergic rhinitis** with natural fictional names, four medicine entries and 28 seeded records. Clinical sign-off and patient medication instructions remain withheld.
 
+The directory has eight clinicians: two each in endocrinology, cardiology, allergy and immunology, and internal medicine. Filter by specialty or search a condition. Each profile shows its care focus; internal medicine provides primary care across the four issues. These are fictional profiles. [Specialty scope and sources](docs/CLINICIAN_DIRECTORY.md).
+
 ## Start the application
 
 Install and start **Docker Desktop with Compose v2**, then run from this directory:
@@ -102,3 +104,13 @@ docker compose --env-file docker/compose.defaults up -d --wait
 Docker generates the internal Auth/database keys. No external or paid API keys are needed; model/OCR integrations are disabled.
 
 [Detailed setup/troubleshooting](docs/LOCAL_DOCKER.md) · [Verification evidence](docs/VERIFICATION.md) · [Architecture](docs/ARCHITECTURE.md)
+
+## Prepare for an appointment
+
+After booking, sign in as the patient and open **Overview**. Your next appointment appears with the clinician, clinic and live date/time, including appointments booked by reception.
+
+- Add questions or details under **A note for your doctor**, then choose **Save note**.
+- Choose **Add prescription PDF** to upload and share a supplied patient-owned PDF with that appointment (up to 1 MB each, five files). Processing status appears in the card; ready prescriptions can be opened there and remain in My records.
+- Saved preparation is visible to the assigned clinician. It is patient-reported information, separate from clinical notes, and sends no emergency message or notification. The linked clinician encounter displays it above the consultation transcript.
+
+Notes and attachment links persist in PostgreSQL. If there is no future appointment, Overview offers a booking link. This local MVP retains its supplied synthetic-file intake restriction; arbitrary PDFs and real patient records are not supported. SQL inspection: [PostgreSQL guide](docs/POSTGRES.md#patient-appointment-preparation).

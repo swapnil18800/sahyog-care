@@ -21,6 +21,8 @@
 |---|---|
 | `GET /directory?q=&specialty=&offset=&limit=` | Guest-safe fictional directory, slots, total; offset bounded, 50 maximum; no medical routing |
 | `GET /me`; `POST/GET /bookings` | Stable opaque IDs; booking request has patient, slot, idempotency key, optional front-desk override; `booked` result |
+| `GET /patient/overview` | Patient-only earliest future confirmed appointment, joined live clinician/clinic/time and saved preparation; includes reception-created bookings |
+| `GET/PUT /bookings/{id}/preparation`; `POST .../documents`; `GET .../documents/{document_id}/pages` | Patient-only edits until the appointment ends; optimistic note versions, five-attachment limit and idempotent links. Owning patient and assigned slot clinician may read; no general clinician access to the patient's record library |
 | `GET /patients/{id}/documents`; `GET /documents/{id}/pages` and `.../prescription` | Owned/consented pages only; original or uploaded document ID, 1-based page, exact mapped text |
 | `POST /uploads`; direct PUT; `POST /documents/{id}/complete` | Intent binds actor/patient/hash/size/MIME; received → validating → processing → ready/needs_review/rejected; local size cap 1 MB, storage reference for hosted |
 | `POST /questions` | Only bounded historical-status fact; citation `{document_id,page,start,end,quote}`; unsupported or clinician_handoff has no answer/citations |
@@ -35,6 +37,8 @@
 **Errors/traces:** stable `detail.code`; 401 identity, 403 scope, 409 contention/version/state, 410 expired local upload, 422 unsupported input, 429 quota, 503 dependency. Each response has a server-generated UUID `X-Trace-ID` and no-store cache policy. Failures retain client form state. Audit schema cannot carry raw question/record/transcript content. General API access logging is disabled in documented run command.
 
 `api/openapi.json` is the frozen machine contract; `web/lib/api-schema.d.ts` is generated. `web/lib/contracts.ts` adds domain presentation shapes for routes with flexible fixture payloads. Breaking changes require a new API version. No vector DB is required for the single exact fact capability.
+
+Appointment preparation uses `care.appointment_preparations` and `care.appointment_documents`, private RLS tables. Notes are patient-reported context, separate from `note_versions`, supplied transcripts and medication instructions. The linked clinician workspace displays preparation separately. Frontend `lib/upload.ts` shares the private intake procedure between Overview and My records. Browser drafts stay in memory until explicitly saved; background overview refresh pauses while changes or upload retries are pending. Audit entries contain action/resource metadata, never note text or document pages.
 
 Public email registration always resolves to a new patient actor and private profile after provider verification. `care.ensure_patient_actor(uuid)` serializes first access, returns existing actor mappings unchanged, and has no role/scope inputs. Browser roles have no execution privilege. Public users never inherit fixture patient scopes. Staff provisioning refuses public-email reassignment.
 

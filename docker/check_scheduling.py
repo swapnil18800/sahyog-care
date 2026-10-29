@@ -11,6 +11,30 @@ def check_scheduling(client,headers,passed):
     slots=[s for d in directory['items'] for s in d['slots']]
     assert slots and all(datetime.fromisoformat(s['starts_at'])>now+timedelta(minutes=14) for s in slots)
     assert all(d['slots'] for d in directory['items'])
+    expected={'Endocrinology','Cardiology','Allergy and immunology','Internal medicine'}
+    assert {d['specialty'] for d in directory['items']}==expected
+    for specialty in expected:
+        matching=client.get('/directory',params={'specialty':specialty}).json()['items']
+        assert len(matching)==2 and all(d['specialty']==specialty for d in matching)
+        identifier=matching[0]['specialty_ids'][0]
+        assert identifier!='specialty-001'
+        assert {d['id'] for d in client.get('/directory',params={'specialty':identifier}).json()['items']}=={d['id'] for d in matching}
+    assert client.get('/directory',params={'specialty':'unknown-specialty'}).json()['items']==[]
+    for condition in ['diabetes','hypertension','hypothyroidism','allergic rhinitis']:
+        assert client.get('/directory',params={'q':condition}).json()['items']
+    # Setup upgrades old defaults but cannot overwrite an operator's specialty.
+    import json
+    from pathlib import Path
+    from api.app.services.scheduling import seed_operational
+    tables=json.loads(Path('api/seed.json').read_text())['tables']
+    with transaction() as db:
+        with db.transaction(force_rollback=True):
+            db.execute("update care.doctors set specialty='General medicine',credential_label='General medicine' where id='doctor-001'")
+            db.execute("update care.doctors set specialty='Operator specialty',credential_label='Operator focus' where id='doctor-008'")
+            seed_operational(db,tables)
+            assert db.execute("select specialty from care.doctors where id='doctor-001'").fetchone()['specialty']=='Endocrinology'
+            assert db.execute("select specialty,credential_label from care.doctors where id='doctor-008'").fetchone()=={'specialty':'Operator specialty','credential_label':'Operator focus'}
+    passed('four relevant clinician specialties, correct name/ID filtering and condition search; generic-default upgrade preserves operator edits')
     with transaction() as db:
         assert db.execute('select count(*) as n from care.clinical_cases').fetchone()['n']==4
         assert db.execute('select count(*) as n from care.pharmacy_catalog').fetchone()['n']==4

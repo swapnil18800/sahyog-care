@@ -139,3 +139,26 @@ TypeScript and the production build pass. The immutable v1/v1.1 manifest checks 
 The Auth gateway now returns the exact matching allowed origin for `http://localhost:3000` and `http://127.0.0.1:3000`, with Vary: Origin. Other origins receive no CORS grant. Forced localhost redirects are removed; either supported app hostname can be used directly. Local Auth redirect allowlists include both hosts.
 
 **PASSED:** real signup and password login from each Origin; signup OPTIONS preflight with the SDK header set; exactly one matching Access-Control-Allow-Origin on the signup response; untrusted-origin preflight lacks a CORS grant. Full scheduling/records/clinical gate/signup checks also pass after a volume-preserving force recreation. [Current results](cors-check.txt). Chrome opens the signup page at localhost without redirect. README now covers start/update commands, accounts, signup, live time, four-condition scope, Postgres inspection and restart/data preservation.
+
+
+## Clinician specialty alignment — 29 October 2026
+
+**PASSED:** `docker compose --env-file docker/compose.defaults run --rm check` on the updated running stack. Added checks cover two clinicians in each of four specialties, filtering by actual specialty name and identifier, unknown-specialty empty results, searches for all four active conditions, upgrade of old generic defaults, and preservation of operator-edited specialty/focus values. The complete existing booking, reception, records, signup and clinical-gate checks also passed.
+
+**PASSED:** TypeScript, Next.js production build, `git diff --check`, and immutable manifest preservation (v1: 103; v1.1: 174 files). No clinical records, historic citations or appointments were rewritten.
+
+Chrome verified Endocrinology filtering returns Aarav Menon and Ananya Sen, and allergic-rhinitis search returns Nisha Shah, Kabir Sethi and Priya Nair. Screenshots inspected at [390×844](screenshots/specialties-390.png), [768×1024](screenshots/specialties-768.png), [1280×800](screenshots/specialties-1280.png), [1366×768](screenshots/specialties-1366.png) and [1440×900](screenshots/specialties-1440.png); no horizontal overflow. The [mobile card](screenshots/specialties-mobile-card.png) shows readable specialty/focus text and slots. Browser viewport emulation only.
+
+Scope, source references and profile assignments: [Clinician directory](CLINICIAN_DIRECTORY.md). README and PostgreSQL inspection queries are updated. Direct booking remains independent of the unapproved symptom-routing feature.
+
+## Patient next appointment and preparation — 29 October 2026
+
+**PASSED:** the [running-stack suite](appointment-preparation-check.txt) and [fresh empty-volume Docker installation](docker-fresh-check.txt). The new checks cover earliest future appointment ordering, reception-created bookings, a private new patient's empty overview and first booking, durable notes, concurrent revision conflict, expired appointment write denial, idempotent prescription links, exact assigned-clinician page access, foreign-patient attachment denial, staff/caregiver/unassigned-clinician denials and browser-role/RLS restrictions. Existing booking, records, scribe, signup and reception checks remain passing.
+
+**PASSED:** TypeScript and Next.js production build; v1 (103 files) and v1.1 (174 files) immutable manifest checks. A save failure found during initial verification was corrected by serializing preparation writes with an advisory lock; the runtime role still cannot update booked appointment rows.
+
+Authenticated Chrome saved an authored patient note and confirmed its exact text after reload. The next appointment's clinician, specialty, clinic, date and time came from the running API. Inspected [390×844](screenshots/patient-overview-390.png), [768×1024](screenshots/patient-overview-768.png), [1280×800](screenshots/patient-overview-1280.png), [1366×768](screenshots/patient-overview-1366.png) and [1440×900](screenshots/patient-overview-1440.png), with no horizontal overflow. Also inspected [mobile preparation controls](screenshots/patient-overview-mobile-preparation.png) and the [complete overview](screenshots/patient-overview-complete.png). This is Chrome viewport emulation, not real-device or full screen-reader certification.
+
+**Browser file selection blocked:** the native chooser opened from the overview, but the extension's disabled “Allow access to file URLs” setting rejected automated file selection. No browser permission was changed. Real HTTP upload, independent worker processing, appointment attachment/retry and patient/assigned-clinician page retrieval passed; a completed browser upload is not claimed. The supplied patient-owned synthetic PDF restriction remains in force.
+
+README, architecture and PostgreSQL guides include the preparation flow, ownership and metadata-only inspection queries. No clinical approval, new patient medication instructions or notification delivery is introduced. Changes remain unstaged and uncommitted.

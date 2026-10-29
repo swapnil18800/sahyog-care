@@ -18,7 +18,8 @@ def projection():
     # Projection retains hashes/IDs, excludes raw source_map and reserved evaluation.
     from scripts.app.curated_dataset import apply
     from scripts.app.clinical_history import apply_history
-    return apply_history(apply({'source_version':'mvp1.v1.1','source_manifest_sha256':hashlib.sha256((SOURCE/'manifest.json').read_bytes()).hexdigest(),'tables':out}))
+    from scripts.app.clinician_directory import apply_directory
+    return apply_directory(apply_history(apply({'source_version':'mvp1.v1.1','source_manifest_sha256':hashlib.sha256((SOURCE/'manifest.json').read_bytes()).hexdigest(),'tables':out})))
 if __name__=='__main__':
     target=ROOT/'api/seed.json'; target.write_text(json.dumps(projection(),indent=2)+'\n')
     print('Wrote explicit development projection:',target.relative_to(ROOT))

@@ -5,7 +5,10 @@ def seed_operational(db,tables):
     for clinic in tables['clinics']:
         db.execute('insert into care.clinics(id,name,time_zone) values(%s,%s,%s) on conflict do nothing',(clinic['id'],clinic['name'],clinic['time_zone']))
     for index,doctor in enumerate(tables['doctors']):
-        created=db.execute('insert into care.doctors(id,clinic_id,display_name,specialty,languages,credential_label) values(%s,%s,%s,%s,%s,%s) on conflict do nothing returning id',(doctor['id'],tables['clinics'][index%2]['id'],doctor['display_name'],'General medicine',doctor['languages'],'General medicine')).fetchone()
+        created=db.execute('insert into care.doctors(id,clinic_id,display_name,specialty,languages,credential_label) values(%s,%s,%s,%s,%s,%s) on conflict do nothing returning id',(doctor['id'],tables['clinics'][index%2]['id'],doctor['display_name'],doctor['specialty'],doctor['languages'],doctor['credential_label'])).fetchone()
+        # Upgrade only the previous generic defaults. Preserve operator-edited
+        # specialties, names, hours and every booked slot on subsequent setup.
+        db.execute("update care.doctors set specialty=%s,credential_label=%s where id=%s and specialty='General medicine' and credential_label='General medicine'",(doctor['specialty'],doctor['credential_label'],doctor['id']))
         if created:
             for weekday in range(1,7):
                 for start,end in [('09:00','12:00'),('14:00','17:00')]:

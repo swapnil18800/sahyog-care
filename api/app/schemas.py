@@ -65,3 +65,34 @@ class ReceptionWorkspace(BaseModel):
     patients: list[ReceptionPatient]
     appointments: list[ReceptionAppointment]
     truncated: bool
+
+class PreparationNote(Input):
+    note: str = Field(max_length=2000)
+    expected_version: int = Field(ge=0)
+class PreparationAttachment(Input):
+    document_id: str = Field(min_length=1,max_length=100)
+class PreparationDocument(BaseModel):
+    id: str
+    state: str
+    page_count: int
+    added_at: datetime
+class AppointmentPreparation(BaseModel):
+    appointment_id: str
+    note: str
+    version: int
+    updated_at: datetime | None
+    documents: list[PreparationDocument]
+class UpcomingAppointment(BaseModel):
+    id: str
+    patient_id: str
+    patient_name: str
+    doctor_name: str
+    specialty: str
+    clinic_name: str
+    time_zone: str
+    starts_at: datetime
+    ends_at: datetime
+    preparation: AppointmentPreparation
+class PatientOverview(BaseModel):
+    server_now: datetime
+    appointment: UpcomingAppointment | None

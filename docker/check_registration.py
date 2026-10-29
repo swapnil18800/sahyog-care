@@ -40,6 +40,7 @@ def check_registration(settings,client,passed):
     rejected=httpx.options(auth+'/signup',headers={'Origin':'http://untrusted.example','Access-Control-Request-Method':'POST'},timeout=15)
     assert 'access-control-allow-origin' not in rejected.headers
     assert other_pid!=pid
+    assert client.get('/patient/overview',headers=headers).json()['appointment'] is None
     assert client.get('/patients/'+pid+'/documents',headers=headers).json()=={'items':[]}
     for path in ['/documents/document-001/pages','/audit','/encounters/encounter-001','/patients/'+pid+'/documents']:
         assert client.get(path,headers=other).status_code==403
@@ -58,6 +59,9 @@ def check_registration(settings,client,passed):
     assert client.post('/bookings',json={**body,'patient_id':'patient-001'},headers=headers).status_code==403
     assert client.post('/bookings',json={**body,'front_desk_override':True},headers=headers).status_code==403
     booked=client.post('/bookings',json=body,headers=headers);assert booked.status_code==200,'New patient booking failed'
+    overview=client.get('/patient/overview',headers=headers).json()['appointment']
+    assert overview['id']==booked.json()['id'] and overview['patient_id']==pid
+    assert client.get('/patient/overview',headers=other).json()['appointment'] is None
     assert client.post('/bookings',json=body,headers=headers).json()['id']==booked.json()['id']
     assert client.post('/bookings',json={**body,'patient_id':other_pid},headers=other).status_code==409
     assert client.post('/bookings',json={**body,'idempotency_key':str(uuid.uuid4())},headers=headers).status_code==409

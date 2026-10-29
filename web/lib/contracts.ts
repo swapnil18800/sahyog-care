@@ -9,6 +9,10 @@ export type Page={document_id:string;page:number;text:string};
 export type Evidence={quote:string;turn_id:string;start:number;end:number};
 export type Field={value:string;evidence:Evidence;clinician_edit?:boolean};
 export type Note={version:number;state:string;soap:Record<string,Field>;medicine_drafts:{name:{value:string;evidence:Evidence};timing:unknown;duration:unknown}[];warnings:string[];stock_flag:string;hash?:string;notification_state:string};
-export type Workspace={patient_display_name:string;encounter:{patient_id:string;appointment_id:string};transcript:{turns:{id:string;speaker:string;text:string}[]};note:Note|null;history:{version:number;hash:string}[]};
+export type Workspace={preparation:AppointmentPreparation;patient_display_name:string;encounter:{patient_id:string;appointment_id:string};transcript:{turns:{id:string;speaker:string;text:string}[]};note:Note|null;history:{version:number;hash:string}[]};
 
 export type ReceptionWorkspace=components['schemas']['ReceptionWorkspace'];
+
+export type PatientOverview=components['schemas']['PatientOverview'];
+export type UpcomingAppointment=components['schemas']['UpcomingAppointment'];
+export type AppointmentPreparation=components['schemas']['AppointmentPreparation'];

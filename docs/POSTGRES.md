@@ -60,7 +60,7 @@ Auth/password hashes are in the separate `auth` schema. This guide never selects
 
 ```sql
 SELECT id,name,time_zone FROM care.clinics ORDER BY id;
-SELECT id,display_name,specialty,clinic_id,languages,active
+SELECT id,display_name,specialty,credential_label AS care_focus,clinic_id,languages,active
 FROM care.doctors ORDER BY id;
 SELECT id,doctor_id,weekday,starts_local,ends_local,slot_minutes,active
 FROM care.doctor_schedules ORDER BY doctor_id,weekday,starts_local;
@@ -69,6 +69,14 @@ SELECT clock_timestamp() AS current_utc,
 ```
 
 The default schedule is Monday–Saturday, 09:00–12:00 and 14:00–17:00 IST, with 30-minute appointments. These are editable database rows. `care.refresh_slots()` fills the next seven calendar days and enforces a 15-minute booking lead time. The worker refreshes every minute; directory requests refresh too. The API and DB use the actual current time; no frozen clock participates in booking or consent checks. The browser refreshes availability every 30 seconds and when its tab becomes visible.
+
+Specialty and `credential_label` (the displayed care focus, not a verified qualification) are read from `care.doctors`. There are two default profiles in each of endocrinology, cardiology, allergy and immunology, and internal medicine. Setup upgrades only rows still carrying both old `General medicine` defaults; operator-edited specialties and focus text survive setup. See [scope and sources](CLINICIAN_DIRECTORY.md).
+
+```sql
+SELECT specialty,count(*) FROM care.doctors WHERE active GROUP BY specialty ORDER BY specialty;
+SELECT id,display_name,specialty,credential_label FROM care.doctors
+WHERE specialty='Endocrinology' ORDER BY id;
+```
 
 ## Inspect current availability and bookings
 
@@ -218,3 +226,31 @@ ORDER BY created_at DESC LIMIT 20;
 ```
 
 No new table or automatic patient-scope expansion is introduced. The API projects administrative columns from the existing appointment/slot/directory tables. Assisted-booking audit attribution derives from the verified actor role, including when a client omits the override flag. A same-key retry preserves the original booking and does not append duplicate booking events.
+
+## Patient appointment preparation
+
+The overview selects the earliest future confirmed booking for the verified patient's permitted IDs, including reception-created appointments. All dates come from the slot and clinic rows. Two additional private tables keep preparation separate from clinical notes:
+
+| Table | Purpose |
+|---|---|
+| `care.appointment_preparations` | One patient-reported note per appointment; up to 2,000 characters, explicit revision and save time |
+| `care.appointment_documents` | Up to five explicitly shared uploaded documents per appointment; retries do not duplicate a link |
+
+```sql
+\d care.appointment_preparations
+\d care.appointment_documents
+-- Metadata-only inspection; deliberately avoid printing note text or page contents.
+SELECT a.id,a.patient_id,d.display_name AS clinician,s.starts_at,p.version,
+       char_length(p.note) AS note_characters,p.updated_at
+FROM care.appointments a
+JOIN care.slots s ON s.id=a.slot_id
+JOIN care.doctors d ON d.id=s.doctor_id
+LEFT JOIN care.appointment_preparations p ON p.appointment_id=a.id
+ORDER BY s.starts_at,a.id;
+SELECT ad.appointment_id,ad.document_id,ad.added_at,d.state
+FROM care.appointment_documents ad
+JOIN care.documents d ON d.id=ad.document_id
+ORDER BY ad.added_at DESC;
+```
+
+Only the owning patient may save notes or attach a document, and only before the appointment ends. The patient and assigned slot clinician can read the preparation and attached ready pages. Staff, caregivers and other patients/clinicians are denied. Browser database roles have no grants; the API enforces the appointment and patient scope. Notes never enter general logs, the supplied transcript, clinical note versions or medication instructions. Conflicting note saves return 409 and preserve the browser draft until the patient reloads the latest revision. Uploaded files retain the existing private intake, integrity and fixture-only limitations.

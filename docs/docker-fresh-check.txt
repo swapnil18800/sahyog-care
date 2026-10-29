@@ -9,9 +9,12 @@ PASS: private volume upload processed by the running independent worker with cit
 PASS: linked SOAP evidence, edit/version/sign/reject, assignment and medication publication gates
 PASS: metadata audit, handoff-only symptoms and blocked public admin API
 PASS: Next.js API proxy, browser Auth CORS and server-side session cookie validation
+PASS: four relevant clinician specialties, correct name/ID filtering and condition search; generic-default upgrade preserves operator edits
 PASS: live DB clock, future slots, relational directory edits, schedule changes/restoration and persistent manual blocks
 PASS: expired-slot rejection, concurrent unique slot claim, overlapping-time denial and booked-slot disappearance from the directory
 PASS: exactly four clinical cases, four pharmacy entries and 28 patient records; new history citation resolves
+PASS: patient next-appointment ordering includes reception bookings; durable notes, optimistic concurrency and finished-appointment boundaries
+PASS: appointment-only prescription sharing and idempotent attachment; assigned clinician reads, foreign/staff/caregiver denials and private RLS
 PASS: reception-only roster, assigned-patient lookup and daily self/staff booking visibility; other roles and foreign patients denied
 PASS: assisted booking, same-key retry, claimed-slot rejection and actor-derived reception audit; clinical content remains inaccessible
 PASS: signup preflight, actual registration and password login work from localhost and 127.0.0.1; untrusted origin receives no CORS grant

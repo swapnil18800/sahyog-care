@@ -9,8 +9,9 @@ def browse(q='',specialty='',offset=0,limit=20):
         slots=db.execute("select s.id,s.doctor_id,s.clinic_id,s.starts_at,s.ends_at from care.slots s join care.doctors d on d.id=s.doctor_id where s.status='available' and d.active and s.starts_at>clock_timestamp()+interval '15 minutes' and not exists(select 1 from care.appointments a join care.slots booked on booked.id=a.slot_id where booked.doctor_id=s.doctor_id and booked.starts_at<s.ends_at and booked.ends_at>s.starts_at) order by s.starts_at,s.id").fetchall()
     out=[]
     for doctor in doctors:
-        if q.lower() not in (doctor['display_name']+' '+doctor['specialty']).lower():continue
-        if specialty and specialty not in [doctor['specialty'],'specialty-001']:continue
-        out.append({**doctor,'specialty_ids':['specialty-001'],'slots':[s for s in slots if s['doctor_id']==doctor['id']]})
+        specialty_id='specialty-'+'-'.join(doctor['specialty'].lower().split())
+        if q.lower() not in ' '.join(doctor[k] for k in ['display_name','specialty','credential_label','clinic_name']).lower():continue
+        if specialty and specialty not in [doctor['specialty'],specialty_id]:continue
+        out.append({**doctor,'specialty_ids':[specialty_id],'slots':[s for s in slots if s['doctor_id']==doctor['id']]})
     linked=next((s['id'] for s in slots if s['doctor_id']=='doctor-003'),None)
     return {'items':out[offset:offset+limit],'total':len(out),'next_offset':offset+limit if offset+limit<len(out) else None,'server_now':now.isoformat(),'time_zone':'Asia/Kolkata','linked_slot_id':linked}
