@@ -1,0 +1,8 @@
+# Optional isolated verification stack: no host ports, separate project/volumes.
+services:
+  gateway:
+    ports: !reset []
+  api:
+    ports: !reset []
+  web:
+    ports: !reset []

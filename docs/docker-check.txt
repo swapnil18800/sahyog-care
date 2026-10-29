@@ -1,0 +1,14 @@
+Command: docker compose --env-file docker/compose.defaults run --rm check
+After a complete down/up cycle; volumes retained.
+PASS: 9 saved local accounts sign in with their persisted passwords
+PASS: default passwords, provider subjects and local signing/database keys survived restart unchanged
+PASS: guest/auth/role/patient boundaries and active versus expired caregiver consent
+PASS: previous booking, uploaded bytes/page mapping and immutable signed-note hash survived restart
+PASS: linked booking, same-key retry, foreign key reuse and claimed slot denial
+PASS: owned factual answer resolves to its exact page span; dose advice withheld
+PASS: private volume upload processed by the running independent worker with cited fixture fields
+PASS: linked SOAP evidence, edit/version/sign/reject, assignment and medication publication gates
+PASS: metadata audit, handoff-only symptoms, disabled public signup and blocked public admin API
+PASS: Next.js API proxy, browser Auth CORS and server-side session cookie validation
+All Docker checks passed. Test keys/passwords were not printed.
+Result: PASSED

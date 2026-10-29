@@ -1,0 +1,62 @@
+{
+  "schema_version": "mvp1.v1.2",
+  "synthetic": true,
+  "clinical_approved": false,
+  "review_status": "needs_clinician_review",
+  "authored_at": "2026-10-29",
+  "patients": [
+    {"id":"patient-001","display_name":"Arjun Rao","age_years":46,"sex":"male","case_ids":["case-101","case-102"]},
+    {"id":"patient-002","display_name":"Kavya Menon","age_years":34,"sex":"female","case_ids":["case-103","case-104"]}
+  ],
+  "doctors": ["Dr Aarav Menon","Dr Nisha Shah","Dr Meera Iyer","Dr Rohan Deshmukh","Dr Ananya Sen","Dr Kabir Sethi","Dr Priya Nair","Dr Vikram Joshi"],
+  "clinics": ["Sahyog Care Indiranagar","Sahyog Care Jayanagar"],
+  "cases": [
+    {
+      "id":"case-101","patient_id":"patient-001","condition":"Type 2 diabetes mellitus","clinician":"Dr Meera Iyer","visit_date":"2026-10-20",
+      "history":"Established type 2 diabetes; routine follow-up. No vomiting, weight loss or acute illness reported in this authored visit.",
+      "observations":["HbA1c: 7.2%","Fasting plasma glucose: 132 mg/dL","Creatinine: 0.9 mg/dL","eGFR: 98 mL/min/1.73 m2"],
+      "medicine_id":"medicine-metformin-ir-500","generic":"Metformin hydrochloride","strength":"500 mg","form":"immediate-release tablet","recorded_schedule":"One tablet twice daily with meals","recorded_duration":"Ongoing; review at next visit",
+      "follow_up":"HbA1c and renal function review planned; no automatic dose change.",
+      "review_checks":["Confirm renal function, tolerability and other medicines.","Historical treatment example; not a complete diabetes guideline or patient-specific recommendation."],
+      "source_ids":["icmr-diabetes","nhs-metformin","label-metformin"]
+    },
+    {
+      "id":"case-102","patient_id":"patient-001","condition":"Essential hypertension","clinician":"Dr Meera Iyer","visit_date":"2026-10-20",
+      "history":"Established hypertension, recorded at previous visits; medication reconciliation during a routine follow-up.",
+      "observations":["Seated blood pressure: 134/82 mmHg","Pulse: 76 beats/min","No ankle swelling reported","No acute chest pain or breathlessness reported"],
+      "medicine_id":"medicine-amlodipine-5","generic":"Amlodipine","strength":"5 mg","form":"tablet","recorded_schedule":"One tablet once daily","recorded_duration":"Ongoing; review at next visit",
+      "follow_up":"Blood pressure log and tolerance review planned; no automatic titration.",
+      "review_checks":["Review blood pressure trend, oedema, hepatic history and interacting medicines.","A single blood pressure does not establish a diagnosis."],
+      "source_ids":["nhm-hypertension","nhs-amlodipine"]
+    },
+    {
+      "id":"case-103","patient_id":"patient-002","condition":"Primary hypothyroidism","clinician":"Dr Nisha Shah","visit_date":"2026-10-21",
+      "history":"Established primary hypothyroidism on a previously titrated maintenance dose. Routine laboratory review; no new symptoms recorded.",
+      "observations":["TSH: 2.4 mIU/L (local illustrative interval 0.4-4.0)","Free T4: 1.2 ng/dL (local illustrative interval 0.8-1.8)","Pregnancy: denied in this authored encounter","No known cardiac disease recorded"],
+      "medicine_id":"medicine-levothyroxine-50","generic":"Levothyroxine sodium","strength":"50 micrograms","form":"tablet","recorded_schedule":"One tablet once daily, 30-60 minutes before breakfast","recorded_duration":"Long-term maintenance; laboratory review planned",
+      "follow_up":"TSH review and medication reconciliation planned; dose is individualised, not an initiation rule.",
+      "review_checks":["Review thyroid results, pregnancy status, cardiac history, formulation and interactions.","50 micrograms is an authored established dose, not a universally appropriate starting dose."],
+      "source_ids":["nhs-levothyroxine","nice-thyroid"]
+    },
+    {
+      "id":"case-104","patient_id":"patient-002","condition":"Seasonal allergic rhinitis","clinician":"Dr Nisha Shah","visit_date":"2026-10-21",
+      "history":"Seasonal sneezing, itchy eyes and clear nasal discharge. No wheeze, fever, facial swelling or breathing difficulty recorded in this authored visit.",
+      "observations":["Temperature: 36.7 C","Oxygen saturation: 99% on room air","eGFR: 102 mL/min/1.73 m2","No known drug allergies reported; not independently verified"],
+      "medicine_id":"medicine-cetirizine-10","generic":"Cetirizine hydrochloride","strength":"10 mg","form":"tablet","recorded_schedule":"One tablet once daily during symptomatic exposure","recorded_duration":"Not specified in source; clinician review required",
+      "follow_up":"Symptom and tolerability review planned; duration remains unresolved.",
+      "review_checks":["Review kidney function, sedation risk, pregnancy status and symptom severity.","No antibiotics or automatic asthma/anaphylaxis clearance are inferred."],
+      "source_ids":["nhs-cetirizine","nhs-cetirizine-dose"]
+    }
+  ],
+  "sources": [
+    {"id":"icmr-diabetes","title":"ICMR Standard Treatment Workflow: Type 2 Diabetes","url":"https://www.icmr.gov.in/icmrobject/uploads/STWs/1726567245_diabetes_mellitus_type_2.pdf","supports":"Indian diabetes workflow context; not approval of the authored case."},
+    {"id":"nhm-hypertension","title":"NHM Training Module for Medical Officers: management of hypertension","url":"https://nhm.gov.in/New-Update-2025-26/Whats-new/NCD-Medical-Officers.pdf","supports":"Hypertension medicines, amlodipine example and oedema review."},
+    {"id":"nhs-metformin","title":"NHS: Metformin","url":"https://www.nhs.uk/medicines/metformin/","supports":"Type 2 diabetes indication, administration with food and monitoring."},
+    {"id":"label-metformin","title":"DailyMed: metformin hydrochloride tablet label","url":"https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=8c1848f9-c113-4552-b6ef-715e72630ad9","supports":"Immediate-release 500 mg twice-daily adult label example and renal restrictions; US product label, not an Indian prescription."},
+    {"id":"nhs-amlodipine","title":"NHS: Amlodipine","url":"https://www.nhs.uk/medicines/amlodipine/","supports":"Hypertension indication and once-daily administration."},
+    {"id":"nhs-levothyroxine","title":"NHS: Levothyroxine","url":"https://www.nhs.uk/medicines/levothyroxine/","supports":"Hypothyroidism indication, individualised dosing, timing and thyroid monitoring."},
+    {"id":"nice-thyroid","title":"NICE NG145: Thyroid disease recommendations","url":"https://www.nice.org.uk/guidance/ng145/chapter/Recommendations","supports":"Levothyroxine treatment and review context; UK guidance, not Indian approval."},
+    {"id":"nhs-cetirizine","title":"NHS: Cetirizine","url":"https://www.nhs.uk/medicines/cetirizine/","supports":"Allergic rhinitis symptom treatment and sedation considerations."},
+    {"id":"nhs-cetirizine-dose","title":"NHS: How and when to take cetirizine","url":"https://www.nhs.uk/medicines/cetirizine/how-and-when-to-take-cetirizine/","supports":"10 mg adult dose example, renal adjustment caveat and variable duration."}
+  ]
+}

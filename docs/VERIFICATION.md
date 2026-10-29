@@ -1,0 +1,131 @@
+# Implementation verification — 29 October 2026
+
+Closed synthetic workflow evidence only. Structural dataset validation, application checks, model/OCR metrics, clinical review and production readiness remain distinct.
+
+## Docker-first local setup update
+
+The Docker recipe supersedes the earlier multi-terminal/Supabase-CLI startup path below. The original app evidence is retained as historical evidence, not relabeled as a Docker run.
+
+| Outcome | Result | Evidence |
+|---|---|---|
+| Clean install with empty, isolated Docker volumes | **PASSED** | `python3 docker/verify_fresh.py`; all servers healthy; eight accounts automatically created; full real-auth/API journey passed; disposable project removed. [Redacted results](docker-fresh-check.txt) |
+| Single-command startup | **PASSED** | `docker compose --env-file docker/compose.defaults up --build -d --wait`; PostgreSQL, Auth, gateway, API, worker and production Next.js server, with successful bootstrap/setup dependencies |
+| Default accounts and permissions | **PASSED** | Eight default identities: patient, foreign patient, active/expired caregiver, assigned/unassigned clinician, front desk and metadata auditor. Login, ownership, consent, assignment and role checks passed |
+| Custom account creation | **PASSED** | Documented `accounts create --role patient --email setup-check@sahyog.demo`; generated credentials saved; custom account signed in, giving nine saved accounts on this machine |
+| Restart persistence | **PASSED** | Volume-preserving `down`/`up`; original keys, default passwords/subjects, booking, uploaded page mapping and immutable signed-note hash unchanged. [Redacted results](docker-check.txt) |
+| Complete running Docker journey | **PASSED** | `run --rm check`: idempotent/stale booking, exact citations, dose refusal, real private-volume upload/running worker, SOAP source evidence/edit/sign/reject, doctor assignment and patient medication withholding |
+| Browser-facing auth/proxy wiring | **PASSED** | Local Auth CORS preflight, server-side auth cookie validation over the internal gateway, public-key-as-user denial, protected request through Next.js proxy |
+| No external keys/manual configuration | **PASSED** | Bootstrap generates per-machine local credentials; no hosted provider account or model/OCR key required. Only public client configuration enters web build; private values stay in Docker volumes |
+| Existing dataset preservation | **PASSED** | Read-only manifest checks: v1 103 entries, v1.1 174 entries; no dataset regeneration |
+
+Credentials were not printed during verification or committed. The human-only `accounts list` command intentionally displays passwords privately in the operator's terminal. The README lists all default emails/flows and the custom-account command. Local setup specifics and the provider-only versus machine-local storage change are documented in [LOCAL_DOCKER.md](LOCAL_DOCKER.md).
+
+The initial worker permission failure was corrected using PostgreSQL 16 role membership with explicit `INHERIT TRUE`; the final fresh-install and running-worker tests pass under the ordinary runtime role. Account-tool command arguments were corrected and verified through actual custom account creation. TypeScript checks and the production web build pass with Docker-generated public config. No hosted, clinical, OCR or speech-recognition gate is promoted by these local results.
+
+## Public patient signup update
+
+Patient registration supersedes the original disabled-public-signup policy at the user's request. Local-only hosting and synthetic/clinical boundaries remain unchanged.
+
+| Outcome | Result | Evidence and limits |
+|---|---|---|
+| Real public signup | **PASSED** | Public gateway signup returns a local session; concurrent first `/me` requests create exactly one patient profile. Duplicate signup refuses an existing email and leaves its original login working |
+| Private patient scope | **PASSED** | Two independent public accounts get different UUID patient IDs and empty records. Demo documents, other patient records, audit, clinician encounters, demo-patient booking and front-desk overrides are denied |
+| Role spoofing / operator collision | **PASSED** | Signup metadata and later metadata updates cannot grant roles or patient scope; spoofed app metadata cannot set the trusted operator marker; operator provisioning refuses a public email; browser DB roles cannot execute registration SQL |
+| Public patient booking | **PASSED** | New UUID profile books an available slot; same-key retry returns the same appointment; another patient cannot reuse the key; claimed-slot retry with a new key returns 409 |
+| Fresh Docker install | **PASSED** | Updated [fresh-install report](docker-fresh-check.txt) includes public signup and existing eight-account demo journeys |
+| Restart persistence | **PASSED** | After rebuilding/restarting services without removing volumes, the real public Auth identity, private profile and booking remain; the original nine operator accounts still sign in with unchanged credentials |
+| Browser UI | **PASSED** | Chrome signup inspected at actual 390×844, 768×1024, 1366×768, 1440×900 and 1920×1080 viewports; no horizontal overflow. Guest slot selection survives signup/sign-in navigation and page reload. [Screenshot](screenshots/signup-1440.png). Account submission/booking correctness verified through live Auth/API checks |
+| Developer checks | **PASSED** | TypeScript check, production Next.js build, Python compilation, OpenAPI regeneration; immutable v1 103 / v1.1 174 manifest hashes preserved |
+
+The legacy Supabase-CLI acceptance source was updated to expect patient signup but that full legacy suite was not rerun for this change. Current runtime evidence comes from Docker's live checks. Public test credentials were generated in checker memory, never printed or stored in the operator account file. Email delivery/ownership verification and password recovery are absent locally; no hosted exposure or clinical readiness is claimed.
+
+## Natural names and curated clinical records — v1.2
+
+The active application projection now uses Arjun Rao, Kavya Menon and eight named fictional clinicians, with General medicine directory labels. Repeated demo labels are removed from active screens; a clear synthetic-training / no-clinical-use footer remains. Login identifiers and permissions are preserved.
+
+| Outcome | Result | Evidence and limits |
+|---|---|---|
+| Four focused clinical examples | **PASSED structurally** | Type 2 diabetes/metformin, hypertension/amlodipine, hypothyroidism/levothyroxine and allergic rhinitis/cetirizine. Four cases, four pharmacy entries and nine references verified directly with read-only SQL against the running database. [Research and clinical limits](../research/mvp1_v1_2/clinical_examples.md) |
+| Rendered records and provenance | **PASSED** | Two visit summaries (two pages each) and two prescription records (one page each). All six PDF pages visually inspected; file sizes/hashes, extracted page text, prescription fields, exact SOAP spans, source links and missing-duration uncertainty validated by `python -m scripts.app.check_curated_dataset` |
+| Upgrade and real API journey | **PASSED** | Existing nine account logins/default credentials, old uploads, original booking/signed hash and public signup profile/booking checkpoint preserved. Natural names and active prescription fields pass live Docker journey checks; foreign-patient/new caregiver access denied |
+| Fresh-machine setup | **PASSED** | Updated [Docker fresh-install report](docker-fresh-check.txt) includes the four-case load plus booking, upload/worker, SOAP/signature gates and public signup checks |
+| Postgres inspection | **PASSED** | Documented container `psql` command and SELECTs executed; nine `care` tables listed; four case rows and 4/4/9 dataset counts returned. No Auth credentials printed |
+| Frontend / preserved evaluation assets | **PASSED** | TypeScript and production build pass; OpenAPI/client regenerated. Frozen v1 103 and v1.1 174 manifest hashes unchanged |
+| Browser directory | **PASSED** | Chrome checked at 390×844, 768×1024, 1366×768, 1440×900 and 1920×1080. Natural clinician names/English language labels render without horizontal overflow; [current screenshot](screenshots/natural-directory.png). Authenticated record content checked through real API and rendered PDFs |
+
+Clinical correctness/sign-off remains **unapproved**. Sources support associations and review considerations; authored histories, observations and regimens are synthetic examples, not patient treatment recommendations or proof of clinical validation. Pharmacy stock is unknown; no substitutions, dispensing, medicine publication or symptom routing are enabled. Existing caregiver consent for archived document-001 is retained without extension to new records. The full legacy Supabase-CLI suite was not rerun; current acceptance evidence is the real Docker/Auth/API suite.
+
+## Live scheduling and four-condition record expansion — v1.3
+
+This supersedes the frozen clock/directory fixture behavior in the original implementation sections. Active clinician names and clinic details now come from operational tables, not fixture lookups. No `Demo Clinician`, `Demo consultation service` or `Fictional persona` labels remain in the active directory UI/API. Both localhost and 127.0.0.1 are supported browser origins; pages/API requests use no-store behavior.
+
+| Outcome | Result | Evidence and limits |
+|---|---|---|
+| Real time and operational directory | **PASSED** | API timestamp matches wall time; future slots only with 15-minute lead; relational clinician-name edits appear immediately; active/schedule changes remove availability and restoration re-enables it. [Current live check](live-scheduling-check.txt) |
+| Booking correctness | **PASSED** | Expired/blocked/changed-hours slots rejected; two concurrent attempts yield one booking and one conflict; overlapping-time booking denied; booked slots disappear; original key retry works even for historical bookings |
+| Setup preserves operator edits | **PASSED** | Changed a schedule start, reran the operational seed inside a rolled-back transaction; edited start retained and no original default hours reinserted. Existing booking timestamps, credentials, uploaded pages and original immutable signed hash remain unchanged |
+| Four conditions / records | **PASSED structurally** | SQL: four cases, four pharmacy entries, 28 medical records (24 added history records), 12 sources. Linked owner/source/hash/exact spans validated independently by `scripts.app.check_history`; new-history factual Q&A citation resolves. No clinical approval asserted |
+| Read-only inspection guide | **PASSED** | `docs/sql/inspect.sql` executed successfully with ON_ERROR_STOP; 16 tables listed; clock, clinicians, clinic hours, slots, appointments, cases, pharmacy entries, records and metadata inspected without Auth credentials |
+| Fresh installation | **PASSED** | Updated [fresh Docker report](docker-fresh-check.txt): real Auth, seeded hours, dynamic bookings, running upload worker, records/citations, clinician state gates and public signup all pass on empty volumes |
+| Browser interaction | **PASSED** | Live names and current date options observed; selecting another date loads that day's available slots; a generated slot selected for Dr Priya Nair survives signup navigation and full reload. [Current screenshot](screenshots/live-booking-1440.png); actual 390×844, 768×1024, 1366×768, 1440×900 and 1920×1080 viewports checked without horizontal overflow |
+| Developer / data checks | **PASSED** | TypeScript, production Next.js build, Python compilation, generated OpenAPI client, 24-record history validator and four-PDF validator; frozen v1 103/v1.1 174 hashes unchanged |
+
+Research links and authored-data boundaries are recorded in `data/synthetic/mvp1/v1.3/README.md` and `research/mvp1_v1_2/clinical_examples.md`. No real patient data is imported; treatment/dispensing/signature and symptom-routing gates are not promoted. Existing identities and original clinical evidence are retained. Legacy Supabase-CLI checks remain historical; current evidence is from Docker's live suite.
+
+## Original implementation checks
+
+| Outcome | Result | Command / evidence and limits |
+|---|---|---|
+| Running API + real Supabase auth | **PASSED** | `scripts/app/local.py acceptance`; disposable provider email/password accounts, real HTTP server and temporary Postgres DB; 7 grouped tests passed in 3.83 s |
+| Missing/invalid/expired tokens | **PASSED** | `test_01_auth_boundary`; provider validation returns 401 for all three; public signup was disabled in the original baseline (superseded by the patient signup checks above); guest directory 200; verified patient `/me` 200 |
+| Direct booking, retry, changed-patient key reuse | **PASSED** | `test_02_booking_retry_scope_contention`; stable appointment ID on same key; changed patient/key payload conflict denied |
+| Simultaneous/stale slot claim | **PASSED** | Two HTTP threads: exactly one 200, one 409. Two Chrome tabs independently reproduced stale selection refusal; `booking-stale-slot.jpg` |
+| Front-desk attribution and assigned scope | **PASSED** | Dedicated front-desk account books assigned patient; patient cannot assert override. Fixture scope is patient-001; no unrestricted desk access |
+| Owner read, foreign denial, caregiver expiry | **PASSED** | `test_03_records_owner_foreign_expiry_citation`; owner 200, foreign patient 403, separate expired-grant actor 403. Every retrieval begins with service authorization |
+| Bounded answer and resolving exact citation | **PASSED** | Question against document-001; exact answer matches source page slice at characters 75–108; browser also opened the owned page and returned cited answer |
+| Unsupported/diagnosis/dose refusal | **PASSED** | HTTP negative questions have no medical answer/citations; browser dose question shows clinician handoff |
+| Supported PDF upload → durable worker → ready | **PASSED** | `test_04_upload_worker`; intent, bearer-protected local PUT, integrity check, complete, independent worker service, ready, owned pages and eight source-linked visible prescription fields with no purpose/instructions. Foreign PUT/extraction denied and arbitrary hash rejected |
+| Automated browser file upload | **NOT RUN (BLOCKED)** | Chooser opened; extension rejected setFiles because “Allow access to file URLs” is disabled. No permission setting was changed. Manual native file selection remains available |
+| Signed private-storage adapter locally | **PASSED** | `test_07_private_signed_storage_adapter`: real local Supabase private bucket, signed direct PUT, authenticated read, public read denied; disposable bucket removed |
+| Hosted signed direct upload | **NOT RUN** | Adapter/runbook provided, but Vercel/private hosted bucket/worker not provisioned; no hosted-upload proof claimed |
+| SOAP source spans and clinician-only medicines | **PASSED** | `test_05_scribe_state_evidence_immutability`; each SOAP quote resolves to source turn slice and medicines to clinician speaker; patient/ambiguous fixture scenarios emit no medicines |
+| Clinician edit/version/sign/reject | **PASSED** | Real HTTP and Chrome edit/save/simulate-sign; immutable canonical hash; stale version 409; post-sign edit denied; DB update trigger refuses mutation; reject scenario checked ([browser safety state](screenshots/scribe-safe-failure.jpg)) |
+| Unsigned notification and patient Medication Plan gate | **PASSED** | Draft notification withheld; simulation changes only to simulated/no-delivery state; comparison stays doctor-only with null patient instructions even after simulation |
+| Wrong clinician / patient scribe access | **PASSED** | Patient and unassigned clinician both 403; correct clinician requires actual linked booking |
+| Symptom handoff and redacted audit/RLS | **PASSED** | `test_06_symptoms_audit_rls`; no model, route or shortlist; audit schema metadata only; anon DB role cannot read private documents |
+| Durable rate-limit boundary | **IMPLEMENTED; threshold NOT RUN** | Verified actor dependency applies shared Postgres 120/minute quota to every protected route. No separate saturation/latency claim |
+| TypeScript check / Next.js production build | **PASSED** | `npm --prefix web run check`; `npm --prefix web run build`; Next.js 16.4.3 App Router and SSR proxy compile |
+| Immutable dataset preservation | **PASSED** | `python3 scripts/app/preserve_check.py`: v1 103 and v1.1 174 manifest file hashes match. Original reports/seals were not rewritten |
+| Original structural dataset evidence | **PRE-EXISTING PASS; not rerun** | v1.1 validation_report.json reports structural checks and 7 structured-signal gate checks. Not an application/clinical metric |
+| Repository/secret handling | **PASSED** | Root AGENTS/.gitignore/.env.example present; ignore checks for env/private keys/build/uploads; 66 implementation/evidence text files scanned without opening excluded secrets; zero credential-pattern matches. Git index empty; no staging/commit |
+| Clinical approval / real signature / real notification | **NOT RUN** | No qualified clinical reviewer, signature or notification integration |
+| OCR / handwriting / speech recognition | **NOT RUN** | No engine/model path. WAV fixture is silent. Fixture notes/page text are deterministic, not measured model output |
+| Audio deletion | **NOT RUN** | No audio intake/deletion job; immutable source audio assets preserved |
+| Vercel preview/UI→API authorized call | **NOT RUN (BLOCKED)** | Read-only CLI availability check found no usable account session. No preview, hosted provider/region/bucket/worker verified |
+| Production readiness/compliance | **NOT ASSESSED** | Private synthetic demo only; no enterprise/compliance or clinical safety claim |
+
+Machine evidence: [JUnit results](acceptance.xml); tests in `api/tests/test_journey.py`. Tests run against an actual HTTP API and Supabase provider, not an in-process auth bypass. Test accounts use random passwords only in memory and are deleted after the run. Application logs do not carry raw health text, bearer headers or passwords. The source projection itself is synthetic application data, not log content.
+
+## Visual and interaction evidence
+
+Behance gallery/module and Dribbble references were inspected in the user's Chrome browser. Web retrieval could not fetch Behance; browser screenshots were used instead. Observed inspiration: clear appointment/date cards and restrained natural colors. No reference assets, clinician photos or unobserved design claims were copied. The ui-ux-pro-max healthcare search informed calm tokens; marketing/testimonial suggestions and low-contrast soft controls were not applied to this functional demo.
+
+All three core screens were captured and visually inspected at actual measured viewport dimensions below. A fresh browser tab also verified final Overview → My Records link navigation and the [visible prescription fields](screenshots/prescription-fields-mobile.jpg). An older automation tab stopped delivering clicks; refreshing browser control resolved the check without changing navigation rules. Before saving, `innerWidth/innerHeight` were checked; `documentElement.scrollWidth` equaled the viewport width in every recorded case. An earlier override targeted a different tab; those mislabeled booking captures were replaced. Full-page captures may place fixed navigation at its original scroll offset; viewport dimensions are the browser layout dimensions, not the full document image height.
+
+| Viewport | Booking cards/selection | Owned pages/citation/Q&A | Clinician transcript/editor/comparison |
+|---|---|---|---|
+| 390×844 | [PASSED](screenshots/patient-booking-390.jpg) | [PASSED](screenshots/records-390.jpg) | [PASSED](screenshots/clinician-390.jpg) |
+| 768×1024 | [PASSED](screenshots/patient-booking-768.jpg) | [PASSED](screenshots/records-768.jpg) | [PASSED](screenshots/clinician-768.jpg) |
+| 1280×800 | [PASSED](screenshots/patient-booking-1280.jpg) | [PASSED](screenshots/records-1280.jpg) | [PASSED](screenshots/clinician-1280.jpg) |
+| 1366×768 | [PASSED](screenshots/patient-booking-1366.jpg) | [PASSED](screenshots/records-1366.jpg) | [PASSED](screenshots/clinician-1366.jpg) |
+| 1440×900 | [PASSED](screenshots/patient-booking-1440.jpg) | [PASSED](screenshots/records-1440.jpg) | [PASSED](screenshots/clinician-1440.jpg) |
+
+Checked: visible navigation, single-column mobile composition, appointment cards and slot buttons, native patient selector, Q&A form, owned page text wrapping, clinician fields/evidence links, actions/hash wrapping and comparison cards. No horizontal scrolling/clipping observed at these sizes. Core buttons/slot inputs/citations use minimum 44px controls; focus outlines and native modal focus behavior exist. No complete screen-reader audit or WCAG certification is claimed. Real-device browser testing remains separate from Chrome viewport emulation.
+
+Known limitations: one linked transcript/encounter; one exact factual Q&A capability; known synthetic PDF bytes only; visible prescription fields are copied from selected development labels, never measured OCR; no PDF authenticity or antivirus claim; medicine safety counterexamples are authored fixture scenarios; simulated review only; no patient medication instructions; no validated symptom NLP/specialty/shortlist; local caregiver consent uses frozen demo time; no general-language/OCR/STT/provider metrics; hosted account/region/storage/worker gates open. Next smallest slice: verify private Vercel + hosted Supabase + independent worker with one direct upload and authorized cited answer.
+
+## Localhost signup CORS correction
+
+The Auth gateway now returns the exact matching allowed origin for `http://localhost:3000` and `http://127.0.0.1:3000`, with Vary: Origin. Other origins receive no CORS grant. Forced localhost redirects are removed; either supported app hostname can be used directly. Local Auth redirect allowlists include both hosts.
+
+**PASSED:** real signup and password login from each Origin; signup OPTIONS preflight with the SDK header set; exactly one matching Access-Control-Allow-Origin on the signup response; untrusted-origin preflight lacks a CORS grant. Full scheduling/records/clinical gate/signup checks also pass after a volume-preserving force recreation. [Current results](cors-check.txt). Chrome opens the signup page at localhost without redirect. README now covers start/update commands, accounts, signup, live time, four-condition scope, Postgres inspection and restart/data preservation.

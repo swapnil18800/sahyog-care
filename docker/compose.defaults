@@ -1,0 +1,2 @@
+# Intentionally empty: do not load a machine's .env file.
+# The local Docker bootstrap generates runtime configuration automatically.

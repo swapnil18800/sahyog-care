@@ -1,0 +1,20 @@
+{
+  "status": "local_private_hash_seal_not_clinical_approval",
+  "manifest_sha256": "f468db39e2af4e21663cc238db3e3e1cee2bb5a11d09ebe38569a09ed8eb7061",
+  "files": {
+    "held_out_evaluation/booking_cases.jsonl": "9e5c170dfc4fd54613be7ad42db435e2172927546a58cce6aefe982faec79871",
+    "held_out_evaluation/medication_plan_cases.jsonl": "6e77d38082b0aab0c8f5eaff24aa7f4ad6ff1bde9e7e2480b714b0544abf7e0b",
+    "held_out_evaluation/platform_cases.jsonl": "b59dde5364c701ce34041eeec01746c63d9a0f61e5b0645f3ad8dfb742d3565a",
+    "held_out_evaluation/policy_rule_cases.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "held_out_evaluation/prescription_access_cases.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "held_out_evaluation/prescription_extraction_cases.jsonl": "2e1e9188d72267ce2b09fb48d80cb38f4cf4e6a33c6545d63280ca2780185bab",
+    "held_out_evaluation/record_intake_cases.jsonl": "45f1d9c150f31410ac0bd768839663f05d046ad6313fda2d271da3b1d53b4363",
+    "held_out_evaluation/record_qa_cases.jsonl": "a530df809d7d3f14a4f929c8ef813d453358d7adb163ebb3386da29586758ace",
+    "held_out_evaluation/scribe_cases.jsonl": "0b3f84e3b4b31ea80414f3a0683253119561d57943944c3f9a89d2ce180154ea",
+    "held_out_evaluation/triage_cases.jsonl": "34b4f196e349d87564ea24ea499e362c91d01f8c379e338d0f4a2f699766e719",
+    "held_out_evaluation/triage_challenge_cases.jsonl": "b242b147beca54ad372709d2795b8415ca688fc78e906b781ced3c7aa8a536ac"
+  },
+  "clinical_reviewer": null,
+  "new_challenge_author": "/root/challenger",
+  "inherited_holdout_limitations_retained": true
+}

@@ -1,0 +1,135 @@
+{
+  "schema_version": "mvp1.v1.1",
+  "validated_at": "2026-10-28T17:42:04.686961+00:00",
+  "structural_validation": {
+    "passed": true,
+    "checks_by_category": {
+      "package_hash": 174,
+      "seal": 1,
+      "schema_table": 53,
+      "json_schema": 1080,
+      "unique_id": 1080,
+      "split_path": 259,
+      "foreign_key": 5890,
+      "counts": 42,
+      "page_link": 301,
+      "text_span": 550,
+      "turn_link": 249,
+      "document_hash": 26,
+      "pdf_pages": 26,
+      "pdf_page_map": 42,
+      "upload_owner": 26,
+      "page_text_hash": 42,
+      "image_hash": 48,
+      "image_size": 48,
+      "asset_owner": 48,
+      "asset_page": 48,
+      "variant_lineage": 40,
+      "ocr_split": 2,
+      "extraction_owner_split": 48,
+      "region_link": 384,
+      "region_bounds": 384,
+      "region_geometry": 384,
+      "visible_label_text": 376,
+      "extraction_limits": 48,
+      "occlusion_no_inference": 8,
+      "occlusion_expected_null": 8,
+      "patient_boundary_negative": 2,
+      "unique_slot": 96,
+      "future_slot": 96,
+      "slot_clinic": 96,
+      "transcript_hash": 40,
+      "note_chain": 41,
+      "medicine_speaker": 64,
+      "clinical_status": 197,
+      "unsigned_visibility": 41,
+      "simulated_signature": 1,
+      "signature_mutation_negative": 1,
+      "patient_plan_hidden": 1,
+      "read_audit_redaction": 30,
+      "qa_scope": 24,
+      "qa_citation_scope": 9,
+      "consent_window": 7,
+      "pre_ai_abstention": 70,
+      "policy_evidence": 70,
+      "trace_redaction": 24,
+      "rule_challenge_coverage": 15,
+      "pre_ai_policy": 15,
+      "no_UK_product_contacts": 15,
+      "named_rule_review": 15,
+      "independent_review_metadata": 15,
+      "complete_journey_chain": 7,
+      "patient_identifier_screen": 42,
+      "audio_hash": 40,
+      "audio_deadline_only": 40,
+      "split_count": 11,
+      "split_family": 11,
+      "independent_ai_challenge": 1,
+      "v1_preserved": 105,
+      "gate_contract": 7,
+      "schema_negative": 2
+    },
+    "errors": [],
+    "jsonl_rows": 1080,
+    "evaluation_cases": 259
+  },
+  "application_tests": {
+    "status": "not_run",
+    "reason": "No application, serving code, package manifest or application evaluation runner exists in this repository",
+    "metrics": null
+  },
+  "reference_gate_contract_tests": {
+    "scope": "structured authored fixture inputs only; no NLP, no real triage",
+    "passed": 7,
+    "total": 7,
+    "cases": [
+      {
+        "name": "raw_unclassified_input",
+        "passed": true
+      },
+      {
+        "name": "asserted_concern",
+        "passed": true
+      },
+      {
+        "name": "absence_does_not_clear",
+        "passed": true
+      },
+      {
+        "name": "uncertain_signal",
+        "passed": true
+      },
+      {
+        "name": "contradiction_is_not_clearance",
+        "passed": true
+      },
+      {
+        "name": "unknown_policy",
+        "passed": true
+      },
+      {
+        "name": "non_demo_rejected",
+        "passed": true
+      }
+    ]
+  },
+  "ocr_model_tests": {
+    "status": "not_run",
+    "reason": "No OCR engine/evaluation runner is installed or supplied",
+    "accuracy": null
+  },
+  "team_review": {
+    "kind": "independent AI agent proposal/challenge",
+    "human_team_review": false,
+    "clinical_approval": false,
+    "rule_count": 15
+  },
+  "clinical_validation": {
+    "status": "not_performed",
+    "reviewer": null,
+    "all_routes_and_medicine_decisions": "needs_clinician_review"
+  },
+  "release_status": "private_closed_synthetic_demo_only",
+  "kaggle_ingested": false,
+  "v1_preserved": true
+}

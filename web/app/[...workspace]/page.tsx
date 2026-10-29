@@ -1,0 +1,7 @@
+import CareApp from '@/components/app';
+import {notFound} from 'next/navigation';
+export default async function Page({params}:{params:Promise<{workspace:string[]}>}){
+ const {workspace}=await params;
+ if(workspace.length!==1||!['doctors','records','symptoms','clinician','sign-in','sign-up','audit'].includes(workspace[0]))notFound();
+ return <CareApp/>;
+}
