@@ -38,7 +38,7 @@ docker compose --env-file docker/compose.defaults run --rm accounts list
 | `expired-caregiver@sahyog.demo` | Expired consent; records denied |
 | `clinician@sahyog.demo` | Dr Meera Iyer: assigned consultation, SOAP review and medicine comparison |
 | `other-clinician@sahyog.demo` | Unassigned clinician; encounter access denied |
-| `frontdesk@sahyog.demo` | Attributed booking for Arjun Rao; no clinical-record access |
+| `frontdesk@sahyog.demo` | Reception desk: assigned-patient lookup, daily schedule and assisted booking for Arjun Rao |
 | `audit@sahyog.demo` | Metadata-only audit at `/audit` |
 
 Passwords are generated once per machine and retained in private Docker volumes. The seeded caregiver grant lasts 30 days and is not renewed on restart. Keep password-list output private.
@@ -63,6 +63,12 @@ Roles: `patient`, `caregiver`, `clinician`, `front-desk`, `audit`. These account
 3. Sign in as Dr Meera. Review the supplied consultation, create/edit a SOAP draft, simulate sign-off and compare prescription/current-use/draft medicines.
 
 Booking uses **current database time**, a rolling seven-day window and a 15-minute lead time. Default hours are Monday–Saturday, 09:00–12:00 and 14:00–17:00 IST, with 30-minute slots. Hours are editable Postgres rows. The browser refreshes availability every 30 seconds; the server rechecks it at confirmation. The first Arjun/Dr Meera booking links the supplied consultation; existing bookings retain their times.
+
+## Front-desk workspace
+
+Sign in as `frontdesk@sahyog.demo` to open **Reception desk** at `/front-desk`. This role has its own navigation, daily appointment board, patient lookup and assisted-booking form. The board includes both patient-made and reception-made appointments for assigned patients. Select a patient, clinician, date and time, then confirm; the booking is attributed to the reception account.
+
+The default front-desk account is assigned to **Arjun Rao only**. It cannot read clinical records, medicines, notes or the audit console. It also cannot book an unassigned patient or bypass an unavailable slot. The same private scope applies to direct API requests.
 
 ## Inspect PostgreSQL
 

@@ -1,3 +1,4 @@
+from datetime import date as CalendarDate,datetime
 from typing import Literal
 from pydantic import BaseModel, Field, ConfigDict
 class Input(BaseModel):
@@ -43,3 +44,24 @@ class AnswerOut(BaseModel):
     action: str
     answer: str | None = None
     citations: list[Citation] = Field(default_factory=list)
+
+class ReceptionPatient(BaseModel):
+    id: str
+    display_name: str
+class ReceptionAppointment(BaseModel):
+    id: str
+    patient_id: str
+    patient_name: str
+    doctor_name: str
+    clinic_name: str
+    starts_at: datetime
+    ends_at: datetime
+    state: str
+    booked_via: str
+class ReceptionWorkspace(BaseModel):
+    date: CalendarDate
+    today: CalendarDate
+    server_now: datetime
+    patients: list[ReceptionPatient]
+    appointments: list[ReceptionAppointment]
+    truncated: bool

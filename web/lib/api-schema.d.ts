@@ -38,6 +38,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/front-desk/workspace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reception Workspace */
+        get: operations["reception_workspace_api_v1_front_desk_workspace_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -403,6 +420,64 @@ export interface components {
             /** Question */
             question: string;
         };
+        /** ReceptionAppointment */
+        ReceptionAppointment: {
+            /** Id */
+            id: string;
+            /** Patient Id */
+            patient_id: string;
+            /** Patient Name */
+            patient_name: string;
+            /** Doctor Name */
+            doctor_name: string;
+            /** Clinic Name */
+            clinic_name: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /** State */
+            state: string;
+            /** Booked Via */
+            booked_via: string;
+        };
+        /** ReceptionPatient */
+        ReceptionPatient: {
+            /** Id */
+            id: string;
+            /** Display Name */
+            display_name: string;
+        };
+        /** ReceptionWorkspace */
+        ReceptionWorkspace: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+            /**
+             * Server Now
+             * Format: date-time
+             */
+            server_now: string;
+            /** Patients */
+            patients: components["schemas"]["ReceptionPatient"][];
+            /** Appointments */
+            appointments: components["schemas"]["ReceptionAppointment"][];
+            /** Truncated */
+            truncated: boolean;
+        };
         /** Symptom */
         Symptom: {
             /** Patient Id */
@@ -492,6 +567,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reception_workspace_api_v1_front_desk_workspace_get: {
+        parameters: {
+            query?: {
+                date?: string | null;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceptionWorkspace"];
                 };
             };
             /** @description Validation Error */

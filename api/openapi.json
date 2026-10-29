@@ -89,6 +89,69 @@
         }
       }
     },
+    "/api/v1/front-desk/workspace": {
+      "get": {
+        "summary": "Reception Workspace",
+        "operationId": "reception_workspace_api_v1_front_desk_workspace_get",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceptionWorkspace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me": {
       "get": {
         "summary": "Me",
@@ -1235,6 +1298,126 @@
           "question"
         ],
         "title": "Question"
+      },
+      "ReceptionAppointment": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "patient_id": {
+            "type": "string",
+            "title": "Patient Id"
+          },
+          "patient_name": {
+            "type": "string",
+            "title": "Patient Name"
+          },
+          "doctor_name": {
+            "type": "string",
+            "title": "Doctor Name"
+          },
+          "clinic_name": {
+            "type": "string",
+            "title": "Clinic Name"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Starts At"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ends At"
+          },
+          "state": {
+            "type": "string",
+            "title": "State"
+          },
+          "booked_via": {
+            "type": "string",
+            "title": "Booked Via"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "patient_id",
+          "patient_name",
+          "doctor_name",
+          "clinic_name",
+          "starts_at",
+          "ends_at",
+          "state",
+          "booked_via"
+        ],
+        "title": "ReceptionAppointment"
+      },
+      "ReceptionPatient": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "display_name"
+        ],
+        "title": "ReceptionPatient"
+      },
+      "ReceptionWorkspace": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "today": {
+            "type": "string",
+            "format": "date",
+            "title": "Today"
+          },
+          "server_now": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Server Now"
+          },
+          "patients": {
+            "items": {
+              "$ref": "#/components/schemas/ReceptionPatient"
+            },
+            "type": "array",
+            "title": "Patients"
+          },
+          "appointments": {
+            "items": {
+              "$ref": "#/components/schemas/ReceptionAppointment"
+            },
+            "type": "array",
+            "title": "Appointments"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "today",
+          "server_now",
+          "patients",
+          "appointments",
+          "truncated"
+        ],
+        "title": "ReceptionWorkspace"
       },
       "Symptom": {
         "properties": {

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import {useEffect,useState,type FormEvent} from 'react';
 import {ArrowRight,LockKeyhole} from 'lucide-react';
 import {supabase} from '@/lib/supabase-browser';
+import type {Me} from '@/lib/contracts';
 import {api,humanError} from '@/lib/api';
 import {Button,Input,Card,Message,Heading} from '../ui';
 
@@ -26,8 +27,8 @@ export default function SignIn({signUp=false}:{signUp?:boolean}){
     authenticated=true;setAccountCreated(true);
    }
    // Profile is provisioned from the provider-verified subject. Client metadata never grants roles.
-   await api('/me');
-   window.location.assign(resumeBooking?'/doctors':'/');
+   const profile=await api<Me>('/me');
+   window.location.assign(profile.role==='front_desk'?'/front-desk':resumeBooking?'/doctors':'/');
   }catch(e){setError(authenticated?'Your login is saved, but account setup could not finish. Retry below, or sign in again if your session expired.':humanError(e));}
   finally{setBusy(false);}
  }
@@ -36,7 +37,7 @@ export default function SignIn({signUp=false}:{signUp?:boolean}){
   <Card className="auth-card">
    <span className="icon-tile"><LockKeyhole/></span>
    <h2>{signUp?'Sign up':'Sign in'}</h2>
-   <p className="muted">{signUp?'Create a patient account to book appointments. Staff accounts are provisioned separately.':'Sign in to continue to your own appointments and records.'}</p>
+   <p className="muted">{signUp?'Create a patient account to book appointments. Staff accounts are provisioned separately.':'Sign in to open the workspace assigned to your account.'}</p>
    {resumeBooking&&<Message>Your selected appointment will be restored after {signUp?'signup':'sign-in'}. The time is checked again when you confirm.</Message>}
    <form onSubmit={submit}>
     <label>Email<Input type="email" autoComplete="username" required value={email} disabled={busy||accountCreated} onChange={e=>setEmail(e.target.value)}/></label>

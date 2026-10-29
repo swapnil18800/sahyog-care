@@ -1,12 +1,13 @@
 import uuid
+from datetime import date as CalendarDate
 from typing import Annotated
 from fastapi import FastAPI, Depends, Request, HTTPException
 from fastapi.responses import JSONResponse
 from .auth import actor
 from .db import transaction
 from .errors import deny
-from .schemas import Booking,Question,UploadIntent,NoteAction,Draft,Symptom,AppointmentOut,AnswerOut
-from .services import core,booking,records,scribe,directory as directory_service,handoff,patients
+from .schemas import Booking,Question,UploadIntent,NoteAction,Draft,Symptom,AppointmentOut,AnswerOut,ReceptionWorkspace
+from .services import core,booking,records,scribe,directory as directory_service,handoff,patients,reception
 from .services.access import patient_access
 from .config import utc_now,STORAGE_BACKEND
 app=FastAPI(title='Sahyog Care API',version='1.0.0')
@@ -29,6 +30,8 @@ def health():return {'status':'ok','version':'1','synthetic':True,'server_now':u
 @app.get('/api/v1/directory')
 def directory(q:str='',specialty:str='',offset:int=0,limit:int=20):
     return directory_service.browse(q,specialty,offset,limit)
+@app.get('/api/v1/front-desk/workspace',response_model=ReceptionWorkspace)
+def reception_workspace(a:Actor,date:CalendarDate|None=None):return reception.workspace(a,date)
 @app.get('/api/v1/me')
 def me(a:Actor):return {'id':a['id'],'role':a['role'],'patients':patients.for_actor(a)}
 @app.post('/api/v1/bookings',response_model=AppointmentOut)

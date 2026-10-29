@@ -124,6 +124,16 @@ Checked: visible navigation, single-column mobile composition, appointment cards
 
 Known limitations: one linked transcript/encounter; one exact factual Q&A capability; known synthetic PDF bytes only; visible prescription fields are copied from selected development labels, never measured OCR; no PDF authenticity or antivirus claim; medicine safety counterexamples are authored fixture scenarios; simulated review only; no patient medication instructions; no validated symptom NLP/specialty/shortlist; local caregiver consent uses frozen demo time; no general-language/OCR/STT/provider metrics; hosted account/region/storage/worker gates open. Next smallest slice: verify private Vercel + hosted Supabase + independent worker with one direct upload and authorized cited answer.
 
+## Dedicated reception workspace — 29 October 2026
+
+Front-desk sign-in lands at `/front-desk`, with reception-only navigation, a daily appointment board, assigned-patient search and assisted booking with an explicit review. Front-desk visits to patient pages redirect to reception. The protected workspace API returns administrative fields only and keeps the existing server-held patient scope; the default receptionist is assigned Arjun Rao. Clinical records, medication plans, clinician notes and audit access remain denied.
+
+**PASSED:** the full running-stack suite and an isolated fresh-volume installation, including other-role rejection, foreign-patient denial, visibility of both patient and reception bookings, same-key retry, claimed-slot rejection and verified-role audit attribution. Evidence: [running-stack results](reception-check.txt), [fresh-install results](docker-fresh-check.txt). README and Postgres inspection instructions cover the new workflow.
+
+Authenticated Chrome checks created an assisted appointment for Arjun Rao with Dr Meera Iyer, retried without duplication and verified persistence after navigation/reload. Direct `/records` navigation returned to reception. Assigned-patient search excluded Kavya. Visually inspected actual viewport sizes: [390×844](screenshots/reception-390.png), [768×1024](screenshots/reception-768.png), [1366×768](screenshots/reception-1366.png), [1440×900](screenshots/reception-1440.png) and [1920×1080](screenshots/reception-1920.png), with no horizontal overflow. Mobile [appointment cards](screenshots/reception-mobile-roster.png) and [booking controls](screenshots/reception-mobile-booking.png) were also inspected. This is browser viewport emulation, not real-device or full screen-reader certification.
+
+TypeScript and the production build pass. The immutable v1/v1.1 manifest checks remain unchanged. No new clinical workflows or broader receptionist permissions were introduced.
+
 ## Localhost signup CORS correction
 
 The Auth gateway now returns the exact matching allowed origin for `http://localhost:3000` and `http://127.0.0.1:3000`, with Vary: Origin. Other origins receive no CORS grant. Forced localhost redirects are removed; either supported app hostname can be used directly. Local Auth redirect allowlists include both hosts.

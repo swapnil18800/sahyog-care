@@ -185,3 +185,36 @@ docker compose --env-file docker/compose.defaults up -d --wait
 ```
 
 `down` preserves data. `down -v` removes accounts and records too; it is not an upgrade command. Existing sign-ins, uploads, bookings and signed-note history survive this additive migration. See [003_live_scheduling.sql](../api/migrations/003_live_scheduling.sql) for the exact schema/function/index/grant definitions and [scheduling.py](../api/app/services/scheduling.py) for the initial data import. Past source files remain preserved for citation history; the live directory reads the operational tables.
+
+## Front-desk operational view
+
+The reception UI calls `GET /api/v1/front-desk/workspace?date=YYYY-MM-DD`. The API verifies the front-desk role and uses its server-held patient IDs. It returns only names and appointment administration fields, including patient/self versus reception booking source. The date is interpreted in IST. Responses are bounded to 500 rows; the UI indicates truncation. Front desk has no clinical-record/medicine/note/audit access.
+
+Inspect the existing default scope and daily roster without changing grants:
+
+```sql
+SELECT id,role,patient_ids FROM care.actors WHERE id='front_desk-001';
+
+WITH desk AS (
+ SELECT jsonb_array_elements_text(patient_ids) AS patient_id
+ FROM care.actors WHERE id='front_desk-001' AND role='front_desk'
+)
+SELECT a.id,a.patient_id,d.display_name AS clinician,c.name AS clinic,
+       s.starts_at AT TIME ZONE 'Asia/Kolkata' AS local_start,a.state,
+       CASE WHEN creator.role='front_desk' THEN 'Reception'
+            WHEN creator.role='patient' THEN 'Patient' ELSE 'Staff' END AS booked_via
+FROM care.appointments a JOIN desk ON desk.patient_id=a.patient_id
+JOIN care.slots s ON s.id=a.slot_id
+JOIN care.doctors d ON d.id=s.doctor_id
+JOIN care.clinics c ON c.id=s.clinic_id
+JOIN care.actors creator ON creator.id=a.actor_id
+WHERE (s.starts_at AT TIME ZONE 'Asia/Kolkata')::date
+    =(clock_timestamp() AT TIME ZONE 'Asia/Kolkata')::date
+ORDER BY s.starts_at;
+
+SELECT actor_id,action,resource_id,created_at FROM care.audit
+WHERE action IN ('front_desk_booking','front_desk_schedule')
+ORDER BY created_at DESC LIMIT 20;
+```
+
+No new table or automatic patient-scope expansion is introduced. The API projects administrative columns from the existing appointment/slot/directory tables. Assisted-booking audit attribution derives from the verified actor role, including when a client omits the override flag. A same-key retry preserves the original booking and does not append duplicate booking events.

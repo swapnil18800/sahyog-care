@@ -39,5 +39,5 @@ def book(actor,request):
             if not db.execute("select 1 from care.appointments where encounter_id='encounter-001'").fetchone():encounter='encounter-001'
         db.execute("update care.slots set status='booked' where id=%s",(slot['id'],))
         result=db.execute('insert into care.appointments(id,actor_id,patient_id,slot_id,idempotency_key,encounter_id) values(%s,%s,%s,%s,%s,%s) returning *',('appointment-'+str(uuid.uuid4()),actor['id'],request.patient_id,slot['id'],request.idempotency_key,encounter)).fetchone()
-    audit(actor,'front_desk_booking' if request.front_desk_override else 'booking',result['id'])
+    audit(actor,'front_desk_booking' if actor['role']=='front_desk' else 'booking',result['id'])
     return result
