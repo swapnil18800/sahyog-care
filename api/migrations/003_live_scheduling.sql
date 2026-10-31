@@ -1,30 +1,46 @@
 -- Operational directory and schedules. Historical fixture IDs remain intact.
 create table if not exists care.clinics (
- id text primary key, name text not null, time_zone text not null default 'Asia/Kolkata'
+    id text primary key,
+    name text not null,
+    time_zone text not null default 'Asia/Kolkata'
 );
+
 create table if not exists care.doctors (
- id text primary key, clinic_id text not null references care.clinics(id),
- display_name text not null, specialty text not null, languages text[] not null default array['en'],
- credential_label text not null, active boolean not null default true
+    id text primary key,
+    clinic_id text not null references care.clinics (id),
+    display_name text not null,
+    specialty text not null,
+    languages text[] not null default array['en'],
+    credential_label text not null,
+    active boolean not null default true
 );
+
 create table if not exists care.doctor_schedules (
- id bigint generated always as identity primary key,
- doctor_id text not null references care.doctors(id),
- weekday smallint not null check (weekday between 1 and 7),
- starts_local time not null, ends_local time not null,
- slot_minutes smallint not null default 30 check (slot_minutes between 10 and 120),
- active boolean not null default true,
- check(ends_local>starts_local), unique(doctor_id,weekday,starts_local)
+    id bigint generated always as identity primary key,
+    doctor_id text not null references care.doctors (id),
+    weekday smallint not null check (weekday between 1 and 7),
+    starts_local time not null,
+    ends_local time not null,
+    slot_minutes smallint not null default 30 check (slot_minutes between 10 and 120),
+    active boolean not null default true,
+    check (ends_local > starts_local),
+    unique (doctor_id, weekday, starts_local)
 );
+
 create table if not exists care.slots (
- id text primary key, doctor_id text not null references care.doctors(id),
- clinic_id text not null references care.clinics(id),
- starts_at timestamptz not null, ends_at timestamptz not null,
- status text not null default 'available' check(status in ('available','booked','blocked')),
- origin text not null default 'manual' check(origin in ('schedule','manual','legacy')),
- block_reason text, created_at timestamptz not null default now(),
- check(ends_at>starts_at), unique(doctor_id,starts_at)
+    id text primary key,
+    doctor_id text not null references care.doctors (id),
+    clinic_id text not null references care.clinics (id),
+    starts_at timestamptz not null,
+    ends_at timestamptz not null,
+    status text not null default 'available' check (status in ('available', 'booked', 'blocked')),
+    origin text not null default 'manual' check (origin in ('schedule', 'manual', 'legacy')),
+    block_reason text,
+    created_at timestamptz not null default now(),
+    check (ends_at > starts_at),
+    unique (doctor_id, starts_at)
 );
+
 do $$ begin
  if not exists(select 1 from pg_constraint where conname='doctors_clinic_pair' and conrelid='care.doctors'::regclass) then
  alter table care.doctors add constraint doctors_clinic_pair unique(id,clinic_id);
@@ -33,35 +49,61 @@ do $$ begin
  alter table care.slots add constraint slots_doctor_clinic_fk foreign key(doctor_id,clinic_id) references care.doctors(id,clinic_id);
  end if;
 end $$;
-create index if not exists slots_available_time on care.slots(starts_at,doctor_id) where status='available';
-create index if not exists schedules_doctor on care.doctor_schedules(doctor_id) where active;
+
+create index if not exists slots_available_time on care.slots (starts_at, doctor_id)
+where
+    status = 'available';
+
+create index if not exists schedules_doctor on care.doctor_schedules (doctor_id)
+where
+    active;
 
 -- Current clinical data has named tables for direct SQL inspection.
 create table if not exists care.pharmacy_catalog (
- id text primary key, generic_name text not null, strength text not null, form text not null,
- source_ids text[] not null, clinical_approved boolean not null default false check(not clinical_approved)
+    id text primary key,
+    generic_name text not null,
+    strength text not null,
+    form text not null,
+    source_ids text[] not null,
+    clinical_approved boolean not null default false check (not clinical_approved)
 );
+
 create table if not exists care.clinical_cases (
- id text primary key, patient_id text not null, condition text not null,
- medicine_id text not null references care.pharmacy_catalog(id),
- source_ids text[] not null, review_status text not null default 'needs_clinician_review',
- clinical_approved boolean not null default false check(not clinical_approved)
+    id text primary key,
+    patient_id text not null,
+    condition text not null,
+    medicine_id text not null references care.pharmacy_catalog (id),
+    source_ids text[] not null,
+    review_status text not null default 'needs_clinician_review',
+    clinical_approved boolean not null default false check (not clinical_approved)
 );
-create index if not exists clinical_cases_patient on care.clinical_cases(patient_id);
+
+create index if not exists clinical_cases_patient on care.clinical_cases (patient_id);
+
 create table if not exists care.medical_records (
- id text primary key, patient_id text not null, title text not null, document_type text not null,
- recorded_on date not null, page_count integer not null check(page_count>0),
- pages jsonb not null, sha256 text not null, size_bytes bigint not null,
- mime text not null, source_version text not null, source_ids text[] not null default '{}',
- review_status text not null default 'needs_clinician_review',
- clinical_approved boolean not null default false check(not clinical_approved)
+    id text primary key,
+    patient_id text not null,
+    title text not null,
+    document_type text not null,
+    recorded_on date not null,
+    page_count integer not null check (page_count > 0),
+    pages jsonb not null,
+    sha256 text not null,
+    size_bytes bigint not null,
+    mime text not null,
+    source_version text not null,
+    source_ids text[] not null default '{}',
+    review_status text not null default 'needs_clinician_review',
+    clinical_approved boolean not null default false check (not clinical_approved)
 );
-create index if not exists medical_records_patient on care.medical_records(patient_id,recorded_on desc);
+
+create index if not exists medical_records_patient on care.medical_records (patient_id, recorded_on desc);
 
 -- Materialise a rolling seven-day window from local clinic hours. No caller-controlled
 -- clock, roles or arbitrary writes. Manual blocks and booked/past rows survive refresh.
-create or replace function care.refresh_slots() returns void
-language plpgsql security definer set search_path='' as $$
+create or replace function care.refresh_slots () returns void language plpgsql security definer
+set
+    search_path = '' as $$
 declare current_instant timestamptz := pg_catalog.clock_timestamp();
 begin
  perform pg_catalog.pg_advisory_xact_lock(73003001);
@@ -95,11 +137,37 @@ begin
  and extract(epoch from(sl.ends_at-sl.starts_at))/60=s.slot_minutes
  and mod(extract(epoch from((sl.starts_at at time zone c.time_zone)::time-s.starts_local))/60,s.slot_minutes)=0);
 end $$;
-revoke all on function care.refresh_slots() from public;
-grant execute on function care.refresh_slots() to care_api;
-revoke all on care.clinics,care.doctors,care.doctor_schedules,care.slots,care.pharmacy_catalog,care.clinical_cases,care.medical_records from public;
-grant select on care.clinics,care.doctors,care.doctor_schedules,care.slots,care.pharmacy_catalog,care.clinical_cases,care.medical_records to care_api;
-grant update(status) on care.slots to care_api;
+
+revoke all on function care.refresh_slots ()
+from
+    public;
+
+grant
+execute on function care.refresh_slots () to care_api;
+
+revoke all on care.clinics,
+care.doctors,
+care.doctor_schedules,
+care.slots,
+care.pharmacy_catalog,
+care.clinical_cases,
+care.medical_records
+from
+    public;
+
+grant
+select
+    on care.clinics,
+    care.doctors,
+    care.doctor_schedules,
+    care.slots,
+    care.pharmacy_catalog,
+    care.clinical_cases,
+    care.medical_records to care_api;
+
+grant
+update (status) on care.slots to care_api;
+
 do $$ declare t text; begin
  foreach t in array array['clinics','doctors','doctor_schedules','slots','pharmacy_catalog','clinical_cases','medical_records'] loop
  execute format('alter table care.%I enable row level security',t);

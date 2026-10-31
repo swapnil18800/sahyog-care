@@ -3,6 +3,7 @@ import psycopg
 from psycopg.rows import dict_row
 from .config import DATABASE_URL
 
+
 @contextmanager
 def transaction():
     # Short-lived transactions work with Supabase's transaction pooler.

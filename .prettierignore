@@ -1,0 +1,15 @@
+# Private configuration, fixtures, generated output, and dependencies.
+**/.env
+**/.env.*
+**/node_modules/
+**/.next/
+**/.venv/
+**/__pycache__/
+data/
+research/
+docs/
+api/seed.json
+api/openapi.json
+web/lib/api-schema.d.ts
+web/next-env.d.ts
+web/package-lock.json

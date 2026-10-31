@@ -1,0 +1,5 @@
+{
+  "language": "postgresql",
+  "tabWidth": 4,
+  "expressionWidth": 60
+}

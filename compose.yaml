@@ -5,39 +5,40 @@ x-app: &app
     - runtime:/runtime:ro
     - uploads:/private/uploads
   environment:
-    SAHYOG_DOCKER: "1"
+    SAHYOG_DOCKER: '1'
   restart: unless-stopped
 
 services:
   bootstrap:
     <<: *app
     command: [generate]
-    restart: "no"
+    restart: 'no'
     volumes:
       - runtime:/runtime
       - public_config:/public-config
   db:
-    build: {context: ., target: database}
+    build: { context: ., target: database }
     restart: unless-stopped
     depends_on:
-      bootstrap: {condition: service_completed_successfully}
+      bootstrap: { condition: service_completed_successfully }
     volumes:
       - runtime:/runtime:ro
       - database:/var/lib/postgresql/data
     healthcheck:
-      test: [CMD-SHELL, "pg_isready -U postgres -d postgres"]
+      test: [CMD-SHELL, 'pg_isready -U postgres -d postgres']
       interval: 3s
       timeout: 3s
       retries: 30
   auth:
-    build: {context: ., target: auth}
+    build: { context: ., target: auth }
     restart: unless-stopped
     depends_on:
-      db: {condition: service_healthy}
+      db: { condition: service_healthy }
     volumes:
       - runtime:/runtime:ro
     healthcheck:
-      test: [CMD, wget, --no-verbose, --tries=1, --spider, "http://127.0.0.1:9999/health"]
+      test:
+        [CMD, wget, --no-verbose, --tries=1, --spider, 'http://127.0.0.1:9999/health']
       interval: 3s
       timeout: 3s
       retries: 30
@@ -45,33 +46,39 @@ services:
     image: nginx:1.28-alpine
     restart: unless-stopped
     depends_on:
-      auth: {condition: service_healthy}
-    ports: ["127.0.0.1:54321:8080"]
+      auth: { condition: service_healthy }
+    ports: ['127.0.0.1:54321:8080']
     volumes:
       - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
     healthcheck:
-      test: [CMD, wget, -q, --spider, "http://127.0.0.1:8080/health"]
+      test: [CMD, wget, -q, --spider, 'http://127.0.0.1:8080/health']
       interval: 3s
       timeout: 3s
       retries: 20
   setup:
     <<: *app
     command: [setup]
-    restart: "no"
+    restart: 'no'
     depends_on:
-      gateway: {condition: service_healthy}
+      gateway: { condition: service_healthy }
     volumes:
       - runtime:/runtime:ro
       - accounts:/private/accounts
   api:
     <<: *app
-    build: {context: ., target: api}
+    build: { context: ., target: api }
     command: [api]
     depends_on:
-      setup: {condition: service_completed_successfully}
-    ports: ["127.0.0.1:8000:8000"]
+      setup: { condition: service_completed_successfully }
+    ports: ['127.0.0.1:8000:8000']
     healthcheck:
-      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')"]
+      test:
+        [
+          CMD,
+          python,
+          -c,
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')",
+        ]
       interval: 5s
       timeout: 3s
       retries: 20
@@ -79,22 +86,34 @@ services:
     <<: *app
     command: [worker]
     depends_on:
-      setup: {condition: service_completed_successfully}
+      setup: { condition: service_completed_successfully }
     healthcheck:
-      test: [CMD, python, -c, "from pathlib import Path; import time; assert time.time()-Path('/tmp/sahyog-worker-alive').stat().st_mtime<30"]
+      test:
+        [
+          CMD,
+          python,
+          -c,
+          "from pathlib import Path; import time; assert time.time()-Path('/tmp/sahyog-worker-alive').stat().st_mtime<30",
+        ]
       interval: 5s
       timeout: 3s
       retries: 10
   web:
-    build: {context: ., target: web}
+    build: { context: ., target: web }
     restart: unless-stopped
     depends_on:
-      api: {condition: service_healthy}
-    ports: ["127.0.0.1:3000:3000"]
+      api: { condition: service_healthy }
+    ports: ['127.0.0.1:3000:3000']
     volumes:
       - public_config:/public-config:ro
     healthcheck:
-      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/sign-in').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      test:
+        [
+          CMD,
+          node,
+          -e,
+          "fetch('http://127.0.0.1:3000/sign-in').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
       start_period: 90s
       interval: 5s
       timeout: 3s
@@ -103,20 +122,20 @@ services:
     <<: *app
     entrypoint: [python, docker/runtime.py, accounts]
     command: [list]
-    restart: "no"
+    restart: 'no'
     profiles: [tools]
     depends_on:
-      setup: {condition: service_completed_successfully}
+      setup: { condition: service_completed_successfully }
     volumes:
       - runtime:/runtime:ro
       - accounts:/private/accounts
   check:
     <<: *app
     command: [check]
-    restart: "no"
+    restart: 'no'
     profiles: [tools]
     depends_on:
-      api: {condition: service_healthy}
+      api: { condition: service_healthy }
     volumes:
       - runtime:/runtime:ro
       - accounts:/private/accounts:ro

@@ -92,6 +92,18 @@ docker compose --env-file docker/compose.defaults exec -T db psql -U postgres -d
 
 ## Verify, stop and restart
 
+For source formatting, install the development tools once:
+
+```sh
+npm --prefix web ci
+python3 -m pip install -r scripts/requirements-format.txt
+```
+
+Run `python3 scripts/format_code.py` to format Python, TypeScript/TSX, CSS,
+application JSON/YAML and SQL migrations, or add `--check` to check without writing.
+The formatter excludes synthetic datasets, secrets and generated contracts. Editor
+indentation defaults are recorded in `.editorconfig`.
+
 ```sh
 docker compose --env-file docker/compose.defaults run --rm check
 docker compose --env-file docker/compose.defaults ps

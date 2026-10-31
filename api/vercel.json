@@ -1,1 +1,1 @@
-{"$schema":"https://openapi.vercel.sh/vercel.json","framework":"fastapi"}
+{ "$schema": "https://openapi.vercel.sh/vercel.json", "framework": "fastapi" }
