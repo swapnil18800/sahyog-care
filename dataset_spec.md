@@ -1,5 +1,7 @@
 # Sahyog Care MVP 1 Dataset Specification
 
+**Current retention contract, 1 November 2026:** PostgreSQL owns current bookings, directory, schedules, records and notes. `api/seed.json` is the only selected development bootstrap; four active intake PDFs and their manifest live in `data/synthetic/runtime`. All versioned dataset folders, duplicated research JSON/JSONL and obsolete generators have been retired with user approval. Selected historical source IDs/text/citations, original version metadata and clinical approval false are preserved. The design below is historical; [retention details](docs/DATA_RETENTION.md) supersede its dataset-generation/preservation instructions.
+
 **Status (28 October 2026):** `v1` has been generated and is preserved. `v1.1` adds source-informed symptom proposals, independent AI challenge evidence, fictional full-page prescription variants and a linked simulated review/signature journey. No clinician reviewer is available; all clinical routes and medicine decisions remain `needs_clinician_review`. Structural checks, application tests, AI team review and clinical validation are separate evidence categories.  
 **Scope frozen:** Find My Doctor and Booking, My Records and Record Q&A, Consultation Scribe, and the cross-app Medication Plan  
 **Data rule:** no real patient records, real prescriptions, or claims that fictional clinicians are licensed or affiliated with a real hospital

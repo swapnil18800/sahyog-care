@@ -7,8 +7,7 @@ RUN pip install --no-cache-dir -r api/requirements.txt
 COPY api /srv/api
 COPY scripts/app /srv/scripts/app
 COPY docker /srv/docker
-COPY data/synthetic/mvp1/v1.1/assets/prescriptions/rx-001.pdf /srv/data/synthetic/mvp1/v1.1/assets/prescriptions/rx-001.pdf
-COPY data/synthetic/mvp1/v1.2/assets /srv/data/synthetic/mvp1/v1.2/assets
+COPY data/synthetic/runtime /srv/data/synthetic/runtime
 ENTRYPOINT ["python", "docker/runtime.py"]
 CMD ["api"]
 

@@ -1,0 +1,1 @@
+PASS: symptom screening has no defaults; adult cough→GeneralMedicine→live slot review without booking write; recurring nasal/eyeconcerns→optionalAllergy; negatedurgent→clarify; affirmativeurgent clearscards. Mobile390 and desktop1366 checked.

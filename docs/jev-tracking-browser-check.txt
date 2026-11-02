@@ -1,0 +1,2 @@
+PASS: Mia request turns have unique UUIDs within one workflow; guest sign-in resume and explicit booking confirmation preserve workflow and original idempotency intent (mocked booking write).
+Temporary UI identity removed; no credentials retained.

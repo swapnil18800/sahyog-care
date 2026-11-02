@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { api, post, humanError } from '@/lib/api';
 import { uploadRecord } from '@/lib/upload';
+import { specialtyLabel } from '@/lib/specialties';
 import type {
   PatientOverview,
   UpcomingAppointment,
@@ -168,7 +169,8 @@ function AppointmentCard({
           <span className="small-copy">YOUR NEXT APPOINTMENT</span>
           <h3>{appointment.doctor_name}</h3>
           <p>
-            {appointment.specialty} <span>· {appointment.patient_name}</span>
+            {specialtyLabel(appointment.specialty)}{' '}
+            <span>· {appointment.patient_name}</span>
           </p>
           <div className="appointment-facts">
             <span>

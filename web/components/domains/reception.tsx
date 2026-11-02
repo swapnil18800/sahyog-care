@@ -13,12 +13,23 @@ import {
 import { api, post, humanError } from '@/lib/api';
 import type { Booking, Directory, Me, ReceptionWorkspace, Slot } from '@/lib/contracts';
 import { formatSlot, slotDay } from '@/lib/format';
+import { specialtyLabel } from '@/lib/specialties';
 import {
   clearBookingIntent,
   readBookingIntent,
   saveBookingIntent,
 } from '@/lib/booking-intent';
-import { Badge, Button, Card, Empty, Heading, Input, Message } from '../ui';
+import {
+  Badge,
+  Button,
+  Card,
+  Empty,
+  Heading,
+  Input,
+  Message,
+  Select,
+  DatePicker,
+} from '../ui';
 
 const time = (value: string) =>
   new Intl.DateTimeFormat('en-IN', {
@@ -397,67 +408,59 @@ export default function Reception({ me }: { me: Me | null }) {
           <p className="muted">Choose the patient, clinician and appointment time.</p>
           <label>
             Patient
-            <select
+            <Select
               aria-label="Reception booking patient"
               disabled={saving || !workspace?.patients.length}
               value={patientId}
-              onChange={(e) => {
-                setPatientId(e.target.value);
+              onValueChange={(value) => {
+                setPatientId(value);
                 clearSelection();
               }}
-            >
-              {workspace?.patients.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.display_name}
-                </option>
-              ))}
-            </select>
+              options={
+                workspace?.patients.map((p) => ({
+                  value: p.id,
+                  label: p.display_name,
+                })) || []
+              }
+            />
           </label>
           <label>
             Clinician
-            <select
+            <Select
               aria-label="Reception booking clinician"
               disabled={saving || !directory}
               value={doctorId}
-              onChange={(e) => {
-                setDoctorId(e.target.value);
+              onValueChange={(value) => {
+                setDoctorId(value);
                 setBookingDate('');
                 clearSelection();
               }}
-            >
-              {directory?.items.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.display_name}
-                </option>
-              ))}
-            </select>
+              options={
+                directory?.items.map((d) => ({
+                  value: d.id,
+                  label: d.display_name + ' · ' + d.city,
+                })) || []
+              }
+            />
           </label>
           {doctor && (
             <p className="small-copy">
-              {doctor.clinic_name} · {doctor.specialty}
+              {doctor.clinic_name} · {specialtyLabel(doctor.specialty)}
             </p>
           )}
           <label>
             Appointment date
-            <select
+            <DatePicker
               aria-label="Reception booking date"
               disabled={saving || !dates.length}
               value={activeBookingDate}
-              onChange={(e) => {
-                setBookingDate(e.target.value);
+              allowedDates={dates}
+              onValueChange={(value) => {
+                setBookingDate(value);
                 clearSelection();
               }}
-            >
-              {dates.length ? (
-                dates.map((date) => (
-                  <option key={date} value={date}>
-                    {dateLabel(date)}
-                  </option>
-                ))
-              ) : (
-                <option value="">No available dates</option>
-              )}
-            </select>
+              today={workspace?.today}
+            />
           </label>
           <p className="small-copy">Available times · IST</p>
           <div className="slots reception-slots">

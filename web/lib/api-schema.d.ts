@@ -72,6 +72,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/patient/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Patient Dashboard */
+        get: operations["patient_dashboard_api_v1_patient_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Staff Dashboard */
+        get: operations["staff_dashboard_api_v1_staff_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/patient/overview": {
         parameters: {
             query?: never;
@@ -153,6 +187,57 @@ export interface paths {
         put?: never;
         /** Create Booking */
         post: operations["create_booking_api_v1_bookings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/patient/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Patient Bookings */
+        get: operations["patient_bookings_api_v1_patient_bookings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Booking */
+        post: operations["cancel_booking_api_v1_bookings__id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}/reschedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reschedule Booking */
+        post: operations["reschedule_booking_api_v1_bookings__id__reschedule_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -397,6 +482,210 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/doctor/workspace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Workspace */
+        get: operations["workspace_api_v1_doctor_workspace_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/doctor/appointments/{id}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Summary */
+        get: operations["summary_api_v1_doctor_appointments__id__summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/doctor/appointments/{id}/consultations/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start */
+        post: operations["start_api_v1_doctor_appointments__id__consultations_start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/doctor/consultations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read */
+        get: operations["read_api_v1_doctor_consultations__id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/doctor/consultations/{id}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Draft */
+        post: operations["draft_api_v1_doctor_consultations__id__draft_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/doctor/consultations/{id}/soap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save */
+        put: operations["save_api_v1_doctor_consultations__id__soap_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/doctor/consultations/{id}/sign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign */
+        post: operations["sign_api_v1_doctor_consultations__id__sign_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/doctor/consultations/{id}/audio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Audio */
+        post: operations["audio_api_v1_doctor_consultations__id__audio_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/patient/consultations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Patient List */
+        get: operations["patient_list_api_v1_patient_consultations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/doctor/brief": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Brief */
+        get: operations["brief_api_v1_doctor_brief_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/doctor/assistant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assistant */
+        post: operations["assistant_api_v1_doctor_assistant_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mia/message": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Message */
+        post: operations["message_api_v1_mia_message_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -426,6 +715,11 @@ export interface components {
             encounter_id: string;
             /** State */
             state: string;
+            /**
+             * Version
+             * @default 1
+             */
+            version: number;
         };
         /** AppointmentPreparation */
         AppointmentPreparation: {
@@ -454,6 +748,22 @@ export interface components {
              */
             front_desk_override: boolean;
         };
+        /** BookingChange */
+        BookingChange: {
+            /** Expected Version */
+            expected_version: number;
+            /** Idempotency Key */
+            idempotency_key: string;
+        };
+        /** BusyHour */
+        BusyHour: {
+            /** Hour */
+            hour: number;
+            /** Label */
+            label: string;
+            /** Appointment Count */
+            appointment_count: number;
+        };
         /** Citation */
         Citation: {
             /** Document Id */
@@ -467,6 +777,235 @@ export interface components {
             /** Quote */
             quote: string;
         };
+        /** ConditionSupport */
+        ConditionSupport: {
+            /** Id */
+            id: string;
+            /** Condition */
+            condition: string;
+            /** Support Title */
+            support_title: string;
+            /** Source Url */
+            source_url: string | null;
+            /** Tips */
+            tips: string[];
+            /** Clinical Approved */
+            clinical_approved: boolean;
+        };
+        /** ConsultationOut */
+        ConsultationOut: {
+            /** Id */
+            id: string;
+            /** Appointment Id */
+            appointment_id: string;
+            /** Patient Id */
+            patient_id: string;
+            /** Doctor Id */
+            doctor_id: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "recording" | "draft" | "signed";
+            /** Version */
+            version: number;
+            /** Transcript */
+            transcript: string;
+            soap: components["schemas"]["SOAP"] | null;
+            /** Mode */
+            mode: string;
+            /** Reviewed */
+            reviewed: boolean;
+            /** Signed At */
+            signed_at?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * Clinical Approved
+             * @default false
+             * @constant
+             */
+            clinical_approved: false;
+            /** Signature Kind */
+            signature_kind?: "simulated_clinician_attestation" | null;
+        };
+        /** ConsultationSign */
+        ConsultationSign: {
+            /** Reviewed */
+            reviewed: boolean;
+            /** Expected Version */
+            expected_version: number;
+        };
+        /** ConsultationStart */
+        ConsultationStart: {
+            /** Recording Consent */
+            recording_consent: boolean;
+        };
+        /** DashboardDocument */
+        DashboardDocument: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** State */
+            state: string;
+            /** Page Count */
+            page_count: number;
+        };
+        /** DashboardStat */
+        DashboardStat: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: number;
+        };
+        /** DoctorAppointment */
+        DoctorAppointment: {
+            /** Id */
+            id: string;
+            /** Patient Id */
+            patient_id: string;
+            /** Patient Name */
+            patient_name: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /** State */
+            state: string;
+            /** Doctor Name */
+            doctor_name: string;
+            /** Clinic Name */
+            clinic_name: string;
+            /** Consultation Id */
+            consultation_id?: string | null;
+            /** Consultation State */
+            consultation_state?: string | null;
+        };
+        /** DoctorAssistantRequest */
+        DoctorAssistantRequest: {
+            /** Message */
+            message: string;
+            /** Date */
+            date?: string | null;
+        };
+        /** DoctorAssistantResponse */
+        DoctorAssistantResponse: {
+            /** Message */
+            message: string;
+            /** Intent */
+            intent: string;
+            brief?: components["schemas"]["DoctorBrief"] | null;
+            /** Appointments */
+            appointments?: components["schemas"]["DoctorAppointment"][];
+            /** Articles */
+            articles?: components["schemas"]["ReadingArticle"][];
+            /**
+             * Bounded
+             * @default true
+             * @constant
+             */
+            bounded: true;
+            /**
+             * Model Called
+             * @default false
+             * @constant
+             */
+            model_called: false;
+        };
+        /** DoctorBrief */
+        DoctorBrief: {
+            /**
+             * Server Now
+             * Format: date-time
+             */
+            server_now: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            doctor: components["schemas"]["DoctorIdentity"];
+            /** Appointment Count */
+            appointment_count: number;
+            /** Unique Patient Count */
+            unique_patient_count: number;
+            /** Patient Mix */
+            patient_mix: components["schemas"]["PatientMix"][];
+            /** Busiest Hours */
+            busiest_hours: components["schemas"]["BusyHour"][];
+            surgeries: components["schemas"]["SurgeryStatus"];
+            /** Articles */
+            articles: components["schemas"]["ReadingArticle"][];
+            /** Prompts */
+            prompts: string[];
+        };
+        /** DoctorIdentity */
+        DoctorIdentity: {
+            /** Id */
+            id: string;
+            /** Display Name */
+            display_name: string;
+            /** Specialty */
+            specialty: string;
+        };
+        /** DoctorSummary */
+        DoctorSummary: {
+            appointment: components["schemas"]["DoctorAppointment"];
+            patient: components["schemas"]["SummaryPatient"];
+            /** Preparation */
+            preparation: {
+                [key: string]: unknown;
+            };
+            /** Conditions */
+            conditions: components["schemas"]["HistoryCondition"][];
+            /** Records */
+            records: components["schemas"]["HistoryRecord"][];
+            /** Prescriptions */
+            prescriptions: components["schemas"]["HistoryRecord"][];
+            consultation: components["schemas"]["ConsultationOut"] | null;
+        };
+        /** DoctorWorkspace */
+        DoctorWorkspace: {
+            /**
+             * Server Now
+             * Format: date-time
+             */
+            server_now: string;
+            /** Display Name */
+            display_name: string;
+            /** Period */
+            period: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Appointments */
+            appointments: components["schemas"]["DoctorAppointment"][];
+            /** Transcription Enabled */
+            transcription_enabled: boolean;
+            /** Transcription Model */
+            transcription_model: string;
+            /** Audio Max Bytes */
+            audio_max_bytes: number;
+            /** Audio Max Seconds */
+            audio_max_seconds: number;
+        };
         /** Draft */
         Draft: {
             /**
@@ -476,10 +1015,289 @@ export interface components {
              */
             scenario: "linked" | "patient_stated" | "ambiguous";
         };
+        /** FamiliarDoctor */
+        FamiliarDoctor: {
+            /** Id */
+            id: string;
+            /** Display Name */
+            display_name: string;
+            /** Specialty */
+            specialty: string;
+            /** City */
+            city: string;
+            /** Past Bookings */
+            past_bookings: number;
+            /**
+             * Last Booked At
+             * Format: date-time
+             */
+            last_booked_at: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HistoryCondition */
+        HistoryCondition: {
+            /** Id */
+            id: string;
+            /** Condition */
+            condition: string;
+            /** History */
+            history: string;
+        };
+        /** HistoryPage */
+        HistoryPage: {
+            /** Page Number */
+            page_number: number;
+            /** Text */
+            text: string;
+        };
+        /** HistoryRecord */
+        HistoryRecord: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Document Type */
+            document_type: string;
+            /**
+             * Recorded On
+             * Format: date
+             */
+            recorded_on: string;
+            /** Pages */
+            pages: components["schemas"]["HistoryPage"][];
+        };
+        /** MeOut */
+        MeOut: {
+            /** Id */
+            id: string;
+            /** Role */
+            role: string;
+            /** Username */
+            username: string;
+            /** Display Name */
+            display_name: string;
+            /** Role Label */
+            role_label: string;
+            /** Patients */
+            patients: components["schemas"]["ReceptionPatient"][];
+        };
+        /** MiaAssessment */
+        MiaAssessment: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "deterministic" | "jev" | "unavailable";
+            /** Model */
+            model?: string | null;
+            /**
+             * Urgency
+             * @default not_assessed
+             * @enum {string}
+             */
+            urgency: "emergency" | "prompt_assessment" | "routine_candidate" | "insufficient" | "not_assessed";
+            /**
+             * Scope
+             * @default unsupported
+             * @enum {string}
+             */
+            scope: "general" | "allergy" | "diabetes_followup" | "thyroid_followup" | "hypertension_followup" | "unsupported";
+        };
+        /** MiaBooking */
+        MiaBooking: {
+            /** Doctor Id */
+            doctor_id: string;
+            /** Doctor Name */
+            doctor_name: string;
+            /** Specialty */
+            specialty: string;
+            /** City */
+            city: string;
+            /** Clinic Name */
+            clinic_name: string;
+            /** Slot Id */
+            slot_id: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+        };
+        /** MiaContext */
+        MiaContext: {
+            /** Navigation Token */
+            navigation_token?: string | null;
+            /** City */
+            city?: string | null;
+            /** Specialty */
+            specialty?: string | null;
+            /** Doctor Id */
+            doctor_id?: string | null;
+            /** Date */
+            date?: string | null;
+            /** Slot Id */
+            slot_id?: string | null;
+        };
+        /** MiaDoctor */
+        MiaDoctor: {
+            /** Id */
+            id: string;
+            /** Display Name */
+            display_name: string;
+            /** Specialty */
+            specialty: string;
+            /** City */
+            city: string;
+            /** Clinic Name */
+            clinic_name: string;
+        };
+        /** MiaMessage */
+        MiaMessage: {
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** City */
+            city?: string | null;
+            /** Specialty */
+            specialty?: string | null;
+            /** Doctor Id */
+            doctor_id?: string | null;
+            /** Date */
+            date?: string | null;
+            /** Slot Id */
+            slot_id?: string | null;
+            /** Navigation Token */
+            navigation_token?: string | null;
+            /** Screening Token */
+            screening_token?: string | null;
+            screening_answers?: components["schemas"]["MiaScreeningAnswers"] | null;
+        };
+        /** MiaResponse */
+        MiaResponse: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "clarify" | "check_symptoms" | "choose_city" | "choose_specialty" | "choose_doctor" | "choose_slot" | "review" | "handoff" | "emergency" | "boundary";
+            /** Message */
+            message: string;
+            screening?: components["schemas"]["MiaScreening"] | null;
+            /** Navigation Token */
+            navigation_token?: string | null;
+            context?: components["schemas"]["MiaContext"];
+            /** City */
+            city?: string | null;
+            /** Specialty */
+            specialty?: string | null;
+            /** Doctor Id */
+            doctor_id?: string | null;
+            /** Date */
+            date?: string | null;
+            /** Cities */
+            cities?: string[];
+            /** Specialties */
+            specialties?: components["schemas"]["MiaSpecialty"][];
+            /** Doctors */
+            doctors?: components["schemas"]["MiaDoctor"][];
+            /** Slots */
+            slots?: components["schemas"]["MiaSlot"][];
+            booking?: components["schemas"]["MiaBooking"] | null;
+            /**
+             * Call112
+             * @default false
+             */
+            call112: boolean;
+            /** Emergency Url */
+            emergency_url?: "tel:112" | null;
+            /** Sources */
+            sources?: components["schemas"]["MiaSource"][];
+            /**
+             * Clinical Approved
+             * @default false
+             * @constant
+             */
+            clinical_approved: false;
+            /**
+             * Model Called
+             * @default false
+             */
+            model_called: boolean;
+            assessment?: components["schemas"]["MiaAssessment"] | null;
+        };
+        /** MiaScreening */
+        MiaScreening: {
+            /** Token */
+            token: string;
+            /** Question */
+            question: string;
+            /** Concerns */
+            concerns: string[];
+            /** Scope Question */
+            scope_question: string;
+            /** Complex Question */
+            complex_question: string;
+        };
+        /** MiaScreeningAnswers */
+        MiaScreeningAnswers: {
+            /**
+             * Urgent
+             * @enum {string}
+             */
+            urgent: "yes" | "no" | "unsure";
+            /**
+             * Adult
+             * @enum {string}
+             */
+            adult: "yes" | "no" | "unsure";
+            /**
+             * Complex Context
+             * @enum {string}
+             */
+            complex_context: "yes" | "no" | "unsure";
+        };
+        /** MiaSlot */
+        MiaSlot: {
+            /** Id */
+            id: string;
+            /** Doctor Id */
+            doctor_id: string;
+            /** Clinic Id */
+            clinic_id: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+        };
+        /** MiaSource */
+        MiaSource: {
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
+        /** MiaSpecialty */
+        MiaSpecialty: {
+            /** Value */
+            value: string;
+            /** Label */
+            label: string;
         };
         /** NoteAction */
         NoteAction: {
@@ -494,6 +1312,128 @@ export interface components {
             soap_edits?: {
                 [key: string]: string;
             };
+        };
+        /** PatientBooking */
+        PatientBooking: {
+            /** Id */
+            id: string;
+            /** Doctor Id */
+            doctor_id: string;
+            /** Doctor Name */
+            doctor_name: string;
+            /** Specialty */
+            specialty: string;
+            /** Clinic Name */
+            clinic_name: string;
+            /** City */
+            city: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /** State */
+            state: string;
+            /** Version */
+            version: number;
+            /** Can Manage */
+            can_manage: boolean;
+            /**
+             * Reminder At
+             * Format: date-time
+             */
+            reminder_at: string;
+        };
+        /** PatientBookings */
+        PatientBookings: {
+            /**
+             * Server Now
+             * Format: date-time
+             */
+            server_now: string;
+            /** Items */
+            items: components["schemas"]["PatientBooking"][];
+            /** Total */
+            total: number;
+            /** Next Offset */
+            next_offset: number | null;
+        };
+        /** PatientConsultation */
+        PatientConsultation: {
+            /** Id */
+            id: string;
+            /** Appointment Id */
+            appointment_id: string;
+            /** Doctor Name */
+            doctor_name: string;
+            /**
+             * Signed At
+             * Format: date-time
+             */
+            signed_at: string;
+            soap: components["schemas"]["SOAP"];
+            /**
+             * Signature Kind
+             * @constant
+             */
+            signature_kind: "simulated_clinician_attestation";
+            /**
+             * Clinical Approved
+             * @default false
+             * @constant
+             */
+            clinical_approved: false;
+            /**
+             * Medication Instructions Withheld
+             * @default true
+             * @constant
+             */
+            medication_instructions_withheld: true;
+        };
+        /** PatientConsultations */
+        PatientConsultations: {
+            /** Items */
+            items: components["schemas"]["PatientConsultation"][];
+        };
+        /** PatientDashboard */
+        PatientDashboard: {
+            /**
+             * Server Now
+             * Format: date-time
+             */
+            server_now: string;
+            /** Display Name */
+            display_name: string;
+            /** Upcoming Count */
+            upcoming_count: number;
+            /** Past Count */
+            past_count: number;
+            /** Cancelled Count */
+            cancelled_count: number;
+            /** Record Count */
+            record_count: number;
+            /** Upcoming */
+            upcoming: components["schemas"]["PatientBooking"][];
+            /** Past */
+            past: components["schemas"]["PatientBooking"][];
+            /** Doctors */
+            doctors: components["schemas"]["FamiliarDoctor"][];
+            /** Conditions */
+            conditions: components["schemas"]["ConditionSupport"][];
+            /** Documents */
+            documents: components["schemas"]["DashboardDocument"][];
+        };
+        /** PatientMix */
+        PatientMix: {
+            /** Condition */
+            condition: string;
+            /** Patient Count */
+            patient_count: number;
         };
         /** PatientOverview */
         PatientOverview: {
@@ -536,6 +1476,19 @@ export interface components {
             document_id: string;
             /** Question */
             question: string;
+        };
+        /** ReadingArticle */
+        ReadingArticle: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+            /** Publisher */
+            publisher: string;
+            /** Summary */
+            summary: string;
         };
         /** ReceptionAppointment */
         ReceptionAppointment: {
@@ -595,6 +1548,101 @@ export interface components {
             /** Truncated */
             truncated: boolean;
         };
+        /** RescheduleBooking */
+        RescheduleBooking: {
+            /** Expected Version */
+            expected_version: number;
+            /** Idempotency Key */
+            idempotency_key: string;
+            /** Slot Id */
+            slot_id: string;
+        };
+        /** SOAP */
+        SOAP: {
+            /** Subjective */
+            subjective: string;
+            /** Objective */
+            objective: string;
+            /** Assessment As Stated */
+            assessment_as_stated: string;
+            /** Plan As Stated */
+            plan_as_stated: string;
+        };
+        /** SOAPSave */
+        SOAPSave: {
+            soap: components["schemas"]["SOAP"];
+            /** Expected Version */
+            expected_version: number;
+        };
+        /** StaffAppointment */
+        StaffAppointment: {
+            /** Id */
+            id: string;
+            /** Patient Id */
+            patient_id: string;
+            /** Patient Name */
+            patient_name: string;
+            /** Doctor Name */
+            doctor_name: string;
+            /** Clinic Name */
+            clinic_name: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /** State */
+            state: string;
+        };
+        /** StaffDashboard */
+        StaffDashboard: {
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "doctor" | "front_desk";
+            /** Display Name */
+            display_name: string;
+            /**
+             * Server Now
+             * Format: date-time
+             */
+            server_now: string;
+            /** Stats */
+            stats: components["schemas"]["DashboardStat"][];
+            /** Appointments */
+            appointments: components["schemas"]["StaffAppointment"][];
+            /** Can Open Consultation */
+            can_open_consultation: boolean;
+        };
+        /** SummaryPatient */
+        SummaryPatient: {
+            /** Id */
+            id: string;
+            /** Display Name */
+            display_name: string;
+        };
+        /** SurgeryStatus */
+        SurgeryStatus: {
+            /**
+             * Status
+             * @default not_tracked
+             * @constant
+             */
+            status: "not_tracked";
+            /** Count */
+            count?: null;
+            /**
+             * Message
+             * @default Surgery planning is not tracked in this app. Confirm with your clinical team.
+             */
+            message: string;
+        };
         /** Symptom */
         Symptom: {
             /** Patient Id */
@@ -606,6 +1654,13 @@ export interface components {
              * @default false
              */
             authored_concern: boolean;
+        };
+        /** TranscriptDraft */
+        TranscriptDraft: {
+            /** Transcript */
+            transcript: string;
+            /** Expected Version */
+            expected_version: number;
         };
         /** UpcomingAppointment */
         UpcomingAppointment: {
@@ -698,6 +1753,7 @@ export interface operations {
                 specialty?: string;
                 offset?: number;
                 limit?: number;
+                city?: string;
             };
             header?: never;
             path?: never;
@@ -775,7 +1831,69 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["MeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patient_dashboard_api_v1_patient_dashboard_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientDashboard"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_dashboard_api_v1_staff_dashboard_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffDashboard"];
                 };
             };
             /** @description Validation Error */
@@ -1004,6 +2122,115 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["Booking"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patient_bookings_api_v1_patient_bookings_get: {
+        parameters: {
+            query?: {
+                period?: string;
+                offset?: number;
+                limit?: number;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientBookings"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_booking_api_v1_bookings__id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookingChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reschedule_booking_api_v1_bookings__id__reschedule_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RescheduleBooking"];
             };
         };
         responses: {
@@ -1491,6 +2718,425 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    workspace_api_v1_doctor_workspace_get: {
+        parameters: {
+            query?: {
+                period?: "today" | "tomorrow" | "upcoming";
+                date?: string | null;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoctorWorkspace"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    summary_api_v1_doctor_appointments__id__summary_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoctorSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_api_v1_doctor_appointments__id__consultations_start_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsultationStart"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsultationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_api_v1_doctor_consultations__id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsultationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_api_v1_doctor_consultations__id__draft_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TranscriptDraft"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsultationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_api_v1_doctor_consultations__id__soap_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SOAPSave"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsultationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sign_api_v1_doctor_consultations__id__sign_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsultationSign"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsultationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    audio_api_v1_doctor_consultations__id__audio_post: {
+        parameters: {
+            query: {
+                expected_version: number;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "audio/wav": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsultationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patient_list_api_v1_patient_consultations_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientConsultations"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    brief_api_v1_doctor_brief_get: {
+        parameters: {
+            query?: {
+                date?: string | null;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoctorBrief"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    assistant_api_v1_doctor_assistant_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DoctorAssistantRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoctorAssistantResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    message_api_v1_mia_message_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MiaMessage"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MiaResponse"];
                 };
             };
             /** @description Validation Error */

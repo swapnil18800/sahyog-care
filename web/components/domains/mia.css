@@ -1,0 +1,634 @@
+.mia-entry {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  border: 1px solid #d5e8df;
+  background: #eff9f4;
+  border-radius: 25px;
+  padding: 22px 25px;
+  margin: 24px 0;
+}
+.mia-avatar {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 18px;
+  background: var(--navy);
+  color: var(--lime);
+  flex-shrink: 0;
+}
+.mia-entry > div {
+  flex: 1;
+  min-width: 0;
+}
+.mia-entry h2 {
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.6px;
+}
+.mia-entry p {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.mia-entry > .button {
+  flex-shrink: 0;
+}
+.confirm:has(.mia-panel) {
+  max-width: 680px;
+  width: calc(100% - 28px);
+  padding: 25px;
+  border-radius: 26px;
+}
+.confirm:has(.mia-panel) > h3 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+.mia-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.mia-panel-header > div {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+.mia-panel-header h2 {
+  font-size: 24px;
+  font-weight: 500;
+}
+.mia-panel-header p {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 4px 0 0;
+}
+.mia-panel-header > .button {
+  padding: 10px;
+  width: 44px;
+  flex-shrink: 0;
+}
+.mia-conversation {
+  max-height: 290px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 18px 0;
+}
+.mia-turn {
+  padding: 14px 17px;
+  border-radius: 18px;
+  margin: 10px 25px 10px 0;
+  background: #f1f4f6;
+  overflow-wrap: anywhere;
+}
+.mia-turn.user {
+  margin: 10px 0 10px 40px;
+  background: #e8f7f0;
+}
+.mia-turn > span {
+  font-size: 10px;
+  color: var(--muted);
+}
+.mia-turn p {
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  margin-top: 5px;
+}
+.mia-thinking {
+  font-size: 12px;
+  color: var(--muted);
+}
+.mia-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.mia-choice-grid button,
+.mia-specialties button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid var(--line);
+  padding: 13px 15px;
+  min-height: 48px;
+  border-radius: 15px;
+  background: white;
+  color: var(--navy);
+  text-align: left;
+  font-size: 13px;
+}
+.mia-choice-grid button > svg:first-child {
+  color: #08735c;
+}
+.mia-choice-grid button:hover,
+.mia-specialties button:hover {
+  background: #edf9f2;
+  border-color: #9ecdbd;
+}
+.mia-specialties {
+  display: grid;
+  gap: 9px;
+}
+.mia-specialties p {
+  font-size: 12px;
+  color: var(--muted);
+}
+.mia-doctors {
+  display: grid;
+  gap: 10px;
+}
+.mia-doctors > button {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+  text-align: left;
+  color: var(--navy);
+}
+.mia-doctors > button > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.mia-doctors strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.mia-doctors small {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+.mia-doctor-mark {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e7f7f0;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+.mia-slots > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 16px;
+}
+.mia-slots > div > button {
+  background: white;
+  color: var(--navy);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  min-height: 44px;
+  font-size: 12px;
+}
+.mia-slots > div > button:hover {
+  background: var(--lime);
+}
+.mia-slots > small {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 15px;
+}
+.mia-booking-review {
+  padding: 22px;
+  background: #f0f8f4;
+  border: 1px solid #cfe8dd;
+  border-radius: 20px;
+}
+.mia-booking-review h3 {
+  font-size: 22px;
+  letter-spacing: -0.5px;
+  font-weight: 500;
+}
+.mia-booking-review p {
+  font-size: 13px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 10px 0;
+}
+.mia-booking-review > .button {
+  margin-top: 12px;
+}
+.mia-booking-review small {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 12px;
+}
+.mia-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  gap: 8px;
+  align-items: end;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 7px;
+  margin-top: 22px;
+  background: white;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+.mia-form:focus-within {
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--navy) 12%, transparent);
+}
+.mia-form textarea {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  height: 44px;
+  min-height: 44px;
+  max-height: 140px;
+  padding: 10px 9px;
+  border: 0;
+  border-radius: 10px;
+  resize: none;
+  overflow-y: auto;
+  font-size: 16px;
+  line-height: 24px;
+  background: transparent;
+  color: var(--navy);
+}
+.mia-form textarea:focus-visible {
+  outline: none;
+}
+.mia-form textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.mia-form button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  background: var(--navy);
+  color: var(--lime);
+  border-radius: 12px;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  transition:
+    background-color 150ms ease,
+    opacity 150ms ease;
+}
+.mia-form button:disabled {
+  opacity: 1;
+  background: var(--line);
+  color: var(--muted);
+}
+.mia-form button:focus-visible {
+  outline-offset: 3px;
+}
+.mia-form .mia-send-spinner {
+  animation: mia-send-spin 900ms linear infinite;
+}
+@keyframes mia-send-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mia-form,
+  .mia-form button {
+    transition: none;
+  }
+  .mia-form .mia-send-spinner {
+    animation: none;
+  }
+}
+.mia-scope-note {
+  font-size: 10px;
+  color: var(--muted);
+  margin: 12px 0 0;
+}
+.mia-scope-note a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.mia-urgent {
+  border: 1px solid #e6b4a8;
+  border-radius: 18px;
+  background: #fff2ed;
+  padding: 18px;
+  color: #8f2e26;
+}
+.mia-urgent strong {
+  font-size: 18px;
+}
+.mia-urgent p {
+  font-size: 13px;
+}
+.mia-urgent a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  border-radius: 999px;
+  padding: 10px 18px;
+  background: #a63328;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 8px;
+}
+.mia-handoff {
+  margin-top: 15px;
+}
+.mia-handoff p {
+  font-size: 12px;
+  color: var(--muted);
+}
+.mia-starters {
+  display: grid;
+  gap: 8px;
+}
+.mia-starters button {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  border: 1px solid var(--line);
+  background: white;
+  padding: 11px 14px;
+  border-radius: 14px;
+  min-height: 44px;
+  font-size: 12px;
+  color: var(--navy);
+  text-align: left;
+}
+.mia-confirmed {
+  background: #eff9f2;
+  border: 1px solid #c9e4d3;
+  padding: 24px;
+  border-radius: 20px;
+  text-align: center;
+}
+.mia-confirmed > svg {
+  color: #0a7954;
+}
+.mia-confirmed h3 {
+  font-size: 21px;
+  margin: 10px 0;
+}
+.mia-confirmed p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.mia-confirmed .button {
+  margin-top: 14px;
+}
+@media (max-width: 650px) {
+  .mia-entry {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    align-items: start;
+    padding: 20px;
+    gap: 13px;
+  }
+  .mia-entry h2 {
+    font-size: 18px;
+  }
+  .mia-entry .mia-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 15px;
+  }
+  .mia-entry > .button {
+    grid-column: 2;
+    justify-self: start;
+    margin-left: 0;
+  }
+  .confirm:has(.mia-panel) {
+    padding: 20px 16px;
+  }
+  .mia-panel-header .mia-avatar {
+    width: 43px;
+    height: 43px;
+    border-radius: 14px;
+  }
+  .mia-panel-header p {
+    font-size: 10px;
+  }
+  .mia-conversation {
+    max-height: 240px;
+  }
+  .mia-turn {
+    margin-right: 10px;
+    padding: 12px 14px;
+  }
+  .mia-turn.user {
+    margin-left: 25px;
+  }
+  .mia-slots > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mia-booking-review {
+    padding: 18px;
+  }
+  .mia-choice-grid {
+    gap: 9px;
+  }
+  .mia-choice-grid button {
+    padding: 12px;
+    font-size: 12px;
+  }
+  .mia-choice-grid button > svg {
+    width: 16px;
+  }
+  .mia-scope-note {
+    font-size: 10px;
+  }
+}
+
+.mia-change-choices {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.mia-change-choices .button {
+  font-size: 11px;
+  padding: 9px 12px;
+}
+
+.mia-screening {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #f7f9fb;
+}
+.mia-screening h3 {
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -0.4px;
+  margin: 6px 0 8px;
+}
+.mia-screening > p,
+.mia-screening > small {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.mia-screening fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 18px 0;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+}
+.mia-screening legend {
+  float: left;
+  width: 100%;
+  font-size: 13px;
+  line-height: 1.6;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.mia-screening legend + * {
+  clear: both;
+}
+.mia-concerns {
+  padding-left: 18px;
+  margin: 0 0 13px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.mia-answer-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.mia-answer-options label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 10px;
+  border: 1px solid #8d99a9;
+  border-radius: 12px;
+  background: white;
+  color: var(--navy);
+  font-size: 12px;
+  cursor: pointer;
+}
+.mia-answer-options label:has(:checked) {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: white;
+}
+.mia-answer-options label:has(:focus-visible) {
+  outline: 2px solid var(--navy);
+  outline-offset: 3px;
+}
+.mia-answer-options input {
+  width: 15px;
+  height: 15px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  accent-color: #08735c;
+  flex-shrink: 0;
+}
+.mia-screening > .button {
+  margin-top: 18px;
+}
+.mia-screening > small {
+  display: block;
+  margin-top: 10px;
+}
+.mia-screening .mia-screen-urgent {
+  color: #8f2e26;
+  background: #fff2ed;
+  padding: 12px;
+  border-radius: 10px;
+  margin: 14px 0 0;
+}
+.mia-screen-urgent a {
+  font-weight: 700;
+  text-decoration: underline;
+}
+.mia-sources {
+  margin-top: 16px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.mia-sources summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 12px 0;
+  color: var(--navy);
+}
+.mia-sources > p {
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 0 0 8px;
+}
+.mia-sources a {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 650px) {
+  .mia-screening {
+    padding: 16px 12px;
+  }
+  .mia-answer-options {
+    gap: 6px;
+  }
+  .mia-answer-options label {
+    padding: 8px;
+    gap: 5px;
+  }
+}
+
+.mia-care-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.mia-care-options > p {
+  width: 100%;
+  line-height: 1.6;
+  margin-bottom: 3px;
+}
+.mia-care-options > button {
+  flex: 1 1 180px;
+}
+.mia-care-options > button[aria-pressed='true'] {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: white;
+}
+
+.mia-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.mia-error-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

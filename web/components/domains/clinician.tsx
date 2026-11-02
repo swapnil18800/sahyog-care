@@ -39,6 +39,7 @@ import {
   Card,
   Message,
   Heading,
+  Select,
   Empty,
   CitationLink,
   ConfirmationDialog,
@@ -175,18 +176,25 @@ export default function Clinician({ me }: { me: Me | null }) {
                     ))}
                     <label>
                       Draft scenario
-                      <select
+                      <Select
+                        aria-label="Draft scenario"
                         value={scenario}
-                        onChange={(e) => setScenario(e.target.value)}
-                      >
-                        <option value="linked">Supplied consultation transcript</option>
-                        <option value="patient_stated">
-                          Review scenario: patient-stated medicine
-                        </option>
-                        <option value="ambiguous">
-                          Review scenario: ambiguous medicine
-                        </option>
-                      </select>
+                        onValueChange={setScenario}
+                        options={[
+                          {
+                            value: 'linked',
+                            label: 'Supplied consultation transcript',
+                          },
+                          {
+                            value: 'patient_stated',
+                            label: 'Review scenario: patient-stated medicine',
+                          },
+                          {
+                            value: 'ambiguous',
+                            label: 'Review scenario: ambiguous medicine',
+                          },
+                        ]}
+                      />
                     </label>
                     {scenario !== 'linked' && (
                       <Message>

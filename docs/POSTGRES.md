@@ -163,7 +163,7 @@ SELECT id,payload->>'title' AS title,payload->>'url' AS source_url
 FROM care.fixtures WHERE kind='clinical_sources' ORDER BY id;
 ```
 
-Expected: four cases, four pharmacy entries, 28 records (14 per seeded patient), 12 sources. Histories cover diabetes, hypertension, hypothyroidism and allergic rhinitis only. Measurements/history are authored synthetic examples informed by the source references; they are not imported real-patient records or approved treatment guidance. The first confirmed booking for Arjun Rao with Dr Meera Iyer links the supplied consultation source to `encounter-001`; other appointments do not invent consultation transcripts.
+Expected: five cases across four conditions, four pharmacy entries, 30 records (Arjun 14, Kavya 14, Riya 2), 12 sources. Histories cover diabetes, hypertension, hypothyroidism and allergic rhinitis only. Measurements/history are authored synthetic examples informed by the source references; they are not imported real-patient records or approved treatment guidance. The first confirmed booking for Arjun Rao with Dr Meera Iyer links the supplied consultation source to `encounter-001`; other appointments do not invent consultation transcripts.
 
 ## Inspect signup, uploads, notes and consent
 
@@ -254,3 +254,12 @@ ORDER BY ad.added_at DESC;
 ```
 
 Only the owning patient may save notes or attach a document, and only before the appointment ends. The patient and assigned slot clinician can read the preparation and attached ready pages. Staff, caregivers and other patients/clinicians are denied. Browser database roles have no grants; the API enforces the appointment and patient scope. Notes never enter general logs, the supplied transcript, clinical note versions or medication instructions. Conflicting note saves return 409 and preserve the browser draft until the patient reloads the latest revision. Uploaded files retain the existing private intake, integrity and fixture-only limitations.
+## Patient appointment lifecycle — 1 November 2026
+
+`care.clinics.city` stores Pune/Hyderabad for the two current synthetic clinics. The explicit bootstrap initializes cities on a first install; migration 005 updates only known legacy clinic names and blank city fields, preserving operator edits.
+
+`care.appointments` retains cancelled bookings, a revision `version` and the original slot ID for booking retry matching. A partial unique index permits only one `booked` appointment per slot while allowing cancelled history. `care.booking_changes` records metadata-only cancel/reschedule transitions with old/new slot IDs, attributed actor, expected version and a replayable result. API grants are select/insert only on change history and column-scoped updates on appointments; browser roles have no grants.
+
+Patient list queries scope by verified patient relationship, including reception-made bookings. Only the owner can cancel or reschedule before the appointment starts. Rescheduling stays with the same doctor and preserves the appointment/encounter/preparation IDs. New times still require the current schedule, 15-minute lead, seven-day window, active doctor and server-side availability checks. Doctor locks serialize claim/release, revision checks reject stale mutations, and preparation locks prevent simultaneous edits from racing cancellation. Mock reminder timestamps are derived from appointment time; no external delivery or reminder worker exists.
+
+Migration 006 removes unused fixture copies; named operational and clinical tables remain authoritative. The standalone `api/seed.json` supplies selected fresh-install data and preserves source provenance. Retired v1/v1.1 archives are no longer runtime dependencies.

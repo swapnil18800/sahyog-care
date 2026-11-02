@@ -1,17 +1,19 @@
 # Sahyog Care MVP 1.1 delivery report
 
+> Historical generation report. On 1 November 2026 the user authorized retiring v1/v1.1 after migration and fresh-install verification. Counts and results below describe that earlier generation; the archive evaluation suite is no longer present. Current selected development sources live in `api/seed.json`. See [retention](docs/DATA_RETENTION.md).
+
 Created `data/synthetic/mvp1/v1.1/` and updated `dataset_spec.md`. The original `v1` is preserved byte-for-byte against a 105-file baseline, excluding operating-system `.DS_Store` metadata. This is a private closed synthetic demo; it has no clinical approval.
 
 | Deliverable | Location |
 |---|---|
-| Evidence register: 11 official sources | [Source register](research/mvp1_v1_1/source_register.md), [JSONL](data/synthetic/mvp1/v1.1/source_register.jsonl) |
-| Four-group policy: 15 proposed rules | [Policy matrix](research/mvp1_v1_1/policy_matrix.md), [JSONL](data/synthetic/mvp1/v1.1/symptom_policy.jsonl) |
-| Independent AI challenge: 15 reviews, 25 reserved cases | [Challenge review](research/mvp1_v1_1/challenge_review.md), [log](data/synthetic/mvp1/v1.1/challenge_log.jsonl) |
+| Evidence register: 11 official sources | [Source register](research/mvp1_v1_1/source_register.md) (written evidence retained; JSONL retired) |
+| Four-group policy: 15 proposed rules | [Policy matrix](research/mvp1_v1_1/policy_matrix.md) (written evidence retained; JSONL retired) |
+| Independent AI challenge: 15 reviews, 25 reserved cases | [Challenge review](research/mvp1_v1_1/challenge_review.md) (written review retained; JSONL retired) |
 | Three individually screened Kaggle candidates | [Assessment](research/mvp1_v1_1/kaggle_assessment.md) |
 | Updated version/safety contract | [Dataset spec](dataset_spec.md) |
-| Dataset, assets, schema, manifest and reserved split | [Package README](data/synthetic/mvp1/v1.1/README.md), [coverage](data/synthetic/mvp1/v1.1/coverage.md) |
-| Complete fictional review/signature journey | [Walkthrough](data/synthetic/mvp1/v1.1/journey.md) |
-| Executed validation evidence | [Validation report](data/synthetic/mvp1/v1.1/validation_report.json) |
+| Dataset, assets, schema, manifest and reserved split | Archive retired; see [retention](docs/DATA_RETENTION.md) |
+| Complete fictional review/signature journey | Selected journey sources in [bootstrap](api/seed.json) |
+| Executed validation evidence | Historical results summarized below; archive retired |
 | Clinical decisions still open | [Decision list](research/mvp1_v1_1/remaining_clinical_decisions.md) |
 
 The register begins with the [MoHFW standard-treatment index](https://www.clinicalestablishments.mohfw.gov.in/), records exact relevant sections and publication-age/access limitations, and uses NHS symptom pages as secondary context. The [ICMR headache workflow](https://www.icmr.gov.in/icmrobject/uploads/STWs/1725952344_neurology_headache.pdf) supplies additional India-specific published context. Official hosting is not evidence that our NLP or routes are clinically validated. The NHSRC document linked as “Approach To Joint Pain” is a narrow knee-osteoarthritis guideline and is treated as scope evidence, not broad acute-joint triage authority. No UK emergency number appears in proposed product responses.

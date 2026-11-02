@@ -11,7 +11,7 @@
 | Identity | Supabase SSR browser/server clients, `proxy.ts` verified refresh; FastAPI `auth.py` validates bearer via provider and resolves subject |
 | Services | `booking.py`, `access.py`, `records.py`, `scribe.py`, `core.py`; API and future MCP must call these same rules |
 | Replaceable adapters | `db.py` transactions; `storage.py` local/private Supabase implementations; fixture-only generation/notification state explicitly labeled |
-| Seed boundary | `project_seed.py` selects explicit IDs/development fixtures → `api/seed.json` → `seed.py`; no reserved inputs, source_map or recursive import |
+| Seed boundary | `api/seed.json` is the sole explicit development bootstrap → `seed.py`; `check_seed.py` validates its four retained PDFs, sources and links; no reserved inputs or recursive import |
 | Runtime state | Private `care` schema: actors, fixtures, appointments, documents, immutable note_versions, audit, quotas, handoffs |
 | Worker | Separate `api.app.worker`; Postgres queue and `FOR UPDATE SKIP LOCKED`; byte allowlist and owned page projection |
 
@@ -46,6 +46,10 @@ The current presentation layer is `mvp1.v1.2`: two named fictional patients, fou
 
 Current operational scheduling supersedes the frozen-clock baseline: `care.clinics`, `doctors`, `doctor_schedules` and `slots` own directory/working hours/timestamps. A narrow definer function materialises seven days of slots; runtime can only read this master data and mark slots booked. The API locks retry key/doctor/slot and rejects past/lead-time, schedule, active-status, manual-block and overlapping-booking conflicts. Slot FK and unique constraints backstop persistence. Existing bookings retain timestamps. The worker refreshes the window every minute; directory requests also refresh it. Browser requests are no-store and refresh every 30 seconds.
 
-`care.clinical_cases`, `pharmacy_catalog` and `medical_records` hold the four-condition clinical projection and 28 records. Source metadata and original frozen evaluation material remain separate for provenance. Directory APIs no longer read old directory fixture payloads. Record access checks precede page/extraction retrieval. See [Postgres reference](POSTGRES.md).
+`care.clinical_cases`, `pharmacy_catalog` and `medical_records` hold the four-condition clinical projection and 30 records. Source metadata and original frozen evaluation material remain separate for provenance. Directory APIs no longer read old directory fixture payloads. Record access checks precede page/extraction retrieval. See [Postgres reference](POSTGRES.md).
 
 Front desk now has a separate `/front-desk` surface and sign-in landing, with reception-only navigation, assigned-patient lookup, date-filtered administrative appointments (all creators within that scope) and assisted booking through the existing booking service. `services/reception.py` enforces front-desk role and verified patient scope and selects no clinical columns. Role checks remain server-side; hiding patient navigation is presentation only. Booking audit attribution is derived from the verified actor, not its client checkbox. No cancellation/check-in/billing or new clinical workflow is added.
+
+### Jev and metadata tracing — 2 November 2026
+
+The local stack now includes LiteLLM, OTel Collector and Jaeger. API responses retain the request UUID `X-Trace-ID` and add a separate actual OTel trace ID plus opaque workflow/turn UUIDs. Graph/model/worker spans use a metadata allowlist; request events and model-attempt accounting persist in private PostgreSQL tables. Jev uses native typed System One decisions for the synthetic Mia scope. See [configuration, tracking and privacy boundaries](JEV_AND_TRACKING.md).

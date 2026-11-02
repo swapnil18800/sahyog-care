@@ -1,0 +1,50 @@
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 128
+    spike_limit_mib: 32
+  filter/privacy_events:
+    # Repeated span events cannot be erased with set(events, []): explicitly
+    # drop every event before any span reaches the trace backend.
+    error_mode: propagate
+    traces:
+      spanevent: ['true']
+  # Defense in depth: only authored metadata attributes leave this collector.
+  transform/privacy:
+    error_mode: propagate
+    trace_statements:
+      - context: resource
+        statements:
+          - keep_keys(attributes, ["service.name", "service.version", "deployment.environment.name"])
+      - context: span
+        statements:
+          - keep_keys(attributes, ["http.request.method", "http.route", "http.response.status_code", "request.id", "workflow.id", "turn.id", "graph.node", "ai.task", "ai.model", "ai.attempt_id", "ai.proxy_call_id", "ai.status", "ai.reason_code", "ai.model_called", "ai.clinical_approved", "ai.transport", "ai.endpoint", "tracking.persisted", "operation.outcome", "operation.processed"])
+          - set(status.message, "")
+  batch:
+    timeout: 1s
+    send_batch_size: 128
+exporters:
+  otlp/jaeger:
+    endpoint: jaeger:4317
+    tls:
+      insecure: true
+    retry_on_failure:
+      enabled: true
+      max_elapsed_time: 30s
+    sending_queue:
+      enabled: true
+      queue_size: 512
+service:
+  telemetry:
+    logs:
+      level: error
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, filter/privacy_events, transform/privacy, batch]
+      exporters: [otlp/jaeger]

@@ -39,12 +39,14 @@ import {
   Card,
   Message,
   Heading,
+  Select,
   Empty,
   CitationLink,
 } from '../ui';
 import { Guard } from '../guard';
 import { formatSlot } from '@/lib/format';
 import { uploadRecord } from '@/lib/upload';
+import SignedConsultations from './signed-consultations';
 export default function Records({ me }: { me: Me | null }) {
   const pid = me?.patients[0]?.id || 'patient-001';
   const [docs, setDocs] = useState<Doc[]>([]),
@@ -138,6 +140,7 @@ export default function Records({ me }: { me: Me | null }) {
         Private documents and factual answers with the exact source page.
       </Heading>
       <Guard me={me}>
+        {me?.role === 'patient' && <SignedConsultations key={me.id} />}
         <div className="records-layout">
           <div>
             <Card>
@@ -196,20 +199,17 @@ export default function Records({ me }: { me: Me | null }) {
               </p>
               <label>
                 Source document
-                <select
+                <Select
                   aria-label="Question source document"
                   value={id}
-                  onChange={(e) => {
-                    setId(e.target.value);
+                  disabled={!docs.length}
+                  placeholder="Choose a record"
+                  onValueChange={(value) => {
+                    setId(value);
                     setAnswer(null);
                   }}
-                >
-                  {docs.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.title}
-                    </option>
-                  ))}
-                </select>
+                  options={docs.map((d) => ({ value: d.id, label: d.title }))}
+                />
               </label>
               <label>
                 Your question

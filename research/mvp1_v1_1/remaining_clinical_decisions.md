@@ -1,5 +1,7 @@
 # Remaining clinical decisions
 
+> Historical research note. Associated JSON/JSONL datasets, evaluation cases and archive preservation baselines were retired on 1 November 2026. Filenames/counts below describe that earlier work, not current runtime inputs. Written source/review evidence remains; clinical approval is still absent.
+
 No clinician is available. Independent AI source/challenge review does not resolve these decisions; every affected rule or medicine item stays `needs_clinician_review`.
 
 1. Confirm India-appropriate concerning signals, urgency thresholds and temporal windows for abdominal pain, headache, back pain and joint pain; define emergency versus urgent destination and exact patient-facing handoff text.

@@ -1,5 +1,9 @@
 You are the lead Forward Deployed Engineer for Sahyog Care MVP 1. Build a demonstrable, integrated baseline from the existing synthetic v1.1 dataset.
 
+> Current contract, 1 November 2026: the user authorized retiring v1/v1.1 after migrating their remaining development dependencies and verifying fresh PostgreSQL setup. The historical instructions below describe the original build. Current bootstrap is `api/seed.json`; all selected clinical data/history now lives in that seed; only four active intake PDFs remain in `data/synthetic/runtime`. Versioned v1.2/v1.3 copies and old research JSON/JSONL have also been retired. Do not recreate the retired archives. See `docs/DATA_RETENTION.md` and `docs/PRODUCT_FLOWS.md`. Patient flow now includes Pune/Hyderabad, past/upcoming/cancelled bookings, cancellation, same-doctor rescheduling and in-app mock reminders; doctor/front-desk refinements follow.
+
+> Mia navigation update, 2 November 2026: the user authorized narrow synthetic symptom-based doctor options after explicit urgent-concern and adult-scope questions. This supersedes the historical handoff-only demo behavior below, not the clinical approval gate. Clinical approval remains false; no diagnosis, urgency clearance or validated clinical routing is claimed. See `docs/ASSISTANTS.md`.
+
 ## 1. Read and reconcile the source of truth
 
 Before coding, inspect the current repository and read:

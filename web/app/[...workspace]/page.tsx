@@ -10,6 +10,7 @@ export default async function Page({
     workspace.length !== 1 ||
     ![
       'doctors',
+      'doctor',
       'records',
       'symptoms',
       'clinician',
@@ -17,6 +18,7 @@ export default async function Page({
       'sign-up',
       'audit',
       'front-desk',
+      'appointments',
     ].includes(workspace[0])
   )
     notFound();

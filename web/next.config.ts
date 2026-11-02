@@ -1,5 +1,7 @@
 import type { NextConfig } from 'next';
 const config: NextConfig = {
+  // Keep the bounded 20 MiB WAV intact and allow both synchronous AI stages.
+  experimental: { proxyClientMaxBodySize: '22mb', proxyTimeout: 300000 },
   async rewrites() {
     return [
       {

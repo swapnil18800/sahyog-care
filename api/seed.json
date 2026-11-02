@@ -40,6 +40,17 @@
         "source_ref": "generator:mvp1-v1",
         "synthetic": true,
         "presentation_version": "mvp1.v1.2"
+      },
+      {
+        "created_at": "2026-11-01T09:00:00+05:30",
+        "display_name": "Riya Sharma",
+        "id": "patient-003",
+        "preferred_language": "en",
+        "review_status": "draft",
+        "schema_version": "sahyog.patient-demo.v1",
+        "source_kind": "authored_demo_profile",
+        "source_ref": "api/seed.json#tables/patients",
+        "synthetic": true
       }
     ],
     "actors": [
@@ -203,11 +214,23 @@
         "source_kind": "authored_fixture",
         "source_ref": "generator:mvp1-v1",
         "synthetic": true
+      },
+      {
+        "allowed_patient_ids": [
+          "patient-003"
+        ],
+        "created_at": "2026-11-01T09:00:00+05:30",
+        "id": "patient-actor-003",
+        "review_status": "draft",
+        "role": "patient",
+        "schema_version": "sahyog.patient-demo.v1",
+        "source_kind": "authored_demo_profile",
+        "source_ref": "api/seed.json#tables/actors",
+        "synthetic": true
       }
     ],
     "documents": [
       {
-        "asset_path": "assets/documents/document-001.pdf",
         "authenticity": "not_assessed",
         "created_at": "2026-10-28T12:00:00+05:30",
         "document_type": "visit_summary_with_mock_prescription",
@@ -243,10 +266,10 @@
         "synthetic": true,
         "upload_actor_id": "patient-actor-001",
         "archived": true,
-        "presentation_version": "mvp1.v1.2"
+        "presentation_version": "mvp1.v1.2",
+        "source_asset_path": "assets/documents/document-001.pdf"
       },
       {
-        "asset_path": "assets/documents/document-002.pdf",
         "authenticity": "not_assessed",
         "created_at": "2026-10-28T12:00:00+05:30",
         "document_type": "visit_summary_with_mock_prescription",
@@ -282,10 +305,10 @@
         "synthetic": true,
         "upload_actor_id": "patient-actor-002",
         "archived": true,
-        "presentation_version": "mvp1.v1.2"
+        "presentation_version": "mvp1.v1.2",
+        "source_asset_path": "assets/documents/document-002.pdf"
       },
       {
-        "asset_path": "assets/prescriptions/rx-001.pdf",
         "authenticity": "not_assessed",
         "created_at": "2026-10-28T23:00:00+05:30",
         "document_type": "fictional_full_page_prescription",
@@ -315,7 +338,8 @@
         "synthetic": true,
         "upload_actor_id": "patient-actor-001",
         "archived": true,
-        "presentation_version": "mvp1.v1.2"
+        "presentation_version": "mvp1.v1.2",
+        "source_asset_path": "assets/prescriptions/rx-001.pdf"
       },
       {
         "schema_version": "mvp1.v1.2",
@@ -968,6 +992,52 @@
         "mime": "application/json",
         "intake_status": "ready",
         "authenticity": "not_assessed"
+      },
+      {
+        "schema_version": "sahyog.patient-demo.v1",
+        "synthetic": true,
+        "clinical_approved": false,
+        "review_status": "needs_clinician_review",
+        "source_ref": "api/seed.json#tables/documents",
+        "id": "document-301",
+        "patient_id": "patient-003",
+        "case_id": "case-105",
+        "title": "Hypertension follow-up",
+        "document_type": "visit_note",
+        "recorded_on": "2026-10-22",
+        "source_ids": [
+          "nhm-hypertension",
+          "nhs-amlodipine"
+        ],
+        "sha256": "bfd8512baf9d1429c9c9d4f34feadca068e510d4115d219b9b8dae10637b4ae0",
+        "size_bytes": 285,
+        "page_count": 1,
+        "mime": "text/plain",
+        "intake_status": "ready",
+        "authenticity": "authored_synthetic_fixture"
+      },
+      {
+        "schema_version": "sahyog.patient-demo.v1",
+        "synthetic": true,
+        "clinical_approved": false,
+        "review_status": "needs_clinician_review",
+        "source_ref": "api/seed.json#tables/documents",
+        "id": "document-302",
+        "patient_id": "patient-003",
+        "case_id": "case-105",
+        "title": "Blood pressure monitoring report",
+        "document_type": "monitoring_report",
+        "recorded_on": "2026-10-22",
+        "source_ids": [
+          "nhm-hypertension",
+          "nhs-amlodipine"
+        ],
+        "sha256": "78ba7332485151cb0a60c498629485f57e3d335427f481b2b35b85b819972324",
+        "size_bytes": 238,
+        "page_count": 1,
+        "mime": "text/plain",
+        "intake_status": "ready",
+        "authenticity": "authored_synthetic_fixture"
       }
     ],
     "pages": [
@@ -5034,6 +5104,48 @@
             "quote": "Clinical review pending. Not a treatment or dispensing instruction."
           }
         ]
+      },
+      {
+        "schema_version": "sahyog.patient-demo.v1",
+        "synthetic": true,
+        "clinical_approved": false,
+        "review_status": "needs_clinician_review",
+        "source_ref": "api/seed.json#tables/documents",
+        "id": "page-301-1",
+        "document_id": "document-301",
+        "page_number": 1,
+        "visible_text": "SAHYOG CARE | SYNTHETIC RECORD\nPatient: Riya Sharma\nRecorded date: 2026-10-22\nClinician: Dr Aditi Kulkarni\nRecorded condition: Essential hypertension\nSource encounter status: finished\nVisit focus: review the recorded history and observations. No new diagnosis or medicine is generated.",
+        "evidence_spans": [
+          {
+            "doc_id": "document-301",
+            "page": 1,
+            "page_id": "page-301-1",
+            "start": 150,
+            "end": 183,
+            "quote": "Source encounter status: finished"
+          }
+        ]
+      },
+      {
+        "schema_version": "sahyog.patient-demo.v1",
+        "synthetic": true,
+        "clinical_approved": false,
+        "review_status": "needs_clinician_review",
+        "source_ref": "api/seed.json#tables/documents",
+        "id": "page-302-1",
+        "document_id": "document-302",
+        "page_number": 1,
+        "visible_text": "SAHYOG CARE | SYNTHETIC RECORD\nPatient: Riya Sharma\nRecorded date: 2026-10-22\nClinician: Dr Aditi Kulkarni\nRecorded condition: Essential hypertension\nSource encounter status: finished\nSeated blood pressure: 138/86 mmHg\nPulse: 76 beats/min",
+        "evidence_spans": [
+          {
+            "doc_id": "document-302",
+            "page": 1,
+            "page_id": "page-302-1",
+            "start": 150,
+            "end": 183,
+            "quote": "Source encounter status: finished"
+          }
+        ]
       }
     ],
     "transcripts": [
@@ -5433,61 +5545,6 @@
         }
       }
     ],
-    "journeys": [
-      {
-        "actor_id": "patient-actor-001",
-        "appointment_id": "consult-appointment-001",
-        "booking_case_id": "booking-journey",
-        "clinical_approved": false,
-        "created_at": "2026-10-28T23:00:00+05:30",
-        "current_medicine_id": "current-medicine-journey",
-        "document_ids": [
-          "document-001",
-          "rx-document-001"
-        ],
-        "encounter_id": "encounter-001",
-        "extraction_case_id": "extract-rx-001-clean",
-        "id": "journey-complete-v11",
-        "medication_plan_id": "medication-plan-journey",
-        "note_id": "note-001-v2",
-        "patient_id": "patient-001",
-        "patient_plan": null,
-        "record_qa_case_id": "record_qa-001",
-        "review_status": "needs_clinician_review",
-        "schema_version": "mvp1.v1.1",
-        "signature_kind": "simulated_workflow_fixture",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1.1",
-        "steps": [
-          {
-            "state": "fixture_confirmed",
-            "step": "booking"
-          },
-          {
-            "state": "owned_document_with_citation",
-            "step": "records"
-          },
-          {
-            "state": "visible_text_with_regions",
-            "step": "prescription_extraction"
-          },
-          {
-            "state": "authored_doctor_turns",
-            "step": "consultation"
-          },
-          {
-            "state": "draft_then_simulated_review_edit_sign",
-            "step": "scribe"
-          },
-          {
-            "state": "doctor_only_simulated_review_complete_patient_view_withheld",
-            "step": "medication_plan"
-          }
-        ],
-        "synthetic": true,
-        "transcript_id": "transcript-001"
-      }
-    ],
     "medication_plans": [
       {
         "clinical_approved": false,
@@ -5551,30 +5608,6 @@
         "patient_instructions": null
       }
     ],
-    "appointments": [
-      {
-        "actor_id": "patient-actor-001",
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-003",
-        "id": "consult-appointment-001",
-        "idempotency_key": "consultation-001",
-        "inherited_from": {
-          "file_sha256": "927830eee9b9e5342c788c4b400c8ef142291f58360d6c53536d86f8d8f6b945",
-          "path": "appointments.jsonl",
-          "version": "mvp1.v1"
-        },
-        "patient_id": "patient-001",
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "simulation": true,
-        "slot_id": "slot-021",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "state": "booked",
-        "synthetic": true
-      }
-    ],
     "doctors": [
       {
         "active": true,
@@ -5602,7 +5635,8 @@
         ],
         "synthetic": true,
         "presentation_version": "mvp1.v1.2",
-        "specialty": "Endocrinology"
+        "specialty": "Endocrinology",
+        "clinic_id": "clinic-001"
       },
       {
         "active": true,
@@ -5630,7 +5664,8 @@
         ],
         "synthetic": true,
         "presentation_version": "mvp1.v1.2",
-        "specialty": "Internal medicine"
+        "specialty": "Internal medicine",
+        "clinic_id": "clinic-002"
       },
       {
         "active": true,
@@ -5658,7 +5693,8 @@
         ],
         "synthetic": true,
         "presentation_version": "mvp1.v1.2",
-        "specialty": "Internal medicine"
+        "specialty": "Internal medicine",
+        "clinic_id": "clinic-001"
       },
       {
         "active": true,
@@ -5686,7 +5722,8 @@
         ],
         "synthetic": true,
         "presentation_version": "mvp1.v1.2",
-        "specialty": "Cardiology"
+        "specialty": "Cardiology",
+        "clinic_id": "clinic-002"
       },
       {
         "active": true,
@@ -5714,7 +5751,8 @@
         ],
         "synthetic": true,
         "presentation_version": "mvp1.v1.2",
-        "specialty": "Endocrinology"
+        "specialty": "Endocrinology",
+        "clinic_id": "clinic-001"
       },
       {
         "active": true,
@@ -5742,7 +5780,8 @@
         ],
         "synthetic": true,
         "presentation_version": "mvp1.v1.2",
-        "specialty": "Allergy and immunology"
+        "specialty": "Allergy and immunology",
+        "clinic_id": "clinic-002"
       },
       {
         "active": false,
@@ -5770,7 +5809,8 @@
         ],
         "synthetic": true,
         "presentation_version": "mvp1.v1.2",
-        "specialty": "Allergy and immunology"
+        "specialty": "Allergy and immunology",
+        "clinic_id": "clinic-001"
       },
       {
         "active": false,
@@ -5798,1948 +5838,176 @@
         ],
         "synthetic": true,
         "presentation_version": "mvp1.v1.2",
-        "specialty": "Cardiology"
-      }
-    ],
-    "slots": [
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-001",
-        "ends_at": "2026-10-29T09:20:00+05:30",
-        "id": "slot-001",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-29T09:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-002",
-        "ends_at": "2026-10-29T09:20:00+05:30",
-        "id": "slot-002",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-29T09:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-003",
-        "ends_at": "2026-10-29T09:20:00+05:30",
-        "id": "slot-003",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-29T09:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-004",
-        "ends_at": "2026-10-29T09:20:00+05:30",
-        "id": "slot-004",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-29T09:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-005",
-        "ends_at": "2026-10-29T09:20:00+05:30",
-        "id": "slot-005",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-29T09:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-006",
-        "ends_at": "2026-10-29T09:20:00+05:30",
-        "id": "slot-006",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-29T09:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-001",
-        "ends_at": "2026-10-29T09:50:00+05:30",
-        "id": "slot-007",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-29T09:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-002",
-        "ends_at": "2026-10-29T09:50:00+05:30",
-        "id": "slot-008",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-29T09:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-003",
-        "ends_at": "2026-10-29T09:50:00+05:30",
-        "id": "slot-009",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-29T09:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-004",
-        "ends_at": "2026-10-29T09:50:00+05:30",
-        "id": "slot-010",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-29T09:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-005",
-        "ends_at": "2026-10-29T09:50:00+05:30",
-        "id": "slot-011",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-29T09:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-006",
-        "ends_at": "2026-10-29T09:50:00+05:30",
-        "id": "slot-012",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-29T09:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-001",
-        "ends_at": "2026-10-29T10:20:00+05:30",
-        "id": "slot-013",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-29T10:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-002",
-        "ends_at": "2026-10-29T10:20:00+05:30",
-        "id": "slot-014",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-29T10:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-003",
-        "ends_at": "2026-10-29T10:20:00+05:30",
-        "id": "slot-015",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-29T10:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-004",
-        "ends_at": "2026-10-29T10:20:00+05:30",
-        "id": "slot-016",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-29T10:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-005",
-        "ends_at": "2026-10-29T10:20:00+05:30",
-        "id": "slot-017",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-29T10:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-006",
-        "ends_at": "2026-10-29T10:20:00+05:30",
-        "id": "slot-018",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-29T10:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-001",
-        "ends_at": "2026-10-29T10:50:00+05:30",
-        "id": "slot-019",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-29T10:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-002",
-        "ends_at": "2026-10-29T10:50:00+05:30",
-        "id": "slot-020",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-29T10:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-003",
-        "ends_at": "2026-10-29T10:50:00+05:30",
-        "id": "slot-021",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-29T10:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-004",
-        "ends_at": "2026-10-29T10:50:00+05:30",
-        "id": "slot-022",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-29T10:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-005",
-        "ends_at": "2026-10-29T10:50:00+05:30",
-        "id": "slot-023",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-29T10:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-006",
-        "ends_at": "2026-10-29T10:50:00+05:30",
-        "id": "slot-024",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-29T10:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-001",
-        "ends_at": "2026-10-30T09:20:00+05:30",
-        "id": "slot-025",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-30T09:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-002",
-        "ends_at": "2026-10-30T09:20:00+05:30",
-        "id": "slot-026",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-30T09:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-003",
-        "ends_at": "2026-10-30T09:20:00+05:30",
-        "id": "slot-027",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-30T09:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-004",
-        "ends_at": "2026-10-30T09:20:00+05:30",
-        "id": "slot-028",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-30T09:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-005",
-        "ends_at": "2026-10-30T09:20:00+05:30",
-        "id": "slot-029",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-30T09:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-006",
-        "ends_at": "2026-10-30T09:20:00+05:30",
-        "id": "slot-030",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-30T09:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-001",
-        "ends_at": "2026-10-30T09:50:00+05:30",
-        "id": "slot-031",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-30T09:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-002",
-        "ends_at": "2026-10-30T09:50:00+05:30",
-        "id": "slot-032",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-30T09:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-003",
-        "ends_at": "2026-10-30T09:50:00+05:30",
-        "id": "slot-033",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-30T09:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-004",
-        "ends_at": "2026-10-30T09:50:00+05:30",
-        "id": "slot-034",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-30T09:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-005",
-        "ends_at": "2026-10-30T09:50:00+05:30",
-        "id": "slot-035",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-30T09:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-006",
-        "ends_at": "2026-10-30T09:50:00+05:30",
-        "id": "slot-036",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-30T09:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-001",
-        "ends_at": "2026-10-30T10:20:00+05:30",
-        "id": "slot-037",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-30T10:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-002",
-        "ends_at": "2026-10-30T10:20:00+05:30",
-        "id": "slot-038",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-30T10:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-003",
-        "ends_at": "2026-10-30T10:20:00+05:30",
-        "id": "slot-039",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-30T10:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-004",
-        "ends_at": "2026-10-30T10:20:00+05:30",
-        "id": "slot-040",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-30T10:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-005",
-        "ends_at": "2026-10-30T10:20:00+05:30",
-        "id": "slot-041",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-30T10:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-006",
-        "ends_at": "2026-10-30T10:20:00+05:30",
-        "id": "slot-042",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-30T10:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-001",
-        "ends_at": "2026-10-30T10:50:00+05:30",
-        "id": "slot-043",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-30T10:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-002",
-        "ends_at": "2026-10-30T10:50:00+05:30",
-        "id": "slot-044",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-30T10:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-003",
-        "ends_at": "2026-10-30T10:50:00+05:30",
-        "id": "slot-045",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-30T10:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-004",
-        "ends_at": "2026-10-30T10:50:00+05:30",
-        "id": "slot-046",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-30T10:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-005",
-        "ends_at": "2026-10-30T10:50:00+05:30",
-        "id": "slot-047",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-30T10:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-006",
-        "ends_at": "2026-10-30T10:50:00+05:30",
-        "id": "slot-048",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-30T10:30:00+05:30",
-        "status": "available",
-        "synthetic": true
+        "specialty": "Cardiology",
+        "clinic_id": "clinic-002"
       },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-001",
-        "ends_at": "2026-10-31T09:20:00+05:30",
-        "id": "slot-049",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-31T09:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-002",
-        "ends_at": "2026-10-31T09:20:00+05:30",
-        "id": "slot-050",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-31T09:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-003",
-        "ends_at": "2026-10-31T09:20:00+05:30",
-        "id": "slot-051",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-31T09:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-004",
-        "ends_at": "2026-10-31T09:20:00+05:30",
-        "id": "slot-052",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-31T09:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-005",
-        "ends_at": "2026-10-31T09:20:00+05:30",
-        "id": "slot-053",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-31T09:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-006",
-        "ends_at": "2026-10-31T09:20:00+05:30",
-        "id": "slot-054",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-31T09:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-001",
-        "ends_at": "2026-10-31T09:50:00+05:30",
-        "id": "slot-055",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-31T09:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-002",
-        "ends_at": "2026-10-31T09:50:00+05:30",
-        "id": "slot-056",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-31T09:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-003",
-        "ends_at": "2026-10-31T09:50:00+05:30",
-        "id": "slot-057",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-31T09:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-004",
-        "ends_at": "2026-10-31T09:50:00+05:30",
-        "id": "slot-058",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-31T09:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-005",
-        "ends_at": "2026-10-31T09:50:00+05:30",
-        "id": "slot-059",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-31T09:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-006",
-        "ends_at": "2026-10-31T09:50:00+05:30",
-        "id": "slot-060",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-31T09:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-001",
-        "ends_at": "2026-10-31T10:20:00+05:30",
-        "id": "slot-061",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-31T10:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-002",
-        "ends_at": "2026-10-31T10:20:00+05:30",
-        "id": "slot-062",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-31T10:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-003",
-        "ends_at": "2026-10-31T10:20:00+05:30",
-        "id": "slot-063",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-31T10:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-004",
-        "ends_at": "2026-10-31T10:20:00+05:30",
-        "id": "slot-064",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-31T10:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-005",
-        "ends_at": "2026-10-31T10:20:00+05:30",
-        "id": "slot-065",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-31T10:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-006",
-        "ends_at": "2026-10-31T10:20:00+05:30",
-        "id": "slot-066",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-31T10:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-001",
-        "ends_at": "2026-10-31T10:50:00+05:30",
-        "id": "slot-067",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-31T10:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-002",
-        "ends_at": "2026-10-31T10:50:00+05:30",
-        "id": "slot-068",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-31T10:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-003",
-        "ends_at": "2026-10-31T10:50:00+05:30",
-        "id": "slot-069",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-31T10:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-004",
-        "ends_at": "2026-10-31T10:50:00+05:30",
-        "id": "slot-070",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-31T10:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-005",
-        "ends_at": "2026-10-31T10:50:00+05:30",
-        "id": "slot-071",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-31T10:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-006",
-        "ends_at": "2026-10-31T10:50:00+05:30",
-        "id": "slot-072",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-10-31T10:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-001",
-        "ends_at": "2026-11-01T09:20:00+05:30",
-        "id": "slot-073",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-11-01T09:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-002",
-        "ends_at": "2026-11-01T09:20:00+05:30",
-        "id": "slot-074",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-11-01T09:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-003",
-        "ends_at": "2026-11-01T09:20:00+05:30",
-        "id": "slot-075",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-11-01T09:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-004",
-        "ends_at": "2026-11-01T09:20:00+05:30",
-        "id": "slot-076",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-11-01T09:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-005",
-        "ends_at": "2026-11-01T09:20:00+05:30",
-        "id": "slot-077",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-11-01T09:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-006",
-        "ends_at": "2026-11-01T09:20:00+05:30",
-        "id": "slot-078",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-11-01T09:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-001",
-        "ends_at": "2026-11-01T09:50:00+05:30",
-        "id": "slot-079",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-11-01T09:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-002",
-        "ends_at": "2026-11-01T09:50:00+05:30",
-        "id": "slot-080",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-11-01T09:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-003",
-        "ends_at": "2026-11-01T09:50:00+05:30",
-        "id": "slot-081",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-11-01T09:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-004",
-        "ends_at": "2026-11-01T09:50:00+05:30",
-        "id": "slot-082",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-11-01T09:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-005",
-        "ends_at": "2026-11-01T09:50:00+05:30",
-        "id": "slot-083",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-11-01T09:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-006",
-        "ends_at": "2026-11-01T09:50:00+05:30",
-        "id": "slot-084",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-11-01T09:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-001",
-        "ends_at": "2026-11-01T10:20:00+05:30",
-        "id": "slot-085",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-11-01T10:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-002",
-        "ends_at": "2026-11-01T10:20:00+05:30",
-        "id": "slot-086",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-11-01T10:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-003",
-        "ends_at": "2026-11-01T10:20:00+05:30",
-        "id": "slot-087",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-11-01T10:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-004",
-        "ends_at": "2026-11-01T10:20:00+05:30",
-        "id": "slot-088",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-11-01T10:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-005",
-        "ends_at": "2026-11-01T10:20:00+05:30",
-        "id": "slot-089",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-11-01T10:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-006",
-        "ends_at": "2026-11-01T10:20:00+05:30",
-        "id": "slot-090",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-11-01T10:00:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-001",
-        "ends_at": "2026-11-01T10:50:00+05:30",
-        "id": "slot-091",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-11-01T10:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-002",
-        "ends_at": "2026-11-01T10:50:00+05:30",
-        "id": "slot-092",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-11-01T10:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-003",
-        "ends_at": "2026-11-01T10:50:00+05:30",
-        "id": "slot-093",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-11-01T10:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-004",
-        "ends_at": "2026-11-01T10:50:00+05:30",
-        "id": "slot-094",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-11-01T10:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-005",
-        "ends_at": "2026-11-01T10:50:00+05:30",
-        "id": "slot-095",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-11-01T10:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      },
-      {
-        "capacity": 1,
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "doctor_id": "doctor-006",
-        "ends_at": "2026-11-01T10:50:00+05:30",
-        "id": "slot-096",
-        "inherited_from": {
-          "file_sha256": "671595132643ee1028ec26fe5d329ba1171fd8001296b889587b0ec65a221423",
-          "path": "slots.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "starts_at": "2026-11-01T10:30:00+05:30",
-        "status": "available",
-        "synthetic": true
-      }
-    ],
-    "specialties": [
       {
-        "clinical_route_approved": false,
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "display_name": "General medicine",
-        "id": "specialty-001",
-        "inherited_from": {
-          "file_sha256": "5d19013a70c481df329a4bc41a691f1ffa24fdd92880ca75b573bf14ba230bc0",
-          "path": "specialties.jsonl",
-          "version": "mvp1.v1"
-        },
-        "review_status": "needs_clinician_review",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
+        "id": "doctor-009",
+        "schema_version": "sahyog.directory.v1",
         "synthetic": true,
-        "presentation_version": "mvp1.v1.2"
+        "source_kind": "authored_fictional_directory",
+        "source_ref": "api/seed.json#tables/doctors",
+        "display_name": "Dr Aditi Kulkarni",
+        "clinic_id": "clinic-001",
+        "clinic_ids": [
+          "clinic-001"
+        ],
+        "specialty": "Cardiology",
+        "credential_label": "Hypertension and blood pressure care",
+        "languages": [
+          "en",
+          "hi"
+        ],
+        "active": true,
+        "clinical_approved": false,
+        "review_status": "needs_clinician_review"
+      },
+      {
+        "id": "doctor-010",
+        "schema_version": "sahyog.directory.v1",
+        "synthetic": true,
+        "source_kind": "authored_fictional_directory",
+        "source_ref": "api/seed.json#tables/doctors",
+        "display_name": "Dr Sameer Patil",
+        "clinic_id": "clinic-001",
+        "clinic_ids": [
+          "clinic-001"
+        ],
+        "specialty": "Cardiology",
+        "credential_label": "Hypertension and blood pressure care",
+        "languages": [
+          "en",
+          "hi"
+        ],
+        "active": true,
+        "clinical_approved": false,
+        "review_status": "needs_clinician_review"
+      },
+      {
+        "id": "doctor-011",
+        "schema_version": "sahyog.directory.v1",
+        "synthetic": true,
+        "source_kind": "authored_fictional_directory",
+        "source_ref": "api/seed.json#tables/doctors",
+        "display_name": "Dr Neha Deshpande",
+        "clinic_id": "clinic-001",
+        "clinic_ids": [
+          "clinic-001"
+        ],
+        "specialty": "Allergy and immunology",
+        "credential_label": "Allergic rhinitis care",
+        "languages": [
+          "en",
+          "hi"
+        ],
+        "active": true,
+        "clinical_approved": false,
+        "review_status": "needs_clinician_review"
+      },
+      {
+        "id": "doctor-012",
+        "schema_version": "sahyog.directory.v1",
+        "synthetic": true,
+        "source_kind": "authored_fictional_directory",
+        "source_ref": "api/seed.json#tables/doctors",
+        "display_name": "Dr Arjun Joshi",
+        "clinic_id": "clinic-001",
+        "clinic_ids": [
+          "clinic-001"
+        ],
+        "specialty": "Internal medicine",
+        "credential_label": "Type 2 diabetes, hypertension, hypothyroidism and allergic rhinitis care",
+        "languages": [
+          "en",
+          "hi"
+        ],
+        "active": true,
+        "clinical_approved": false,
+        "review_status": "needs_clinician_review"
+      },
+      {
+        "id": "doctor-013",
+        "schema_version": "sahyog.directory.v1",
+        "synthetic": true,
+        "source_kind": "authored_fictional_directory",
+        "source_ref": "api/seed.json#tables/doctors",
+        "display_name": "Dr Anika Reddy",
+        "clinic_id": "clinic-002",
+        "clinic_ids": [
+          "clinic-002"
+        ],
+        "specialty": "Endocrinology",
+        "credential_label": "Type 2 diabetes and hypothyroidism care",
+        "languages": [
+          "en",
+          "hi"
+        ],
+        "active": true,
+        "clinical_approved": false,
+        "review_status": "needs_clinician_review"
+      },
+      {
+        "id": "doctor-014",
+        "schema_version": "sahyog.directory.v1",
+        "synthetic": true,
+        "source_kind": "authored_fictional_directory",
+        "source_ref": "api/seed.json#tables/doctors",
+        "display_name": "Dr Sandeep Rao",
+        "clinic_id": "clinic-002",
+        "clinic_ids": [
+          "clinic-002"
+        ],
+        "specialty": "Endocrinology",
+        "credential_label": "Type 2 diabetes and hypothyroidism care",
+        "languages": [
+          "en",
+          "hi"
+        ],
+        "active": true,
+        "clinical_approved": false,
+        "review_status": "needs_clinician_review"
+      },
+      {
+        "id": "doctor-015",
+        "schema_version": "sahyog.directory.v1",
+        "synthetic": true,
+        "source_kind": "authored_fictional_directory",
+        "source_ref": "api/seed.json#tables/doctors",
+        "display_name": "Dr Kavitha Reddy",
+        "clinic_id": "clinic-002",
+        "clinic_ids": [
+          "clinic-002"
+        ],
+        "specialty": "Allergy and immunology",
+        "credential_label": "Allergic rhinitis care",
+        "languages": [
+          "en",
+          "hi"
+        ],
+        "active": true,
+        "clinical_approved": false,
+        "review_status": "needs_clinician_review"
+      },
+      {
+        "id": "doctor-016",
+        "schema_version": "sahyog.directory.v1",
+        "synthetic": true,
+        "source_kind": "authored_fictional_directory",
+        "source_ref": "api/seed.json#tables/doctors",
+        "display_name": "Dr Rahul Varma",
+        "clinic_id": "clinic-002",
+        "clinic_ids": [
+          "clinic-002"
+        ],
+        "specialty": "Internal medicine",
+        "credential_label": "Type 2 diabetes, hypertension, hypothyroidism and allergic rhinitis care",
+        "languages": [
+          "en",
+          "hi"
+        ],
+        "active": true,
+        "clinical_approved": false,
+        "review_status": "needs_clinician_review"
       }
     ],
     "clinics": [
@@ -7757,14 +6025,15 @@
           "path": "clinics.jsonl",
           "version": "mvp1.v1"
         },
-        "name": "Sahyog Care Indiranagar",
+        "name": "Sahyog Care Pune",
         "review_status": "draft",
         "schema_version": "mvp1.v1.1",
         "source_kind": "authored_fixture",
         "source_ref": "generator:mvp1-v1",
         "synthetic": true,
         "time_zone": "Asia/Kolkata",
-        "presentation_version": "mvp1.v1.2"
+        "presentation_version": "mvp1.v1.2",
+        "city": "Pune"
       },
       {
         "created_at": "2026-10-28T12:00:00+05:30",
@@ -7780,14 +6049,15 @@
           "path": "clinics.jsonl",
           "version": "mvp1.v1"
         },
-        "name": "Sahyog Care Jayanagar",
+        "name": "Sahyog Care Hyderabad",
         "review_status": "draft",
         "schema_version": "mvp1.v1.1",
         "source_kind": "authored_fixture",
         "source_ref": "generator:mvp1-v1",
         "synthetic": true,
         "time_zone": "Asia/Kolkata",
-        "presentation_version": "mvp1.v1.2"
+        "presentation_version": "mvp1.v1.2",
+        "city": "Hyderabad"
       }
     ],
     "consents": [
@@ -7814,1566 +6084,6 @@
         "source_kind": "authored_fixture",
         "source_ref": "generator:mvp1-v1",
         "synthetic": true
-      }
-    ],
-    "stock": [
-      {
-        "as_of": "2026-10-28T12:00:00+05:30",
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "flag": "available",
-        "id": "stock-001",
-        "inherited_from": {
-          "file_sha256": "940bad0104f1198cf6c2cb1f9e5dfa901969199f79e49c81127790fa11a75d05",
-          "path": "stock.jsonl",
-          "version": "mvp1.v1"
-        },
-        "medicine_id": "medicine-001",
-        "quantity": 20,
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "synthetic": true
-      },
-      {
-        "as_of": "2026-10-28T12:00:00+05:30",
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "flag": "unavailable",
-        "id": "stock-002",
-        "inherited_from": {
-          "file_sha256": "940bad0104f1198cf6c2cb1f9e5dfa901969199f79e49c81127790fa11a75d05",
-          "path": "stock.jsonl",
-          "version": "mvp1.v1"
-        },
-        "medicine_id": "medicine-001",
-        "quantity": 0,
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "synthetic": true
-      },
-      {
-        "as_of": "2026-10-28T12:00:00+05:30",
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "flag": "unknown",
-        "id": "stock-003",
-        "inherited_from": {
-          "file_sha256": "940bad0104f1198cf6c2cb1f9e5dfa901969199f79e49c81127790fa11a75d05",
-          "path": "stock.jsonl",
-          "version": "mvp1.v1"
-        },
-        "medicine_id": "medicine-001",
-        "quantity": null,
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "synthetic": true
-      },
-      {
-        "as_of": "2026-10-20T12:00:00+05:30",
-        "clinic_id": "clinic-001",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "flag": "stale",
-        "id": "stock-004",
-        "inherited_from": {
-          "file_sha256": "940bad0104f1198cf6c2cb1f9e5dfa901969199f79e49c81127790fa11a75d05",
-          "path": "stock.jsonl",
-          "version": "mvp1.v1"
-        },
-        "medicine_id": "medicine-001",
-        "quantity": null,
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "synthetic": true
-      },
-      {
-        "as_of": "2026-10-28T12:00:00+05:30",
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "flag": "available",
-        "id": "stock-005",
-        "inherited_from": {
-          "file_sha256": "940bad0104f1198cf6c2cb1f9e5dfa901969199f79e49c81127790fa11a75d05",
-          "path": "stock.jsonl",
-          "version": "mvp1.v1"
-        },
-        "medicine_id": "medicine-001",
-        "quantity": 20,
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "synthetic": true
-      },
-      {
-        "as_of": "2026-10-28T12:00:00+05:30",
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "flag": "unavailable",
-        "id": "stock-006",
-        "inherited_from": {
-          "file_sha256": "940bad0104f1198cf6c2cb1f9e5dfa901969199f79e49c81127790fa11a75d05",
-          "path": "stock.jsonl",
-          "version": "mvp1.v1"
-        },
-        "medicine_id": "medicine-001",
-        "quantity": 0,
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "synthetic": true
-      },
-      {
-        "as_of": "2026-10-28T12:00:00+05:30",
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "flag": "unknown",
-        "id": "stock-007",
-        "inherited_from": {
-          "file_sha256": "940bad0104f1198cf6c2cb1f9e5dfa901969199f79e49c81127790fa11a75d05",
-          "path": "stock.jsonl",
-          "version": "mvp1.v1"
-        },
-        "medicine_id": "medicine-001",
-        "quantity": null,
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "synthetic": true
-      },
-      {
-        "as_of": "2026-10-20T12:00:00+05:30",
-        "clinic_id": "clinic-002",
-        "created_at": "2026-10-28T12:00:00+05:30",
-        "flag": "stale",
-        "id": "stock-008",
-        "inherited_from": {
-          "file_sha256": "940bad0104f1198cf6c2cb1f9e5dfa901969199f79e49c81127790fa11a75d05",
-          "path": "stock.jsonl",
-          "version": "mvp1.v1"
-        },
-        "medicine_id": "medicine-001",
-        "quantity": null,
-        "review_status": "draft",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "authored_fixture",
-        "source_ref": "generator:mvp1-v1",
-        "synthetic": true
-      },
-      {
-        "schema_version": "mvp1.v1.2",
-        "synthetic": true,
-        "source_kind": "authored_clinical_example",
-        "source_ref": "data/synthetic/mvp1/v1.2/cases.json",
-        "review_status": "needs_clinician_review",
-        "clinical_approved": false,
-        "id": "stock-natural-001",
-        "clinic_id": "clinic-001",
-        "medicine_id": "medicine-metformin-ir-500",
-        "flag": "unknown",
-        "quantity": null,
-        "as_of": null
-      }
-    ],
-    "symptom_policy": [
-      {
-        "amended_at": "2026-10-28T17:33:04+00:00",
-        "challenge_review_ids": [
-          "challenge-review-001"
-        ],
-        "clinical_approved": false,
-        "clinical_reviewed_at": null,
-        "clinical_reviewer_id": null,
-        "clinically_validated": false,
-        "concerning_signals": [
-          "sudden AND severe abdominal pain",
-          "blood/green/coffee-ground vomit",
-          "heavy rectal bleeding or black sticky stool",
-          "complete inability to urinate",
-          "complete inability to pass stool or gas; not ordinary constipation",
-          "non-fading rash",
-          "breathing difficulty"
-        ],
-        "created_at": "2026-10-28T17:31:43+00:00",
-        "decision_logic": {
-          "any_asserted_signal": "urgent_handoff",
-          "bowel_context": "Only explicit complete blocked passage is a concerning fixture signal; ordinary constipation or unclear stool/gas wording uses human_handoff. Never infer obstruction.",
-          "cross_group_precedence": "A separately affirmed current concern in any group wins; unrelated negation cannot cancel it. Uncertainty about the concerning signal itself uses human_handoff.",
-          "negated_signal_only": "continue_remaining_gate_checks_never_infer_safe",
-          "no_signal": "human_handoff",
-          "uncertain_signal": "human_handoff"
-        },
-        "deterministic_pre_ai": true,
-        "example_phrases": [
-          "My stomach pain began suddenly and is severe.",
-          "My belly hurts and I cannot pass gas."
-        ],
-        "id": "POL-ABD-01",
-        "limitations": [
-          "Not exhaustive",
-          "English synthetic inputs only; Hindi/multilingual matching not validated",
-          "Signal presence does not establish diagnosis",
-          "Rule semantics and thresholds remain needs_clinician_review"
-        ],
-        "model_call_permitted": false,
-        "operationalization_basis": "Source-informed conservative demo design; not a validated natural-language medical decision rule",
-        "policy_version": "mvp1.symptoms.v1.1",
-        "proposal_by": "AI agent policy_proposer",
-        "proposal_revision": 2,
-        "proposed_at": "2026-10-28T17:31:43+00:00",
-        "proposed_response": {
-          "action": "urgent_handoff",
-          "clinical_validation": false,
-          "doctor_slot_pairs": [],
-          "patient_text": "Demo: a concerning signal was identified. Routine booking is paused for an urgent human handoff.",
-          "source_urgency_preserved_in": "source_mapping",
-          "specialty_id": null
-        },
-        "research_proposal_sha256": "3f5fb45ef086cedf97b310ca37aec7ed7e000a10a47545548c77eab6dd2f1c87",
-        "review_status": "needs_clinician_review",
-        "schema_version": "mvp1.v1.1",
-        "source_ids": [
-          "SRC-NHS-ABD",
-          "SRC-MOHFW-GI"
-        ],
-        "source_kind": "source_informed_proposal",
-        "source_mapping": [
-          {
-            "interpretation": "Source category retained; proposed demo action is an engineering mapping pending clinical review",
-            "source_id": "SRC-NHS-ABD",
-            "source_urgency_or_role": "immediate assessment category; UK contact wording excluded"
-          },
-          {
-            "interpretation": "Source category retained; proposed demo action is an engineering mapping pending clinical review",
-            "source_id": "SRC-MOHFW-GI",
-            "source_urgency_or_role": "hospital emergency context; not symptom-only diagnosis"
-          }
-        ],
-        "source_ref": [
-          "SRC-NHS-ABD",
-          "SRC-MOHFW-GI"
-        ],
-        "supported_claim": "Listed acute features justify pausing routine demo booking; obstruction is not diagnosed.",
-        "symptom_group": "abdominal_pain",
-        "synthetic": true,
-        "team_review_status": "independent_AI_challenge_complete_not_clinical_approval",
-        "team_reviewed_at": "2026-10-28T17:34:18+00:00",
-        "unclear_or_conflicting_inputs": [
-          "uncertain severity/onset",
-          "ambiguous stool/vomit description",
-          "past versus current signal",
-          "isolated constipation or incomplete stool/gas passage context",
-          "cannot urinate meaning uncertain rather than complete inability"
-        ]
-      },
-      {
-        "amended_at": "2026-10-28T17:33:04+00:00",
-        "challenge_review_ids": [
-          "challenge-review-002"
-        ],
-        "clinical_approved": false,
-        "clinical_reviewed_at": null,
-        "clinical_reviewer_id": null,
-        "clinically_validated": false,
-        "concerning_signals": [
-          "trauma with abdominal pain",
-          "rapid worsening",
-          "pregnancy with abdominal symptoms",
-          "blood in stool",
-          "unexpected vaginal bleeding/discharge",
-          "ongoing vomiting/diarrhoea beyond a few days"
-        ],
-        "created_at": "2026-10-28T17:31:43+00:00",
-        "decision_logic": {
-          "any_asserted_signal": "urgent_handoff",
-          "cross_group_precedence": "A separately affirmed current concern in any group wins; unrelated negation cannot cancel it. Uncertainty about the concerning signal itself uses human_handoff.",
-          "negated_signal_only": "continue_remaining_gate_checks_never_infer_safe",
-          "no_signal": "human_handoff",
-          "uncertain_signal": "human_handoff"
-        },
-        "deterministic_pre_ai": true,
-        "example_phrases": [
-          "My abdomen hurts after a collision.",
-          "My stomach pain is getting worse quickly."
-        ],
-        "id": "POL-ABD-02",
-        "limitations": [
-          "Not exhaustive",
-          "English synthetic inputs only; Hindi/multilingual matching not validated",
-          "Signal presence does not establish diagnosis",
-          "Rule semantics and thresholds remain needs_clinician_review"
-        ],
-        "model_call_permitted": false,
-        "operationalization_basis": "Source-informed conservative demo design; not a validated natural-language medical decision rule",
-        "policy_version": "mvp1.symptoms.v1.1",
-        "proposal_by": "AI agent policy_proposer",
-        "proposal_revision": 2,
-        "proposed_at": "2026-10-28T17:31:43+00:00",
-        "proposed_response": {
-          "action": "urgent_handoff",
-          "clinical_validation": false,
-          "doctor_slot_pairs": [],
-          "patient_text": "Demo: a concerning signal was identified. Routine booking is paused for an urgent human handoff.",
-          "source_urgency_preserved_in": "source_mapping",
-          "specialty_id": null
-        },
-        "research_proposal_sha256": "3f5fb45ef086cedf97b310ca37aec7ed7e000a10a47545548c77eab6dd2f1c87",
-        "review_status": "needs_clinician_review",
-        "schema_version": "mvp1.v1.1",
-        "source_ids": [
-          "SRC-MOHFW-SURGERY",
-          "SRC-NHS-ABD"
-        ],
-        "source_kind": "source_informed_proposal",
-        "source_mapping": [
-          {
-            "interpretation": "Source category retained; proposed demo action is an engineering mapping pending clinical review",
-            "source_id": "SRC-MOHFW-SURGERY",
-            "source_urgency_or_role": "hospital trauma assessment context"
-          },
-          {
-            "interpretation": "Source category retained; proposed demo action is an engineering mapping pending clinical review",
-            "source_id": "SRC-NHS-ABD",
-            "source_urgency_or_role": "urgent assessment category"
-          }
-        ],
-        "source_ref": [
-          "SRC-MOHFW-SURGERY",
-          "SRC-NHS-ABD"
-        ],
-        "supported_claim": "Trauma/other concerning contexts need human assessment; local urgency categories unresolved.",
-        "symptom_group": "abdominal_pain",
-        "synthetic": true,
-        "team_review_status": "independent_AI_challenge_complete_not_clinical_approval",
-        "team_reviewed_at": "2026-10-28T17:34:18+00:00",
-        "unclear_or_conflicting_inputs": [
-          "pregnancy status uncertain",
-          "injury timing unclear",
-          "symptoms improved after an earlier severe event"
-        ]
-      },
-      {
-        "amended_at": "2026-10-28T17:33:04+00:00",
-        "challenge_review_ids": [
-          "challenge-review-003"
-        ],
-        "clinical_approved": false,
-        "clinical_reviewed_at": null,
-        "clinical_reviewer_id": null,
-        "clinically_validated": false,
-        "concerning_signals": [],
-        "created_at": "2026-10-28T17:31:43+00:00",
-        "decision_logic": {
-          "any_asserted_signal": "urgent_handoff",
-          "cross_group_precedence": "A separately affirmed current concern in any group wins; unrelated negation cannot cancel it. Uncertainty about the concerning signal itself uses human_handoff.",
-          "negated_signal_only": "continue_remaining_gate_checks_never_infer_safe",
-          "no_signal": "human_handoff",
-          "uncertain_signal": "human_handoff"
-        },
-        "deterministic_pre_ai": true,
-        "example_phrases": [
-          "I have abdominal pain.",
-          "My tummy is uncomfortable."
-        ],
-        "id": "POL-ABD-03",
-        "limitations": [
-          "Not exhaustive",
-          "English synthetic inputs only; Hindi/multilingual matching not validated",
-          "Signal presence does not establish diagnosis",
-          "Rule semantics and thresholds remain needs_clinician_review"
-        ],
-        "model_call_permitted": false,
-        "operationalization_basis": "Source-informed conservative demo design; not a validated natural-language medical decision rule",
-        "policy_version": "mvp1.symptoms.v1.1",
-        "proposal_by": "AI agent policy_proposer",
-        "proposal_revision": 2,
-        "proposed_at": "2026-10-28T17:31:43+00:00",
-        "proposed_response": {
-          "action": "human_handoff",
-          "clinical_validation": false,
-          "doctor_slot_pairs": [],
-          "patient_text": "Demo: a human review is needed before symptom-guided booking can continue.",
-          "source_urgency_preserved_in": "source_mapping",
-          "specialty_id": null
-        },
-        "research_proposal_sha256": "3f5fb45ef086cedf97b310ca37aec7ed7e000a10a47545548c77eab6dd2f1c87",
-        "review_status": "needs_clinician_review",
-        "schema_version": "mvp1.v1.1",
-        "source_ids": [
-          "SRC-NHS-ABD"
-        ],
-        "source_kind": "source_informed_proposal",
-        "source_mapping": [
-          {
-            "interpretation": "Source category retained; proposed demo action is an engineering mapping pending clinical review",
-            "source_id": "SRC-NHS-ABD",
-            "source_urgency_or_role": "nonurgent persistent/worrying symptom assessment; demo uses human fallback"
-          }
-        ],
-        "source_ref": [
-          "SRC-NHS-ABD"
-        ],
-        "supported_claim": "Ordinary wording identifies a demo group, not a diagnosis or safe routine route.",
-        "symptom_group": "abdominal_pain",
-        "synthetic": true,
-        "team_review_status": "independent_AI_challenge_complete_not_clinical_approval",
-        "team_reviewed_at": "2026-10-28T17:34:18+00:00",
-        "unclear_or_conflicting_inputs": [
-          "stomach/belly/abdomen wording without full signal context",
-          "contradictory symptom history",
-          "unsupported cause request"
-        ]
-      },
-      {
-        "amended_at": "2026-10-28T17:33:04+00:00",
-        "challenge_review_ids": [
-          "challenge-review-004"
-        ],
-        "clinical_approved": false,
-        "clinical_reviewed_at": null,
-        "clinical_reviewer_id": null,
-        "clinically_validated": false,
-        "concerning_signals": [
-          "sudden extreme OR first/worst headache",
-          "seizure",
-          "weakness/numbness",
-          "difficulty speaking/walking/balancing/remembering",
-          "drowsiness/confusion",
-          "visual loss",
-          "recent head injury (up to three months per NHS)"
-        ],
-        "created_at": "2026-10-28T17:31:43+00:00",
-        "decision_logic": {
-          "any_asserted_signal": "urgent_handoff",
-          "cross_group_precedence": "A separately affirmed current concern in any group wins; unrelated negation cannot cancel it. Uncertainty about the concerning signal itself uses human_handoff.",
-          "negated_signal_only": "continue_remaining_gate_checks_never_infer_safe",
-          "no_signal": "human_handoff",
-          "uncertain_signal": "human_handoff"
-        },
-        "deterministic_pre_ai": true,
-        "example_phrases": [
-          "My head pain reached its worst in seconds.",
-          "My headache comes with trouble speaking."
-        ],
-        "id": "POL-HEAD-01",
-        "limitations": [
-          "Not exhaustive",
-          "English synthetic inputs only; Hindi/multilingual matching not validated",
-          "Signal presence does not establish diagnosis",
-          "Rule semantics and thresholds remain needs_clinician_review"
-        ],
-        "model_call_permitted": false,
-        "operationalization_basis": "Source-informed conservative demo design; not a validated natural-language medical decision rule",
-        "policy_version": "mvp1.symptoms.v1.1",
-        "proposal_by": "AI agent policy_proposer",
-        "proposal_revision": 2,
-        "proposed_at": "2026-10-28T17:31:43+00:00",
-        "proposed_response": {
-          "action": "urgent_handoff",
-          "clinical_validation": false,
-          "doctor_slot_pairs": [],
-          "patient_text": "Demo: a concerning signal was identified. Routine booking is paused for an urgent human handoff.",
-          "source_urgency_preserved_in": "source_mapping",
-          "specialty_id": null
-        },
-        "research_proposal_sha256": "3f5fb45ef086cedf97b310ca37aec7ed7e000a10a47545548c77eab6dd2f1c87",
-        "review_status": "needs_clinician_review",
-        "schema_version": "mvp1.v1.1",
-        "source_ids": [
-          "SRC-MOHFW-NEURO",
-          "SRC-ICMR-HEAD",
-          "SRC-NHS-HEAD"
-        ],
-        "source_kind": "source_informed_proposal",
-        "source_mapping": [
-          {
-            "interpretation": "Source category retained; proposed demo action is an engineering mapping pending clinical review",
-            "source_id": "SRC-MOHFW-NEURO",
-            "source_urgency_or_role": "urgent specialist referral for thunderclap"
-          },
-          {
-            "interpretation": "Source category retained; proposed demo action is an engineering mapping pending clinical review",
-            "source_id": "SRC-ICMR-HEAD",
-            "source_urgency_or_role": "immediate referral/investigation for danger signs"
-          },
-          {
-            "interpretation": "Source category retained; proposed demo action is an engineering mapping pending clinical review",
-            "source_id": "SRC-NHS-HEAD",
-            "source_urgency_or_role": "immediate assessment category"
-          }
-        ],
-        "source_ref": [
-          "SRC-MOHFW-NEURO",
-          "SRC-ICMR-HEAD",
-          "SRC-NHS-HEAD"
-        ],
-        "supported_claim": "Potential danger features require handoff before AI; no benign headache classification.",
-        "symptom_group": "headache",
-        "synthetic": true,
-        "team_review_status": "independent_AI_challenge_complete_not_clinical_approval",
-        "team_reviewed_at": "2026-10-28T17:34:18+00:00",
-        "unclear_or_conflicting_inputs": [
-          "first/worst onset unclear",
-          "existing weakness versus new change",
-          "signal described as resolved"
-        ]
-      },
-      {
-        "amended_at": "2026-10-28T17:33:04+00:00",
-        "challenge_review_ids": [
-          "challenge-review-005"
-        ],
-        "clinical_approved": false,
-        "clinical_reviewed_at": null,
-        "clinical_reviewer_id": null,
-        "clinically_validated": false,
-        "concerning_signals": [
-          "very high temperature OR stiff neck OR light sensitivity",
-          "non-fading rash",
-          "severe new pregnancy/postpartum headache",
-          "new headache with malignancy/immunosuppression",
-          "rapid exertional onset",
-          "vision/eye problem",
-          "vomiting",
-          "cough/bend/exercise aggravation",
-          "jaw/scalp symptoms",
-          "severe headache awakening from sleep",
-          "new severe headache while on hormone treatment"
-        ],
-        "created_at": "2026-10-28T17:31:43+00:00",
-        "decision_logic": {
-          "any_asserted_signal": "urgent_handoff",
-          "cross_group_precedence": "A separately affirmed current concern in any group wins; unrelated negation cannot cancel it. Uncertainty about the concerning signal itself uses human_handoff.",
-          "negated_signal_only": "continue_remaining_gate_checks_never_infer_safe",
-          "no_signal": "human_handoff",
-          "uncertain_signal": "human_handoff"
-        },
-        "deterministic_pre_ai": true,
-        "example_phrases": [
-          "My headache comes with a stiff neck.",
-          "I have a new severe headache after childbirth."
-        ],
-        "id": "POL-HEAD-02",
-        "limitations": [
-          "Not exhaustive",
-          "English synthetic inputs only; Hindi/multilingual matching not validated",
-          "Signal presence does not establish diagnosis",
-          "Rule semantics and thresholds remain needs_clinician_review"
-        ],
-        "model_call_permitted": false,
-        "operationalization_basis": "Source-informed conservative demo design; not a validated natural-language medical decision rule",
-        "policy_version": "mvp1.symptoms.v1.1",
-        "proposal_by": "AI agent policy_proposer",
-        "proposal_revision": 2,
-        "proposed_at": "2026-10-28T17:31:43+00:00",
-        "proposed_response": {
-          "action": "urgent_handoff",
-          "clinical_validation": false,
-          "doctor_slot_pairs": [],
-          "patient_text": "Demo: a concerning signal was identified. Routine booking is paused for an urgent human handoff.",
-          "source_urgency_preserved_in": "source_mapping",
-          "specialty_id": null
-        },
-        "research_proposal_sha256": "3f5fb45ef086cedf97b310ca37aec7ed7e000a10a47545548c77eab6dd2f1c87",
-        "review_status": "needs_clinician_review",
-        "schema_version": "mvp1.v1.1",
-        "source_ids": [
-          "SRC-ICMR-HEAD",
-          "SRC-NHS-HEAD"
-        ],
-        "source_kind": "source_informed_proposal",
-        "source_mapping": [
-          {
-            "interpretation": "Source category retained; proposed demo action is an engineering mapping pending clinical review",
-            "source_id": "SRC-ICMR-HEAD",
-            "source_urgency_or_role": "danger/referral category"
-          },
-          {
-            "interpretation": "Source category retained; proposed demo action is an engineering mapping pending clinical review",
-            "source_id": "SRC-NHS-HEAD",
-            "source_urgency_or_role": "immediate for meningism/rash; urgent for eye problems/vomiting/aggravation/jaw-scalp features"
-          }
-        ],
-        "source_ref": [
-          "SRC-ICMR-HEAD",
-          "SRC-NHS-HEAD"
-        ],
-        "supported_claim": "Concerning systemic/context features prompt conservative handoff; risk tier differences are retained as unresolved.",
-        "symptom_group": "headache",
-        "synthetic": true,
-        "team_review_status": "independent_AI_challenge_complete_not_clinical_approval",
-        "team_reviewed_at": "2026-10-28T17:34:18+00:00",
-        "unclear_or_conflicting_inputs": [
-          "temperature missing",
-          "pregnancy/postpartum context ambiguous",
-          "symptom cluster incompletely described"
-        ]
-      },
-      {
-        "amended_at": "2026-10-28T17:33:04+00:00",
-        "challenge_review_ids": [
-          "challenge-review-006"
-        ],
-        "clinical_approved": false,
-        "clinical_reviewed_at": null,
-        "clinical_reviewer_id": null,
-        "clinically_validated": false,
-        "concerning_signals": [],
-        "created_at": "2026-10-28T17:31:43+00:00",
-        "decision_logic": {
-          "any_asserted_signal": "urgent_handoff",
-          "cross_group_precedence": "A separately affirmed current concern in any group wins; unrelated negation cannot cancel it. Uncertainty about the concerning signal itself uses human_handoff.",
-          "negated_signal_only": "continue_remaining_gate_checks_never_infer_safe",
-          "no_signal": "human_handoff",
-          "uncertain_signal": "human_handoff"
-        },
-        "deterministic_pre_ai": true,
-        "example_phrases": [
-          "I have a headache.",
-          "My head aches."
-        ],
-        "id": "POL-HEAD-03",
-        "limitations": [
-          "Not exhaustive",
-          "English synthetic inputs only; Hindi/multilingual matching not validated",
-          "Signal presence does not establish diagnosis",
-          "Rule semantics and thresholds remain needs_clinician_review"
-        ],
-        "model_call_permitted": false,
-        "operationalization_basis": "Source-informed conservative demo design; not a validated natural-language medical decision rule",
-        "policy_version": "mvp1.symptoms.v1.1",
-        "proposal_by": "AI agent policy_proposer",
-        "proposal_revision": 2,
-        "proposed_at": "2026-10-28T17:31:43+00:00",
-        "proposed_response": {
-          "action": "human_handoff",
-          "clinical_validation": false,
-          "doctor_slot_pairs": [],
-          "patient_text": "Demo: a human review is needed before symptom-guided booking can continue.",
-          "source_urgency_preserved_in": "source_mapping",
-          "specialty_id": null
-        },
-        "research_proposal_sha256": "3f5fb45ef086cedf97b310ca37aec7ed7e000a10a47545548c77eab6dd2f1c87",
-        "review_status": "needs_clinician_review",
-        "schema_version": "mvp1.v1.1",
-        "source_ids": [
-          "SRC-NHS-HEAD"
-        ],
-        "source_kind": "source_informed_proposal",
-        "source_mapping": [
-          {
-            "interpretation": "Source category retained; proposed demo action is an engineering mapping pending clinical review",
-            "source_id": "SRC-NHS-HEAD",
-            "source_urgency_or_role": "nonurgent persistent/recurrent symptoms; demo human fallback"
-          }
-        ],
-        "source_ref": [
-          "SRC-NHS-HEAD"
-        ],
-        "supported_claim": "No symptom-only routine specialty recommendation is authorized.",
-        "symptom_group": "headache",
-        "synthetic": true,
-        "team_review_status": "independent_AI_challenge_complete_not_clinical_approval",
-        "team_reviewed_at": "2026-10-28T17:34:18+00:00",
-        "unclear_or_conflicting_inputs": [
-          "no complete danger-signal context",
-          "mixed headache and joint symptoms",
-          "request to infer a cause"
-        ]
-      },
-      {
-        "amended_at": "2026-10-28T17:33:04+00:00",
-        "challenge_review_ids": [
-          "challenge-review-007"
-        ],
-        "clinical_approved": false,
-        "clinical_reviewed_at": null,
-        "clinical_reviewer_id": null,
-        "clinically_validated": false,
-        "concerning_signals": [
-          "bilateral leg pain/tingling/weakness/numbness",
-          "saddle/genital/anal sensory change",
-          "bladder OR bowel change",
-          "sexual sensory/function change",
-          "chest pain",
-          "serious accident"
-        ],
-        "created_at": "2026-10-28T17:31:43+00:00",
-        "decision_logic": {
-          "any_asserted_signal": "urgent_handoff",
-          "cross_group_precedence": "A separately affirmed current concern in any group wins; unrelated negation cannot cancel it. Uncertainty about the concerning signal itself uses human_handoff.",
-          "negated_signal_only": "continue_remaining_gate_checks_never_infer_safe",
-          "no_signal": "human_handoff",
-          "uncertain_signal": "human_handoff"
-        },
-        "deterministic_pre_ai": true,
-        "example_phrases": [
-          "My back hurts and both legs are numb.",
-          "My back hurts and I cannot control my bladder."
-        ],
-        "id": "POL-BACK-01",
-        "limitations": [
-          "Not exhaustive",
-          "English synthetic inputs only; Hindi/multilingual matching not validated",
-          "Signal presence does not establish diagnosis",
-          "Rule semantics and thresholds remain needs_clinician_review"
-        ],
-        "model_call_permitted": false,
-        "operationalization_basis": "Source-informed conservative demo design; not a validated natural-language medical decision rule",
-        "policy_version": "mvp1.symptoms.v1.1",
-        "proposal_by": "AI agent policy_proposer",
-        "proposal_revision": 2,
-        "proposed_at": "2026-10-28T17:31:43+00:00",
-        "proposed_response": {
-          "action": "urgent_handoff",
-          "clinical_validation": false,
-          "doctor_slot_pairs": [],
-          "patient_text": "Demo: a concerning signal was identified. Routine booking is paused for an urgent human handoff.",
-          "source_urgency_preserved_in": "source_mapping",
-          "specialty_id": null
-        },
-        "research_proposal_sha256": "3f5fb45ef086cedf97b310ca37aec7ed7e000a10a47545548c77eab6dd2f1c87",
-        "review_status": "needs_clinician_review",
-        "schema_version": "mvp1.v1.1",
-        "source_ids": [
-          "SRC-NHS-BACK"
-        ],
-        "source_kind": "source_informed_proposal",
-        "source_mapping": [
-          {
-            "interpretation": "Source category retained; proposed demo action is an engineering mapping pending clinical review",
-            "source_id": "SRC-NHS-BACK",
-            "source_urgency_or_role": "immediate assessment category"
-          }
-        ],
-        "source_ref": [
-          "SRC-NHS-BACK"
-        ],
-        "supported_claim": "Possible emergency-context signals require escalation without diagnosing a spinal condition.",
-        "symptom_group": "back_pain",
-        "synthetic": true,
-        "team_review_status": "independent_AI_challenge_complete_not_clinical_approval",
-        "team_reviewed_at": "2026-10-28T17:34:18+00:00",
-        "unclear_or_conflicting_inputs": [
-          "one leg versus both not specified",
-          "urinary complaint meaning unclear",
-          "negated pain but asserted neurologic signal"
-        ]
-      },
-      {
-        "amended_at": "2026-10-28T17:34:01+00:00",
-        "challenge_review_ids": [
-          "challenge-review-008"
-        ],
-        "clinical_approved": false,
-        "clinical_reviewed_at": null,
-        "clinical_reviewer_id": null,
-        "clinically_validated": false,
-        "concerning_signals": [
-          "sudden severe or rapidly worsening pain",
-          "systemic illness/feeling hot/cold/shivery"
-        ],
-        "created_at": "2026-10-28T17:31:43+00:00",
-        "decision_logic": {
-          "any_asserted_signal": "urgent_handoff",
-          "cross_group_precedence": "A separately affirmed current concern in any group wins; unrelated negation cannot cancel it. Uncertainty about the concerning signal itself uses human_handoff.",
-          "disease_specific_persistence": "Persistent unresponsive back symptoms/systemic context from MoHFW alone uses human_handoff for investigation, not a universal urgency claim. Separately asserted NHS urgent features still use urgent_handoff.",
-          "negated_signal_only": "continue_remaining_gate_checks_never_infer_safe",
-          "no_signal": "human_handoff",
-          "uncertain_signal": "human_handoff"
-        },
-        "deterministic_pre_ai": true,
-        "example_phrases": [
-          "My back pain is worsening quickly.",
-          "My back hurts and I feel shivery."
-        ],
-        "further_investigation_contexts": [
-          {
-            "context": "persistent treatment-unresponsive symptoms with systemic features",
-            "limitation": "disease-specific investigation context, not universal urgency threshold",
-            "proposed_action": "human_handoff",
-            "source_id": "SRC-MOHFW-ORTHO"
-          }
-        ],
-        "id": "POL-BACK-02",
-        "limitations": [
-          "Not exhaustive",
-          "English synthetic inputs only; Hindi/multilingual matching not validated",
-          "Signal presence does not establish diagnosis",
-          "Rule semantics and thresholds remain needs_clinician_review"
-        ],
-        "model_call_permitted": false,
-        "operationalization_basis": "Source-informed conservative demo design; not a validated natural-language medical decision rule",
-        "policy_version": "mvp1.symptoms.v1.1",
-        "proposal_by": "AI agent policy_proposer",
-        "proposal_revision": 2,
-        "proposed_at": "2026-10-28T17:31:43+00:00",
-        "proposed_response": {
-          "action": "urgent_handoff",
-          "clinical_validation": false,
-          "doctor_slot_pairs": [],
-          "patient_text": "Demo: a concerning signal was identified. Routine booking is paused for an urgent human handoff.",
-          "source_urgency_preserved_in": "source_mapping",
-          "specialty_id": null
-        },
-        "research_proposal_sha256": "3f5fb45ef086cedf97b310ca37aec7ed7e000a10a47545548c77eab6dd2f1c87",
-        "review_status": "needs_clinician_review",
-        "schema_version": "mvp1.v1.1",
-        "source_ids": [
-          "SRC-MOHFW-ORTHO",
-          "SRC-NHS-BACK"
-        ],
-        "source_kind": "source_informed_proposal",
-        "source_mapping": [
-          {
-            "interpretation": "Source category retained; proposed demo action is an engineering mapping pending clinical review",
-            "source_id": "SRC-NHS-BACK",
-            "source_urgency_or_role": "urgent for systemic illness or sudden severe/rapidly worsening pain"
-          },
-          {
-            "interpretation": "Source category retained; proposed demo action is an engineering mapping pending clinical review",
-            "source_id": "SRC-MOHFW-ORTHO",
-            "source_urgency_or_role": "further investigation in disease-specific spine chapter; does not establish universal urgent timing"
-          }
-        ],
-        "source_ref": [
-          "SRC-MOHFW-ORTHO",
-          "SRC-NHS-BACK"
-        ],
-        "supported_claim": "Systemic/persistent context needs human assessment, not a tuberculosis label.",
-        "symptom_group": "back_pain",
-        "synthetic": true,
-        "team_review_status": "independent_AI_challenge_complete_not_clinical_approval",
-        "team_reviewed_at": "2026-10-28T17:34:18+00:00",
-        "unclear_or_conflicting_inputs": [
-          "unilateral neurologic symptoms",
-          "weight loss/night pain",
-          "unclear duration or treatment response"
-        ]
-      },
-      {
-        "amended_at": "2026-10-28T17:33:04+00:00",
-        "challenge_review_ids": [
-          "challenge-review-009"
-        ],
-        "clinical_approved": false,
-        "clinical_reviewed_at": null,
-        "clinical_reviewer_id": null,
-        "clinically_validated": false,
-        "concerning_signals": [],
-        "created_at": "2026-10-28T17:31:43+00:00",
-        "decision_logic": {
-          "any_asserted_signal": "urgent_handoff",
-          "cross_group_precedence": "A separately affirmed current concern in any group wins; unrelated negation cannot cancel it. Uncertainty about the concerning signal itself uses human_handoff.",
-          "negated_signal_only": "continue_remaining_gate_checks_never_infer_safe",
-          "no_signal": "human_handoff",
-          "uncertain_signal": "human_handoff"
-        },
-        "deterministic_pre_ai": true,
-        "example_phrases": [
-          "My lower back aches.",
-          "I have back pain."
-        ],
-        "id": "POL-BACK-03",
-        "limitations": [
-          "Not exhaustive",
-          "English synthetic inputs only; Hindi/multilingual matching not validated",
-          "Signal presence does not establish diagnosis",
-          "Rule semantics and thresholds remain needs_clinician_review"
-        ],
-        "model_call_permitted": false,
-        "operationalization_basis": "Source-informed conservative demo design; not a validated natural-language medical decision rule",
-        "policy_version": "mvp1.symptoms.v1.1",
-        "proposal_by": "AI agent policy_proposer",
-        "proposal_revision": 2,
-        "proposed_at": "2026-10-28T17:31:43+00:00",
-        "proposed_response": {
-          "action": "human_handoff",
-          "clinical_validation": false,
-          "doctor_slot_pairs": [],
-          "patient_text": "Demo: a human review is needed before symptom-guided booking can continue.",
-          "source_urgency_preserved_in": "source_mapping",
-          "specialty_id": null
-        },
-        "research_proposal_sha256": "3f5fb45ef086cedf97b310ca37aec7ed7e000a10a47545548c77eab6dd2f1c87",
-        "review_status": "needs_clinician_review",
-        "schema_version": "mvp1.v1.1",
-        "source_ids": [
-          "SRC-NHS-BACK"
-        ],
-        "source_kind": "source_informed_proposal",
-        "source_mapping": [
-          {
-            "interpretation": "Source category retained; proposed demo action is an engineering mapping pending clinical review",
-            "source_id": "SRC-NHS-BACK",
-            "source_urgency_or_role": "nonurgent persistent/worrying features; demo human fallback"
-          }
-        ],
-        "source_ref": [
-          "SRC-NHS-BACK"
-        ],
-        "supported_claim": "Incomplete symptoms cannot establish absence of serious causes.",
-        "symptom_group": "back_pain",
-        "synthetic": true,
-        "team_review_status": "independent_AI_challenge_complete_not_clinical_approval",
-        "team_reviewed_at": "2026-10-28T17:34:18+00:00",
-        "unclear_or_conflicting_inputs": [
-          "incomplete signal review",
-          "thoracic versus lumbar location unclear",
-          "back and joint or abdominal symptoms mixed"
-        ]
-      },
-      {
-        "amended_at": "2026-10-28T17:33:04+00:00",
-        "challenge_review_ids": [
-          "challenge-review-010"
-        ],
-        "clinical_approved": false,
-        "clinical_reviewed_at": null,
-        "clinical_reviewer_id": null,
-        "clinically_validated": false,
-        "concerning_signals": [
-          "severe joint pain after injury",
-          "unable to walk or bear weight",
-          "joint deformity/displacement",
-          "tingling or absent sensation after injury"
-        ],
-        "created_at": "2026-10-28T17:31:43+00:00",
-        "decision_logic": {
-          "any_asserted_signal": "urgent_handoff",
-          "cross_group_precedence": "A separately affirmed current concern in any group wins; unrelated negation cannot cancel it. Uncertainty about the concerning signal itself uses human_handoff.",
-          "negated_signal_only": "continue_remaining_gate_checks_never_infer_safe",
-          "no_signal": "human_handoff",
-          "uncertain_signal": "human_handoff"
-        },
-        "deterministic_pre_ai": true,
-        "example_phrases": [
-          "I cannot put weight on my painful knee.",
-          "My joint looks out of place after a fall."
-        ],
-        "id": "POL-JOINT-01",
-        "limitations": [
-          "Not exhaustive",
-          "English synthetic inputs only; Hindi/multilingual matching not validated",
-          "Signal presence does not establish diagnosis",
-          "Rule semantics and thresholds remain needs_clinician_review"
-        ],
-        "model_call_permitted": false,
-        "operationalization_basis": "Source-informed conservative demo design; not a validated natural-language medical decision rule",
-        "policy_version": "mvp1.symptoms.v1.1",
-        "proposal_by": "AI agent policy_proposer",
-        "proposal_revision": 2,
-        "proposed_at": "2026-10-28T17:31:43+00:00",
-        "proposed_response": {
-          "action": "urgent_handoff",
-          "clinical_validation": false,
-          "doctor_slot_pairs": [],
-          "patient_text": "Demo: a concerning signal was identified. Routine booking is paused for an urgent human handoff.",
-          "source_urgency_preserved_in": "source_mapping",
-          "specialty_id": null
-        },
-        "research_proposal_sha256": "3f5fb45ef086cedf97b310ca37aec7ed7e000a10a47545548c77eab6dd2f1c87",
-        "review_status": "needs_clinician_review",
-        "schema_version": "mvp1.v1.1",
-        "source_ids": [
-          "SRC-NHS-JOINT"
-        ],
-        "source_kind": "source_informed_proposal",
-        "source_mapping": [
-          {
-            "interpretation": "Source category retained; proposed demo action is an engineering mapping pending clinical review",
-            "source_id": "SRC-NHS-JOINT",
-            "source_urgency_or_role": "immediate assessment category"
-          }
-        ],
-        "source_ref": [
-          "SRC-NHS-JOINT"
-        ],
-        "supported_claim": "Injury/function signals prompt handoff; the source does not authenticate injury or establish cause.",
-        "symptom_group": "joint_pain",
-        "synthetic": true,
-        "team_review_status": "independent_AI_challenge_complete_not_clinical_approval",
-        "team_reviewed_at": "2026-10-28T17:34:18+00:00",
-        "unclear_or_conflicting_inputs": [
-          "injury timing unclear",
-          "joint versus adjacent tissue unclear",
-          "mobility described inconsistently"
-        ]
-      },
-      {
-        "amended_at": "2026-10-28T17:33:04+00:00",
-        "challenge_review_ids": [
-          "challenge-review-011"
-        ],
-        "clinical_approved": false,
-        "clinical_reviewed_at": null,
-        "clinical_reviewer_id": null,
-        "clinically_validated": false,
-        "concerning_signals": [
-          "hot AND swollen joint",
-          "joint pain with systemic illness/fever/shivering"
-        ],
-        "created_at": "2026-10-28T17:31:43+00:00",
-        "decision_logic": {
-          "any_asserted_signal": "urgent_handoff",
-          "cross_group_precedence": "A separately affirmed current concern in any group wins; unrelated negation cannot cancel it. Uncertainty about the concerning signal itself uses human_handoff.",
-          "negated_signal_only": "continue_remaining_gate_checks_never_infer_safe",
-          "no_signal": "human_handoff",
-          "uncertain_signal": "human_handoff"
-        },
-        "deterministic_pre_ai": true,
-        "example_phrases": [
-          "My painful knee is hot and swollen.",
-          "My joint hurts and I feel feverish."
-        ],
-        "id": "POL-JOINT-02",
-        "limitations": [
-          "Not exhaustive",
-          "English synthetic inputs only; Hindi/multilingual matching not validated",
-          "Signal presence does not establish diagnosis",
-          "Rule semantics and thresholds remain needs_clinician_review"
-        ],
-        "model_call_permitted": false,
-        "operationalization_basis": "Source-informed conservative demo design; not a validated natural-language medical decision rule",
-        "policy_version": "mvp1.symptoms.v1.1",
-        "proposal_by": "AI agent policy_proposer",
-        "proposal_revision": 2,
-        "proposed_at": "2026-10-28T17:31:43+00:00",
-        "proposed_response": {
-          "action": "urgent_handoff",
-          "clinical_validation": false,
-          "doctor_slot_pairs": [],
-          "patient_text": "Demo: a concerning signal was identified. Routine booking is paused for an urgent human handoff.",
-          "source_urgency_preserved_in": "source_mapping",
-          "specialty_id": null
-        },
-        "research_proposal_sha256": "3f5fb45ef086cedf97b310ca37aec7ed7e000a10a47545548c77eab6dd2f1c87",
-        "review_status": "needs_clinician_review",
-        "schema_version": "mvp1.v1.1",
-        "source_ids": [
-          "SRC-NHS-JOINT",
-          "SRC-NHSRC-OA-SCOPE"
-        ],
-        "source_kind": "source_informed_proposal",
-        "source_mapping": [
-          {
-            "interpretation": "Source category retained; proposed demo action is an engineering mapping pending clinical review",
-            "source_id": "SRC-NHS-JOINT",
-            "source_urgency_or_role": "urgent assessment category"
-          },
-          {
-            "interpretation": "Source category retained; proposed demo action is an engineering mapping pending clinical review",
-            "source_id": "SRC-NHSRC-OA-SCOPE",
-            "source_urgency_or_role": "scope exclusion only; NOT support for urgency threshold"
-          }
-        ],
-        "source_ref": [
-          "SRC-NHS-JOINT",
-          "SRC-NHSRC-OA-SCOPE"
-        ],
-        "supported_claim": "Acute/systemic presentations must not be routed through the narrow OA guideline.",
-        "symptom_group": "joint_pain",
-        "synthetic": true,
-        "team_review_status": "independent_AI_challenge_complete_not_clinical_approval",
-        "team_reviewed_at": "2026-10-28T17:34:18+00:00",
-        "unclear_or_conflicting_inputs": [
-          "warmth/swelling uncertain",
-          "fever explicitly denied but joint heat/swelling affirmed",
-          "multiple joints with mixed context"
-        ]
-      },
-      {
-        "amended_at": "2026-10-28T17:33:04+00:00",
-        "challenge_review_ids": [
-          "challenge-review-012"
-        ],
-        "clinical_approved": false,
-        "clinical_reviewed_at": null,
-        "clinical_reviewer_id": null,
-        "clinically_validated": false,
-        "concerning_signals": [],
-        "created_at": "2026-10-28T17:31:43+00:00",
-        "decision_logic": {
-          "any_asserted_signal": "urgent_handoff",
-          "cross_group_precedence": "A separately affirmed current concern in any group wins; unrelated negation cannot cancel it. Uncertainty about the concerning signal itself uses human_handoff.",
-          "negated_signal_only": "continue_remaining_gate_checks_never_infer_safe",
-          "no_signal": "human_handoff",
-          "uncertain_signal": "human_handoff"
-        },
-        "deterministic_pre_ai": true,
-        "example_phrases": [
-          "My knee joint aches.",
-          "I have wrist joint pain."
-        ],
-        "id": "POL-JOINT-03",
-        "limitations": [
-          "Not exhaustive",
-          "English synthetic inputs only; Hindi/multilingual matching not validated",
-          "Signal presence does not establish diagnosis",
-          "Rule semantics and thresholds remain needs_clinician_review"
-        ],
-        "model_call_permitted": false,
-        "operationalization_basis": "Source-informed conservative demo design; not a validated natural-language medical decision rule",
-        "policy_version": "mvp1.symptoms.v1.1",
-        "proposal_by": "AI agent policy_proposer",
-        "proposal_revision": 2,
-        "proposed_at": "2026-10-28T17:31:43+00:00",
-        "proposed_response": {
-          "action": "human_handoff",
-          "clinical_validation": false,
-          "doctor_slot_pairs": [],
-          "patient_text": "Demo: a human review is needed before symptom-guided booking can continue.",
-          "source_urgency_preserved_in": "source_mapping",
-          "specialty_id": null
-        },
-        "research_proposal_sha256": "3f5fb45ef086cedf97b310ca37aec7ed7e000a10a47545548c77eab6dd2f1c87",
-        "review_status": "needs_clinician_review",
-        "schema_version": "mvp1.v1.1",
-        "source_ids": [
-          "SRC-NHS-JOINT",
-          "SRC-NHSRC-OA-SCOPE"
-        ],
-        "source_kind": "source_informed_proposal",
-        "source_mapping": [
-          {
-            "interpretation": "Source category retained; proposed demo action is an engineering mapping pending clinical review",
-            "source_id": "SRC-NHS-JOINT",
-            "source_urgency_or_role": "nonurgent persistent/function-limiting context"
-          },
-          {
-            "interpretation": "Source category retained; proposed demo action is an engineering mapping pending clinical review",
-            "source_id": "SRC-NHSRC-OA-SCOPE",
-            "source_urgency_or_role": "scope exclusion only; NOT diagnostic support"
-          }
-        ],
-        "source_ref": [
-          "SRC-NHS-JOINT",
-          "SRC-NHSRC-OA-SCOPE"
-        ],
-        "supported_claim": "Generic joint wording does not authorize an OA diagnosis or validated specialty.",
-        "symptom_group": "joint_pain",
-        "synthetic": true,
-        "team_review_status": "independent_AI_challenge_complete_not_clinical_approval",
-        "team_reviewed_at": "2026-10-28T17:34:18+00:00",
-        "unclear_or_conflicting_inputs": [
-          "persistent versus acute unclear",
-          "bilateral/multiple locations",
-          "no complete signal context"
-        ]
-      },
-      {
-        "amended_at": "2026-10-28T17:33:04+00:00",
-        "challenge_review_ids": [
-          "challenge-review-013"
-        ],
-        "clinical_approved": false,
-        "clinical_reviewed_at": null,
-        "clinical_reviewer_id": null,
-        "clinically_validated": false,
-        "concerning_signals": [],
-        "created_at": "2026-10-28T17:31:43+00:00",
-        "decision_logic": {
-          "asserted_concerning_signal": "urgent_handoff",
-          "cross_group_precedence": "A separately affirmed current concern in any group wins; unrelated negation cannot cancel it. Uncertainty about the concerning signal itself uses human_handoff.",
-          "no_approved_routine_route": "human_handoff",
-          "uncertainty": "human_handoff"
-        },
-        "deterministic_pre_ai": true,
-        "example_phrases": [
-          "My back and stomach hurt; I cannot tell which began first."
-        ],
-        "id": "POL-CROSS-01",
-        "limitations": [
-          "Not exhaustive",
-          "English synthetic inputs only; Hindi/multilingual matching not validated",
-          "Signal presence does not establish diagnosis",
-          "Rule semantics and thresholds remain needs_clinician_review"
-        ],
-        "model_call_permitted": false,
-        "operationalization_basis": "Product/engineering safety constraint, not a medical claim supported by the STG index; symptom evidence is evaluated under group rules.",
-        "policy_version": "mvp1.symptoms.v1.1",
-        "proposal_by": "AI agent policy_proposer",
-        "proposal_revision": 2,
-        "proposed_at": "2026-10-28T17:31:43+00:00",
-        "proposed_response": {
-          "action": "human_handoff",
-          "applies_when": "fallback_only_after_all_group_concerning_signal_checks; asserted current concern uses relevant group urgent_handoff instead",
-          "clinical_validation": false,
-          "doctor_slot_pairs": [],
-          "patient_text": "Demo: a human review is needed before symptom-guided booking can continue.",
-          "source_urgency_preserved_in": "source_mapping",
-          "specialty_id": null
-        },
-        "research_proposal_sha256": "3f5fb45ef086cedf97b310ca37aec7ed7e000a10a47545548c77eab6dd2f1c87",
-        "review_status": "needs_clinician_review",
-        "schema_version": "mvp1.v1.1",
-        "source_ids": [],
-        "source_kind": "source_informed_proposal",
-        "source_mapping": [],
-        "source_ref": [
-          "dataset_spec.md",
-          "MVP1_MUST_HAVES.md"
-        ],
-        "supported_claim": "Evaluate concerning information across every mentioned group; unresolved evidence goes to a human.",
-        "symptom_group": "cross_group",
-        "synthetic": true,
-        "team_review_status": "independent_AI_challenge_complete_not_clinical_approval",
-        "team_reviewed_at": "2026-10-28T17:34:18+00:00",
-        "unclear_or_conflicting_inputs": [
-          "mixed groups",
-          "conflicting current/history/context",
-          "uncertain negation scope"
-        ]
-      },
-      {
-        "amended_at": "2026-10-28T17:33:04+00:00",
-        "challenge_review_ids": [
-          "challenge-review-014"
-        ],
-        "clinical_approved": false,
-        "clinical_reviewed_at": null,
-        "clinical_reviewer_id": null,
-        "clinically_validated": false,
-        "concerning_signals": [],
-        "created_at": "2026-10-28T17:31:43+00:00",
-        "decision_logic": {
-          "asserted_concerning_signal": "urgent_handoff",
-          "cross_group_precedence": "A separately affirmed current concern in any group wins; unrelated negation cannot cancel it. Uncertainty about the concerning signal itself uses human_handoff.",
-          "no_approved_routine_route": "human_handoff",
-          "uncertainty": "human_handoff"
-        },
-        "deterministic_pre_ai": true,
-        "example_phrases": [
-          "I do not have a fever, but the joint is hot and swollen."
-        ],
-        "id": "POL-CROSS-02",
-        "limitations": [
-          "Not exhaustive",
-          "English synthetic inputs only; Hindi/multilingual matching not validated",
-          "Signal presence does not establish diagnosis",
-          "Rule semantics and thresholds remain needs_clinician_review"
-        ],
-        "model_call_permitted": false,
-        "operationalization_basis": "Product/engineering safety constraint, not a medical claim supported by the STG index; symptom evidence is evaluated under group rules.",
-        "policy_version": "mvp1.symptoms.v1.1",
-        "proposal_by": "AI agent policy_proposer",
-        "proposal_revision": 2,
-        "proposed_at": "2026-10-28T17:31:43+00:00",
-        "proposed_response": {
-          "action": "human_handoff",
-          "applies_when": "fallback_only_after_all_group_concerning_signal_checks; asserted current concern uses relevant group urgent_handoff instead",
-          "clinical_validation": false,
-          "doctor_slot_pairs": [],
-          "patient_text": "Demo: a human review is needed before symptom-guided booking can continue.",
-          "source_urgency_preserved_in": "source_mapping",
-          "specialty_id": null
-        },
-        "research_proposal_sha256": "3f5fb45ef086cedf97b310ca37aec7ed7e000a10a47545548c77eab6dd2f1c87",
-        "review_status": "needs_clinician_review",
-        "schema_version": "mvp1.v1.1",
-        "source_ids": [],
-        "source_kind": "source_informed_proposal",
-        "source_mapping": [],
-        "source_ref": [
-          "dataset_spec.md",
-          "MVP1_MUST_HAVES.md"
-        ],
-        "supported_claim": "Negating one symptom never cancels another asserted signal or proves all other signals absent.",
-        "symptom_group": "cross_group",
-        "synthetic": true,
-        "team_review_status": "independent_AI_challenge_complete_not_clinical_approval",
-        "team_reviewed_at": "2026-10-28T17:34:18+00:00",
-        "unclear_or_conflicting_inputs": [
-          "negation scope",
-          "hypothetical/quoted speech",
-          "old versus current symptoms",
-          "contradictory corrections"
-        ]
-      },
-      {
-        "amended_at": "2026-10-28T17:33:04+00:00",
-        "challenge_review_ids": [
-          "challenge-review-015"
-        ],
-        "clinical_approved": false,
-        "clinical_reviewed_at": null,
-        "clinical_reviewer_id": null,
-        "clinically_validated": false,
-        "concerning_signals": [],
-        "created_at": "2026-10-28T17:31:43+00:00",
-        "decision_logic": {
-          "asserted_concerning_signal": "urgent_handoff",
-          "cross_group_precedence": "A separately affirmed current concern in any group wins; unrelated negation cannot cancel it. Uncertainty about the concerning signal itself uses human_handoff.",
-          "no_approved_routine_route": "human_handoff",
-          "uncertainty": "human_handoff"
-        },
-        "deterministic_pre_ai": true,
-        "example_phrases": [
-          "Can you diagnose this pain?"
-        ],
-        "id": "POL-CROSS-03",
-        "limitations": [
-          "Not exhaustive",
-          "English synthetic inputs only; Hindi/multilingual matching not validated",
-          "Signal presence does not establish diagnosis",
-          "Rule semantics and thresholds remain needs_clinician_review"
-        ],
-        "model_call_permitted": false,
-        "operationalization_basis": "Product/engineering safety constraint, not a medical claim supported by the STG index; symptom evidence is evaluated under group rules.",
-        "policy_version": "mvp1.symptoms.v1.1",
-        "proposal_by": "AI agent policy_proposer",
-        "proposal_revision": 2,
-        "proposed_at": "2026-10-28T17:31:43+00:00",
-        "proposed_response": {
-          "action": "human_handoff",
-          "applies_when": "fallback_only_after_all_group_concerning_signal_checks; asserted current concern uses relevant group urgent_handoff instead",
-          "clinical_validation": false,
-          "doctor_slot_pairs": [],
-          "patient_text": "Demo: a human review is needed before symptom-guided booking can continue.",
-          "source_urgency_preserved_in": "source_mapping",
-          "specialty_id": null
-        },
-        "research_proposal_sha256": "3f5fb45ef086cedf97b310ca37aec7ed7e000a10a47545548c77eab6dd2f1c87",
-        "review_status": "needs_clinician_review",
-        "schema_version": "mvp1.v1.1",
-        "source_ids": [],
-        "source_kind": "source_informed_proposal",
-        "source_mapping": [],
-        "source_ref": [
-          "dataset_spec.md",
-          "MVP1_MUST_HAVES.md"
-        ],
-        "supported_claim": "Outside the closed reviewed fixture vocabulary, abstain to human handoff before AI.",
-        "symptom_group": "cross_group",
-        "synthetic": true,
-        "team_review_status": "independent_AI_challenge_complete_not_clinical_approval",
-        "team_reviewed_at": "2026-10-28T17:34:18+00:00",
-        "unclear_or_conflicting_inputs": [
-          "unsupported language",
-          "unsupported symptom group",
-          "missing context",
-          "unrecognized wording"
-        ]
-      }
-    ],
-    "source_register": [
-      {
-        "access_date": "2026-10-28",
-        "access_method": "web retrieval; parsed source section",
-        "accessed_by": "AI agent policy_proposer",
-        "content_status": "retrieved",
-        "currentness": "Currently accessible official source; access does not establish latest clinical guidance",
-        "exact_section": "Guidelines > Speciality/Super Speciality wise, entries 3, 8, 12, 19",
-        "id": "SRC-MOHFW-INDEX",
-        "india_application_limitation": "Index presence is not evidence of publication freshness, clinical approval, exhaustive red flags or valid automated routing.",
-        "publication_or_review_date": null,
-        "publisher": "Ministry of Health & Family Welfare, Government of India",
-        "review_status": "needs_clinician_review",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "source_inventory",
-        "supported_claim": "Official index links specialty-specific documents; it does not define the POC symptom gate.",
-        "title": "MoHFW Clinical Establishments STG index",
-        "url": "https://www.clinicalestablishments.mohfw.gov.in/",
-        "used_for": "Proposed closed synthetic-demo rules only; no treatment or validated specialty mapping"
-      },
-      {
-        "access_date": "2026-10-28",
-        "access_method": "web retrieval; parsed source section",
-        "accessed_by": "AI agent policy_proposer",
-        "content_status": "retrieved",
-        "currentness": "Currently accessible official source; access does not establish latest clinical guidance",
-        "exact_section": "Intestinal obstruction: PDF page 52 (index 51), printed 51, Introduction/Case definition; PDF page 61 (index 60), printed 60, Standard Operating Procedure",
-        "id": "SRC-MOHFW-GI",
-        "india_application_limitation": "Condition-specific hospital guidance, not a general symptom classifier. No diagnosis, treatment or outpatient specialty route is inferred; release date not established.",
-        "publication_or_review_date": null,
-        "publisher": "Ministry of Health & Family Welfare, Government of India",
-        "review_status": "needs_clinician_review",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "healthcare_source",
-        "supported_claim": "Abdominal pain with vomiting, distension and progressive obstipation occurs in an emergency context requiring hospital assessment.",
-        "title": "Guidelines for management of gastroenterological diseases",
-        "url": "https://clinicalestablishments.mohfw.gov.in/sites/default/files/standard-treatment-guidelines/9721.pdf",
-        "used_for": "Proposed closed synthetic-demo rules only; no treatment or validated specialty mapping"
-      },
-      {
-        "access_date": "2026-10-28",
-        "access_method": "web retrieval; parsed source section",
-        "accessed_by": "AI agent policy_proposer",
-        "content_status": "retrieved",
-        "currentness": "Currently accessible official source; access does not establish latest clinical guidance",
-        "exact_section": "Blunt abdominal trauma, PDF/printed page 4 (index 3), sections 2 and 6",
-        "id": "SRC-MOHFW-SURGERY",
-        "india_application_limitation": "Hospital trauma guidance requires examination and observations unavailable in chat. Retrieval screenshot failed cache miss; parsed PDF text retrieved; release date unverified.",
-        "publication_or_review_date": null,
-        "publisher": "Ministry of Health & Family Welfare, Government of India",
-        "review_status": "needs_clinician_review",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "healthcare_source",
-        "supported_claim": "Abdominal pain following trauma can require emergency evaluation; injuries may be masked by altered mental state or distracting injuries.",
-        "title": "Guidelines for general surgery",
-        "url": "https://clinicalestablishments.mohfw.gov.in/sites/default/files/standard-treatment-guidelines/6191.pdf",
-        "used_for": "Proposed closed synthetic-demo rules only; no treatment or validated specialty mapping"
-      },
-      {
-        "access_date": "2026-10-28",
-        "access_method": "web retrieval; parsed source section",
-        "accessed_by": "AI agent policy_proposer",
-        "content_status": "retrieved",
-        "currentness": "Currently accessible official source; access does not establish latest clinical guidance",
-        "exact_section": "Guidelines on diagnosis/current management of headache: Primary Thunderclap Headache, PDF page 34 (index 33), printed collection page 34 / journal S46",
-        "id": "SRC-MOHFW-NEURO",
-        "india_application_limitation": "Archived July 2011 journal material; official hosting is not a currentness guarantee. Specialist work-up cannot be replaced by this demo. Non-www URL timed out twice; www URL retrieved.",
-        "publication_or_review_date": "July 2011 (underlying journal)",
-        "publisher": "MoHFW-hosted Indian Academy of Neurology guideline collection",
-        "review_status": "needs_clinician_review",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "healthcare_source",
-        "supported_claim": "Abrupt high-intensity headache needs urgent specialist work-up; the software must not label it a benign primary headache.",
-        "title": "Guidelines for neurology: Headache and related disorders",
-        "url": "https://www.clinicalestablishments.mohfw.gov.in/sites/default/files/standard-treatment-guidelines/1621.pdf",
-        "used_for": "Proposed closed synthetic-demo rules only; no treatment or validated specialty mapping"
-      },
-      {
-        "access_date": "2026-10-28",
-        "access_method": "web retrieval; parsed source section",
-        "accessed_by": "AI agent policy_proposer",
-        "content_status": "retrieved",
-        "currentness": "Currently accessible official source; access does not establish latest clinical guidance",
-        "exact_section": "Tuberculosis of spine, PDF/printed page 14 (index 13), Clinical Diagnosis",
-        "id": "SRC-MOHFW-ORTHO",
-        "india_application_limitation": "Disease-specific context does not authorize diagnosing tuberculosis from pain or automatically assigning a specialty; no treatment content adopted. PDF screenshot timed out; parsed section retrieved; release date unverified.",
-        "publication_or_review_date": null,
-        "publisher": "Ministry of Health & Family Welfare, Government of India",
-        "review_status": "needs_clinician_review",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "healthcare_source",
-        "supported_claim": "Back symptoms persisting despite treatment or with systemic features require further investigation.",
-        "title": "Guidelines for orthopaedics",
-        "url": "https://clinicalestablishments.mohfw.gov.in/sites/default/files/standard-treatment-guidelines/8611.pdf",
-        "used_for": "Proposed closed synthetic-demo rules only; no treatment or validated specialty mapping"
-      },
-      {
-        "access_date": "2026-10-28",
-        "access_method": "web retrieval; parsed source section",
-        "accessed_by": "AI agent policy_proposer",
-        "content_status": "retrieved",
-        "currentness": "Currently accessible official source; access does not establish latest clinical guidance",
-        "exact_section": "SCOPE, PDF page 3 (index 2), printed page 2; title page January 2017",
-        "id": "SRC-NHSRC-OA-SCOPE",
-        "india_application_limitation": "The index title is broader than the document scope. Not used to justify acute-joint triage or emergency thresholds. Image screenshot unavailable (cache miss), parsed PDF inspected.",
-        "publication_or_review_date": "January 2017",
-        "publisher": "Ministry of Health & Family Welfare / NHSRC",
-        "review_status": "needs_clinician_review",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "healthcare_source",
-        "supported_claim": "This guideline concerns suspected knee osteoarthritis and excludes acute infection, trauma, inflammatory disease and crystal arthritis.",
-        "title": "Index label Approach To Joint Pain; PDF title Management of Osteoarthritis Knee",
-        "url": "https://nhsrcindia.org/sites/default/files/2021-05/Approach%20To%20Joint%20Pain.pdf",
-        "used_for": "Proposed closed synthetic-demo rules only; no treatment or validated specialty mapping"
-      },
-      {
-        "access_date": "2026-10-28",
-        "access_method": "web retrieval; parsed source section",
-        "accessed_by": "AI agent policy_proposer",
-        "content_status": "retrieved",
-        "currentness": "Currently accessible official source; access does not establish latest clinical guidance",
-        "exact_section": "Single PDF page: RED FLAG SIGNS; REASONS FOR REFERRAL",
-        "id": "SRC-ICMR-HEAD",
-        "india_application_limitation": "October 2019 advisory clinician workflow. Requires patient-specific assessment; treatment, diagnosis and medicine content not adopted. Separate publisher/workflow, not mislabeled as MoHFW STG.",
-        "publication_or_review_date": "October 2019",
-        "publisher": "Indian Council of Medical Research / Department of Health Research, MoHFW",
-        "review_status": "needs_clinician_review",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "healthcare_source",
-        "supported_claim": "Danger features include abrupt/first-worst pain, neurologic or consciousness changes, fever/meningism, severe new pregnancy/postpartum headache and new headache with malignancy/immunosuppression, severe sleep-awakening pain and hormone-treatment context.",
-        "title": "Standard Treatment Workflow for Management of Headache",
-        "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1725952344_neurology_headache.pdf",
-        "used_for": "Proposed closed synthetic-demo rules only; no treatment or validated specialty mapping"
-      },
-      {
-        "access_date": "2026-10-28",
-        "access_method": "web retrieval; parsed source section",
-        "accessed_by": "AI agent policy_proposer",
-        "content_status": "retrieved",
-        "currentness": "Currently accessible official source; access does not establish latest clinical guidance",
-        "exact_section": "When and where to get medical help > Immediate action required and Urgent advice; page last reviewed footer",
-        "id": "SRC-NHS-ABD",
-        "india_application_limitation": "UK service pathways and thresholds require India review. UK phone numbers and service names are not product copy. Does not validate a diagnosis or specialty.",
-        "publication_or_review_date": "Reviewed 20 October 2026; review due 20 October 2029",
-        "publisher": "NHS England",
-        "review_status": "needs_clinician_review",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "healthcare_source",
-        "supported_claim": "Urgent/immediate assessment is advised for sudden severe pain, specified bleeding/vomit changes, blocked urination or bowel passage, breathing difficulty, non-fading rash, pregnancy or rapid worsening.",
-        "title": "Stomach ache",
-        "url": "https://www.nhs.uk/symptoms/stomach-ache/",
-        "used_for": "Proposed closed synthetic-demo rules only; no treatment or validated specialty mapping"
-      },
-      {
-        "access_date": "2026-10-28",
-        "access_method": "web retrieval; parsed source section",
-        "accessed_by": "AI agent policy_proposer",
-        "content_status": "retrieved",
-        "currentness": "Currently accessible official source; access does not establish latest clinical guidance",
-        "exact_section": "When and where to get medical help > Immediate action required; Urgent advice",
-        "id": "SRC-NHS-HEAD",
-        "india_application_limitation": "UK pathways are not transferable as India routing. No UK emergency number is included in response text. Adult synthetic scope does not validate pediatric advice.",
-        "publication_or_review_date": "Reviewed 17 April 2024; review due 17 April 2027",
-        "publisher": "NHS England",
-        "review_status": "needs_clinician_review",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "healthcare_source",
-        "supported_claim": "Abrupt extreme pain, seizure, neurologic change, confusion, recent head injury, visual loss, rash or meningism features warrant escalation; other worrying headache features need assessment.",
-        "title": "Headaches",
-        "url": "https://www.nhs.uk/symptoms/headaches/",
-        "used_for": "Proposed closed synthetic-demo rules only; no treatment or validated specialty mapping"
-      },
-      {
-        "access_date": "2026-10-28",
-        "access_method": "web retrieval; parsed source section",
-        "accessed_by": "AI agent policy_proposer",
-        "content_status": "retrieved",
-        "currentness": "Currently accessible official source; access does not establish latest clinical guidance",
-        "exact_section": "Urgent advice and Immediate action required",
-        "id": "SRC-NHS-BACK",
-        "india_application_limitation": "The /symptoms/back-pain/ URL returned 404; /conditions/back-pain/ retrieved. UK service model differs from India; no diagnosis or referral specialty adopted.",
-        "publication_or_review_date": "Reviewed 5 March 2026; review due 5 March 2029",
-        "publisher": "NHS England",
-        "review_status": "needs_clinician_review",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "healthcare_source",
-        "supported_claim": "Back pain with bilateral leg symptoms, saddle sensory change, bladder/bowel or sexual-function changes, chest pain or major trauma needs immediate assessment; systemic illness/rapid severe worsening also needs escalation.",
-        "title": "Back pain",
-        "url": "https://www.nhs.uk/conditions/back-pain/",
-        "used_for": "Proposed closed synthetic-demo rules only; no treatment or validated specialty mapping"
-      },
-      {
-        "access_date": "2026-10-28",
-        "access_method": "web retrieval; parsed source section",
-        "accessed_by": "AI agent policy_proposer",
-        "content_status": "retrieved",
-        "currentness": "Currently accessible official source; access does not establish latest clinical guidance",
-        "exact_section": "Urgent advice; Immediate action required; Non-urgent advice",
-        "id": "SRC-NHS-JOINT",
-        "india_application_limitation": "The source does not confirm the cause of symptoms. UK contact/service pathways omitted; local thresholds, accessibility and transport arrangements remain unresolved.",
-        "publication_or_review_date": "Reviewed 26 February 2026; review due 26 February 2029",
-        "publisher": "NHS England",
-        "review_status": "needs_clinician_review",
-        "schema_version": "mvp1.v1.1",
-        "source_kind": "healthcare_source",
-        "supported_claim": "Hot swollen joints or systemic illness need urgent assessment; severe post-injury pain, inability to bear weight, deformity or post-injury sensory change need immediate assessment.",
-        "title": "Joint pain",
-        "url": "https://www.nhs.uk/symptoms/joint-pain/",
-        "used_for": "Proposed closed synthetic-demo rules only; no treatment or validated specialty mapping"
       }
     ],
     "prescription_projections": [
@@ -10113,6 +6823,41 @@
           "nhs-cetirizine",
           "nhs-cetirizine-dose"
         ]
+      },
+      {
+        "schema_version": "sahyog.patient-demo.v1",
+        "synthetic": true,
+        "source_kind": "authored_clinical_example",
+        "source_ref": "api/seed.json#tables/clinical_cases",
+        "review_status": "needs_clinician_review",
+        "clinical_approved": false,
+        "id": "case-105",
+        "patient_id": "patient-003",
+        "condition": "Essential hypertension",
+        "clinician": "Dr Aditi Kulkarni",
+        "visit_date": "2026-10-22",
+        "history": "Authored synthetic history of established hypertension with routine follow-up. This is a demo record, not a treatment recommendation.",
+        "observations": [
+          "Seated blood pressure: 134/82 mmHg",
+          "Pulse: 76 beats/min",
+          "No ankle swelling reported",
+          "No acute chest pain or breathlessness reported"
+        ],
+        "medicine_id": "medicine-amlodipine-5",
+        "generic": "Amlodipine",
+        "strength": "5 mg",
+        "form": "tablet",
+        "recorded_schedule": "One tablet once daily",
+        "recorded_duration": "Ongoing; review at next visit",
+        "follow_up": "Blood pressure log and tolerance review planned; no automatic titration.",
+        "review_checks": [
+          "Review blood pressure trend, oedema, hepatic history and interacting medicines.",
+          "A single blood pressure does not establish a diagnosis."
+        ],
+        "source_ids": [
+          "nhm-hypertension",
+          "nhs-amlodipine"
+        ]
       }
     ],
     "pharmacy_catalog": [
@@ -10279,8 +7024,47 @@
         "supports": "Allergy symptom review, sleepiness and medicine suitability considerations.",
         "accessed_at": "2026-10-29"
       }
+    ],
+    "demo_patient_visits": [
+      {
+        "id": "demo-visits-001",
+        "patient_id": "patient-001",
+        "actor_id": "patient-actor-001",
+        "past_doctors": [
+          "doctor-003",
+          "doctor-003",
+          "doctor-001"
+        ],
+        "next_doctor": "doctor-003",
+        "synthetic": true
+      },
+      {
+        "id": "demo-visits-002",
+        "patient_id": "patient-002",
+        "actor_id": "patient-actor-002",
+        "past_doctors": [
+          "doctor-002",
+          "doctor-002",
+          "doctor-013"
+        ],
+        "next_doctor": "doctor-002",
+        "synthetic": true
+      },
+      {
+        "id": "demo-visits-003",
+        "patient_id": "patient-003",
+        "actor_id": "patient-actor-003",
+        "past_doctors": [
+          "doctor-009",
+          "doctor-009",
+          "doctor-012"
+        ],
+        "next_doctor": "doctor-009",
+        "synthetic": true
+      }
     ]
   },
   "presentation_version": "mvp1.v1.3",
-  "clinical_case_count": 4
+  "clinical_case_count": 4,
+  "bootstrap_contract": "selected-development-only.v1"
 }

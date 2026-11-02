@@ -6,15 +6,15 @@ from psycopg.types.json import Jsonb
 def seed_operational(db, tables):
     for clinic in tables["clinics"]:
         db.execute(
-            "insert into care.clinics(id,name,time_zone) values(%s,%s,%s) on conflict do nothing",
-            (clinic["id"], clinic["name"], clinic["time_zone"]),
+            "insert into care.clinics(id,name,time_zone,city) values(%s,%s,%s,%s) on conflict do nothing",
+            (clinic["id"], clinic["name"], clinic["time_zone"], clinic["city"]),
         )
-    for index, doctor in enumerate(tables["doctors"]):
+    for doctor in tables["doctors"]:
         created = db.execute(
             "insert into care.doctors(id,clinic_id,display_name,specialty,languages,credential_label) values(%s,%s,%s,%s,%s,%s) on conflict do nothing returning id",
             (
                 doctor["id"],
-                tables["clinics"][index % 2]["id"],
+                doctor["clinic_id"],
                 doctor["display_name"],
                 doctor["specialty"],
                 doctor["languages"],
@@ -35,7 +35,7 @@ def seed_operational(db, tables):
                         (doctor["id"], weekday, start, end),
                     )
     # Historical appointments retain their original time and clinical source relation.
-    for slot in tables["slots"]:
+    for slot in tables.get("slots", []):
         if not db.execute(
             "select 1 from care.appointments where slot_id=%s", (slot["id"],)
         ).fetchone():
@@ -51,7 +51,7 @@ def seed_operational(db, tables):
             ),
         )
     db.execute(
-        "update care.slots s set status='booked' from care.appointments a where a.slot_id=s.id and s.status<>'booked'"
+        "update care.slots s set status='booked' from care.appointments a where a.slot_id=s.id and a.state='booked' and s.status<>'booked'"
     )
     # Additive FK, after existing slot IDs have been imported.
     if not db.execute(

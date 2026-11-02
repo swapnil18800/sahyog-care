@@ -1,0 +1,14 @@
+Local Playwright / system Chrome, 1 November 2026
+Navy/teal/lime visual refresh.
+Viewports: 390x844, 768x1024, 1280x800, 1366x768, 1440x900
+Guest booking CTA visible within each viewport; no horizontal overflow.
+General Medicine specialty filter returned two Pune doctors and displayed the friendly label.
+Reschedule date/time selected in native dialog; kept original booking.
+PASS: guest hero and visible booking CTA at five viewports, revised footer copy and requested palette
+PASS: patient1 identity, role-specific home, own data, emergency link and responsive layout
+PASS: patient2 identity, role-specific home, own data, emergency link and responsive layout
+PASS: patient3 identity, role-specific home, own data, emergency link and responsive layout
+PASS: doctor identity, role-specific home, own data, emergency link and responsive layout
+PASS: frontdesk identity, role-specific home, own data, emergency link and responsive layout
+PASS: styled dropdowns, live available calendar dates, disabled invalid dates and Escape dismissal
+Disposable UI users removed; no credentials or session files saved.

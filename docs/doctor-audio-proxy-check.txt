@@ -1,0 +1,3 @@
+ Container sahyog-care-local-check-run-2de4466c959d Creating 
+ Container sahyog-care-local-check-run-2de4466c959d Created 
+PASS: 600-second / 19.2 MB synthetic WAV crosses the web proxy intact, validates on API and is denied by signed-note immutability; no provider attempt or data mutation

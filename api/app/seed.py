@@ -12,6 +12,9 @@ def seed():
         ):
             db.execute(migration.read_text())
         for kind, rows in data["tables"].items():
+            if kind in {"doctors", "clinics", "demo_patient_visits"}:
+                # Operational tables own these; avoid a second stale fixture copy.
+                continue
             for row in rows:
                 if kind == "actors":
                     db.execute(
@@ -28,7 +31,8 @@ def seed():
                     # uploads, identities, bookings and append-only notes are never replaced.
                     upgrade = (
                         row.get("presentation_version") == "mvp1.v1.2"
-                        or row.get("schema_version") in {"mvp1.v1.2", "mvp1.v1.3"}
+                        or row.get("schema_version")
+                        in {"mvp1.v1.2", "mvp1.v1.3", "sahyog.patient-demo.v1"}
                         or kind == "clinical_sources"
                     )
                     conflict = (
@@ -44,6 +48,12 @@ def seed():
         from .services.scheduling import seed_operational
 
         seed_operational(db, data["tables"])
+    from .services.demo_patients import seed_visits
+
+    seed_visits(data["tables"].get("demo_patient_visits", []))
+    from .services.doctor_demo_appointments import seed_doctor_appointments
+
+    seed_doctor_appointments()
     print(
         "Schema and development projection loaded; no passwords or auth subjects seeded."
     )

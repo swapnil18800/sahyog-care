@@ -41,4 +41,5 @@ def actor(authorization: str | None = Header(default=None)):
     from .services.core import quota
 
     quota(row)
+    row["username"] = (user.get("email") or "account").partition("@")[0]
     return row

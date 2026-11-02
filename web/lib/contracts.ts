@@ -1,9 +1,7 @@
 import type { components } from './api-schema';
-export type Me = {
-  id: string;
-  role: string;
-  patients: { id: string; display_name: string }[];
-};
+export type Me = components['schemas']['MeOut'];
+export type PatientDashboardData = components['schemas']['PatientDashboard'];
+export type StaffDashboardData = components['schemas']['StaffDashboard'];
 export type Slot = {
   id: string;
   starts_at: string;
@@ -20,6 +18,7 @@ export type Doctor = {
   languages: string[];
   clinic_name: string;
   time_zone: string;
+  city: string;
 };
 export type Directory = {
   items: Doctor[];
@@ -67,3 +66,5 @@ export type ReceptionWorkspace = components['schemas']['ReceptionWorkspace'];
 export type PatientOverview = components['schemas']['PatientOverview'];
 export type UpcomingAppointment = components['schemas']['UpcomingAppointment'];
 export type AppointmentPreparation = components['schemas']['AppointmentPreparation'];
+export type PatientBookings = components['schemas']['PatientBookings'];
+export type PatientBooking = components['schemas']['PatientBooking'];

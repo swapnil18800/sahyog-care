@@ -1,0 +1,355 @@
+/* Personalised care: expressive colour, quiet content and clear next actions. */
+.role-dashboard {
+  --dashboard-navy: var(--navy, #000d28);
+  --dashboard-teal: var(--teal, #1bbf9a);
+  --dashboard-lime: var(--lime, #e0ff33);
+  --dashboard-soft: #f1f1f1;
+  --dashboard-copy: #626773;
+}
+.role-dashboard .dashboard-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  min-height: 252px;
+  padding: 36px 42px;
+  margin: 0 0 24px;
+  gap: 28px;
+  border-radius: 30px;
+  background: var(--dashboard-navy);
+  color: #fff;
+}
+.role-dashboard .dashboard-hero > div {
+  position: relative;
+  z-index: 1;
+}
+.role-dashboard .dashboard-hero .dashboard-eyebrow {
+  color: var(--dashboard-lime);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+  margin: 0 0 14px;
+}
+.role-dashboard .dashboard-hero h1 {
+  max-width: 720px;
+  font-size: clamp(30px, 3.2vw, 46px);
+  line-height: 1.13;
+  letter-spacing: -1.8px;
+  font-weight: 500;
+  color: #fff;
+}
+.role-dashboard .dashboard-hero h1 > span {
+  color: #d4e1de;
+}
+.role-dashboard .dashboard-hero .muted {
+  max-width: 520px;
+  color: #d1d7e2;
+  font-size: 13px;
+  margin-top: 18px;
+}
+.dashboard-hero-action {
+  flex-shrink: 0;
+  display: grid;
+  gap: 15px;
+  justify-items: start;
+  padding: 10px 0;
+  min-width: 210px;
+}
+.role-dashboard .dashboard-hero .button.primary {
+  border: 0;
+  background: var(--dashboard-lime);
+  color: var(--dashboard-navy);
+  border-radius: 999px;
+  min-height: 50px;
+  padding: 14px 22px;
+  font-size: 13px;
+  box-shadow: none;
+}
+.role-dashboard .dashboard-hero .button.primary:hover {
+  background: #ecff8b;
+}
+.dashboard-hero-caption {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  color: #d1d7e2;
+  font-size: 11px;
+  max-width: 210px;
+}
+.dashboard-hero-orbit {
+  position: absolute;
+  z-index: 0;
+  top: -75px;
+  right: 90px;
+  width: 365px;
+  height: 365px;
+  border: 1px solid #ffffff13;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.dashboard-hero-orbit::before,
+.dashboard-hero-orbit::after {
+  content: '';
+  position: absolute;
+  inset: 35px;
+  border: 1px solid #ffffff13;
+  border-radius: 50%;
+}
+.dashboard-hero-orbit::after {
+  inset: 70px;
+}
+.dashboard-hero-orbit > svg {
+  width: 92px;
+  height: 92px;
+  color: var(--dashboard-teal);
+  opacity: 0.2;
+}
+.dashboard-orbit-dot {
+  position: absolute;
+  bottom: 13px;
+  right: 81px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--dashboard-teal);
+}
+.role-dashboard--doctor .dashboard-hero {
+  background: #0c443f;
+}
+.role-dashboard--doctor .dashboard-hero h1 {
+  font-size: clamp(28px, 2.65vw, 40px);
+}
+.role-dashboard--front_desk .dashboard-hero {
+  background: var(--dashboard-navy);
+}
+.role-dashboard .dashboard-stats {
+  gap: 16px;
+  margin-bottom: 30px;
+}
+.role-dashboard .dashboard-stat {
+  padding: 22px 24px;
+  border: 1px solid #000d280d;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: none;
+  color: var(--dashboard-navy);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+.role-dashboard .dashboard-stat > span {
+  color: var(--dashboard-copy);
+  font-size: 12px;
+}
+.role-dashboard .dashboard-stat > strong {
+  font-size: 38px;
+  line-height: 1.1;
+  letter-spacing: -1.5px;
+  margin-top: 18px;
+}
+.role-dashboard .dashboard-stat > svg {
+  color: var(--dashboard-navy);
+  width: 30px;
+  height: 30px;
+  padding: 7px;
+  border-radius: 50%;
+  background: var(--dashboard-soft);
+}
+.role-dashboard .dashboard-stat:first-child {
+  background: var(--dashboard-lime);
+  border-color: transparent;
+}
+.role-dashboard .dashboard-stat:first-child > span {
+  color: #344100;
+}
+.role-dashboard .dashboard-stat:first-child > svg {
+  background: #ffffff88;
+}
+.role-dashboard a.dashboard-stat:hover {
+  border-color: var(--dashboard-navy);
+}
+.role-dashboard .patient-dashboard-grid,
+.role-dashboard .staff-dashboard-grid {
+  gap: 24px;
+}
+.role-dashboard .patient-dashboard-grid > .card,
+.role-dashboard .staff-dashboard-grid > .card {
+  border: 1px solid #000d280d;
+  border-radius: 26px;
+  padding: 26px;
+  box-shadow: none;
+}
+.role-dashboard .widget-heading {
+  margin-bottom: 20px;
+}
+.role-dashboard .widget-heading h2 {
+  color: var(--dashboard-navy);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.6px;
+}
+.role-dashboard .widget-heading h2 svg {
+  color: var(--dashboard-navy);
+}
+.role-dashboard .widget-heading > a {
+  min-height: 32px;
+  color: var(--dashboard-navy);
+  font-size: 12px;
+}
+.role-dashboard .widget-heading + .dashboard-appointment {
+  background: #ebf9f4;
+  border: 0;
+  border-radius: 20px;
+  padding: 18px;
+  margin: 0 -6px 4px;
+}
+.role-dashboard .visit-date {
+  background: #fff;
+  color: var(--dashboard-navy);
+  border-radius: 16px;
+  width: 54px;
+  min-height: 68px;
+}
+.role-dashboard .dashboard-appointment h3,
+.role-dashboard .familiar-doctors strong,
+.role-dashboard .past-visit h3,
+.role-dashboard .staff-visit h3 {
+  color: var(--dashboard-navy);
+  font-weight: 600;
+}
+.role-dashboard .dashboard-appointment p,
+.role-dashboard .small-copy,
+.role-dashboard .familiar-doctors small,
+.role-dashboard .dashboard-widget-foot,
+.role-dashboard .condition-card li,
+.role-dashboard .condition-support-title {
+  color: var(--dashboard-copy);
+}
+.role-dashboard .doctor-initials {
+  background: var(--dashboard-navy);
+  color: #fff;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+.role-dashboard .condition-card {
+  margin: 16px 0;
+  padding: 18px;
+  border: 0;
+  border-radius: 18px;
+  background: #f5f6f7;
+}
+.role-dashboard .condition-card h3 {
+  color: var(--dashboard-navy);
+  font-weight: 600;
+}
+.role-dashboard .condition-card a {
+  color: #006954;
+}
+.role-dashboard .dashboard-record {
+  color: var(--dashboard-navy);
+}
+.role-dashboard .staff-work-card {
+  background: #e9f9f4;
+}
+.role-dashboard .staff-work-card .icon-tile {
+  background: var(--dashboard-navy);
+  color: var(--dashboard-lime);
+  border-radius: 18px;
+  width: 58px;
+  height: 58px;
+}
+.role-dashboard .staff-work-card h2 {
+  font-weight: 500;
+  letter-spacing: -0.8px;
+  font-size: 25px;
+}
+.role-dashboard .staff-visit {
+  padding: 22px 0;
+}
+@media (max-width: 1000px) {
+  .role-dashboard .dashboard-hero {
+    padding: 30px;
+  }
+  .dashboard-hero-action {
+    min-width: 180px;
+  }
+  .role-dashboard .dashboard-stat {
+    padding: 20px;
+  }
+}
+@media (max-width: 650px) {
+  .role-dashboard .dashboard-hero {
+    min-height: 0;
+    padding: 28px 24px;
+    border-radius: 26px;
+    display: block;
+  }
+  .role-dashboard .dashboard-hero h1,
+  .role-dashboard--doctor .dashboard-hero h1 {
+    font-size: 32px;
+    letter-spacing: -1.2px;
+  }
+  .role-dashboard .dashboard-hero .muted {
+    max-width: 260px;
+    font-size: 12px;
+    margin-top: 15px;
+  }
+  .dashboard-hero-orbit {
+    right: -190px;
+    top: -55px;
+  }
+  .dashboard-hero-action {
+    margin-top: 20px;
+    padding: 0;
+    gap: 10px;
+  }
+  .dashboard-hero-caption {
+    max-width: none;
+    font-size: 10px;
+  }
+  .role-dashboard .dashboard-stats {
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .role-dashboard .dashboard-stat {
+    padding: 18px;
+    border-radius: 22px;
+  }
+  .role-dashboard .dashboard-stat > span {
+    font-size: 11px;
+  }
+  .role-dashboard .dashboard-stat > strong {
+    font-size: 32px;
+    margin-top: 16px;
+  }
+  .role-dashboard .patient-dashboard-grid > .card,
+  .role-dashboard .staff-dashboard-grid > .card {
+    padding: 22px 18px;
+    border-radius: 24px;
+  }
+  .role-dashboard .dashboard-appointment {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .role-dashboard .widget-heading + .dashboard-appointment {
+    padding: 16px 12px;
+    margin-left: -2px;
+    margin-right: -2px;
+  }
+  .role-dashboard .dashboard-appointment > .badge {
+    margin-left: 64px;
+  }
+  .role-dashboard .widget-heading h2 {
+    font-size: 17px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .role-dashboard .dashboard-stat {
+    transition: none;
+  }
+}

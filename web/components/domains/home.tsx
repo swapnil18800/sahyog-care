@@ -1,146 +1,131 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useState, type FormEvent } from 'react';
-import {
-  Activity,
-  ArrowRight,
-  CalendarDays,
-  FileText,
-  Heart,
-  LayoutDashboard,
-  LockKeyhole,
-  LogOut,
-  Search,
-  ShieldCheck,
-  Stethoscope,
-  Upload,
-  Users,
-  ClipboardList,
-} from 'lucide-react';
-import { supabase } from '@/lib/supabase-browser';
-import { api, post, humanError } from '@/lib/api';
-import type {
-  Me,
-  Slot,
-  Doctor,
-  Directory,
-  Booking,
-  Doc,
-  Page,
-  Evidence,
-  Field,
-  Note,
-  Workspace,
-} from '@/lib/contracts';
-import {
-  Button,
-  Input,
-  Badge,
-  Card,
-  Message,
-  Heading,
-  Empty,
-  CitationLink,
-} from '../ui';
-import { Guard } from '../guard';
-import { formatSlot } from '@/lib/format';
-import PatientAppointment from './patient-appointment';
-export default function Home({ me }: { me: Me | null }) {
+import { ArrowRight, CalendarDays, FileText, MapPin, Plus } from 'lucide-react';
+import type { Me } from '@/lib/contracts';
+import { clearBookingIntent } from '@/lib/booking-intent';
+import Dashboard from './dashboard';
+import Mia from './mia';
+import './home-hero.css';
+
+function CareIllustration() {
   return (
-    <>
-      <Heading
-        eyebrow="A LITTLE CLARITY. A LITTLE CARE."
-        title={
-          me?.role === 'patient'
-            ? `Welcome back, ${me.patients[0]?.display_name.split(' ')[0] || 'you'}.`
-            : me
-              ? 'Welcome back.'
-              : 'Your care, all together.'
-        }
-      >
-        Find a doctor, keep your records close, and prepare for your next conversation.
-      </Heading>
-      {me?.role === 'patient' ? (
-        <PatientAppointment />
-      ) : (
-        <div className="hero">
-          <div>
-            <Badge tone="green">A simpler path to care</Badge>
-            <h2>
-              One place.
-              <br />
-              Your next step.
-            </h2>
-            <p>
-              Choose a clinician and an available time.
-              <br />
-              No symptom assessment needed.
-            </p>
-            <Link href="/doctors" className="button primary">
-              Book a doctor <ArrowRight size={18} />
+    <div className="care-hero-art" aria-hidden="true">
+      <div className="care-art-orbit care-art-orbit-outer" />
+      <div className="care-art-orbit care-art-orbit-inner" />
+      <span className="care-art-spark">
+        <Plus size={30} strokeWidth={1.6} />
+      </span>
+      <div className="care-art-tile care-art-tile-back" />
+      <div className="care-art-tile care-art-tile-front">
+        <svg viewBox="0 0 160 160" fill="none">
+          <path
+            d="M80 124 36 81C10 55 47 19 72 44l8 8 8-8c25-25 62 11 36 37l-44 43Z"
+            stroke="currentColor"
+            strokeWidth="5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M40 77h21l10-17 15 36 12-19h22"
+            stroke="currentColor"
+            strokeWidth="5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </div>
+      <div className="care-art-caption">
+        <span className="care-art-calendar">
+          <CalendarDays size={23} strokeWidth={1.7} />
+        </span>
+        <span>
+          <strong>A little planning.</strong>
+          <small>A little peace of mind.</small>
+        </span>
+        <ArrowRight size={20} />
+      </div>
+      <span className="care-art-dot" />
+    </div>
+  );
+}
+
+export default function Home({ me }: { me: Me | null }) {
+  if (me) return <Dashboard me={me} />;
+  return (
+    <div className="guest-home">
+      <section className="care-home-hero" aria-labelledby="care-hero-title">
+        <div className="care-hero-copy">
+          <span className="care-hero-eyebrow">
+            <span /> CARE THAT FITS YOUR DAY
+          </span>
+          <h1 id="care-hero-title">
+            Good care.
+            <br />
+            <span>Closer to you.</span>
+          </h1>
+          <p>
+            Find a doctor in Pune or Hyderabad. Choose a time that works for you, and
+            take the next step.
+          </p>
+          <div className="care-hero-actions">
+            <Link
+              href="/doctors"
+              className="care-hero-book"
+              onClick={clearBookingIntent}
+            >
+              Book an appointment <ArrowRight size={19} aria-hidden="true" />
             </Link>
-          </div>
-          <div className="hero-art" aria-hidden="true">
-            <div className="orbit one" />
-            <div className="orbit two" />
-            <div className="heart">
-              <Heart size={65} strokeWidth={1.4} />
-            </div>
-            <span className="art-pill">
-              <ShieldCheck size={17} /> Thoughtfully connected
-            </span>
-            <span className="art-cross">+</span>
+            <a href="#choose-city" className="care-hero-locations">
+              Explore locations <ArrowRight size={17} aria-hidden="true" />
+            </a>
           </div>
         </div>
-      )}
-      <div className="quick-grid">
-        <Link href="/doctors" className="quick card">
-          <span className="icon-tile">
-            <CalendarDays />
-          </span>
-          <h2>Book a doctor</h2>
-          <p>Browse the directory and choose a time that works.</p>
-          <span>
-            Find an appointment <ArrowRight size={17} />
-          </span>
-        </Link>
-        <Link href="/records" className="quick card">
-          <span className="icon-tile peach">
-            <FileText />
-          </span>
-          <h2>My records</h2>
-          <p>Your documents, their status, and answers with sources.</p>
-          <span>
-            Open my records <ArrowRight size={17} />
-          </span>
-        </Link>
-      </div>
-      <div className="section-title">
-        <h2>From appointment to follow-up</h2>
-        <Badge>4 conditions · Connected care</Badge>
-      </div>
-      <Card>
-        <div className="journey">
-          {[
-            'Choose & confirm a slot',
-            'Upload & ask with citations',
-            'Review a consultation draft',
-          ].map((s, i) => (
-            <div key={s}>
-              <span>{String(i + 1).padStart(2, '0')}</span>
-              <p>{s}</p>
-            </div>
+        <CareIllustration />
+      </section>
+      <Mia me={null} />
+      <section className="city-section" id="choose-city" aria-labelledby="city-title">
+        <div className="care-section-heading">
+          <div>
+            <p className="care-section-kicker">LET’S START HERE</p>
+            <h2 id="city-title">Your city. Your next step.</h2>
+          </div>
+          <p>Choose where you’d like to visit.</p>
+        </div>
+        <div className="city-grid">
+          {['Pune', 'Hyderabad'].map((city, index) => (
+            <Link
+              key={city}
+              href={`/doctors?city=${city}`}
+              className="city-card"
+              onClick={clearBookingIntent}
+            >
+              <span className="city-mark">
+                <MapPin size={26} strokeWidth={1.6} aria-hidden="true" />
+              </span>
+              <span>
+                <small>0{index + 1} / LOCATION</small>
+                <strong>{city}</strong>
+                <span>Find doctors &amp; available times</span>
+              </span>
+              <span className="care-city-arrow">
+                <ArrowRight size={22} aria-hidden="true" />
+              </span>
+            </Link>
           ))}
         </div>
-      </Card>
-      <div className="safety-note">
-        <LockKeyhole size={19} />
-        <p>
-          Medication instructions stay unavailable until qualified clinical approval and
-          a real signature exist. Review and sign-off are simulated in this local
-          workspace.
-        </p>
+      </section>
+      <div className="home-shortcuts">
+        <Link href="/appointments">
+          <CalendarDays size={20} aria-hidden="true" />
+          <span>Keep up with your appointments</span>
+          <ArrowRight size={17} aria-hidden="true" />
+        </Link>
+        <Link href="/records">
+          <FileText size={20} aria-hidden="true" />
+          <span>Your health history, together</span>
+          <ArrowRight size={17} aria-hidden="true" />
+        </Link>
       </div>
-    </>
+    </div>
   );
 }

@@ -1,5 +1,7 @@
 # Independent AI challenge review - symptom policy v1.1
 
+> Historical research note. Associated JSON/JSONL datasets, evaluation cases and archive preservation baselines were retired on 1 November 2026. Filenames/counts below describe that earlier work, not current runtime inputs. Written source/review evidence remains; clinical approval is still absent.
+
 This review was performed by a separate AI agent, `ai:/root/challenger`, after `ai:/root/policy_proposer` prepared a source-linked draft. Neither agent is a clinician or a human team member. This is independent AI team review only. Human team review and clinical validation have not occurred. Every clinical rule and proposed case remains `needs_clinician_review`.
 
 ## Evidence and timing

@@ -1,5 +1,7 @@
 # Source register for MVP 1.1
 
+> Historical research note. Associated JSON/JSONL datasets, evaluation cases and archive preservation baselines were retired on 1 November 2026. Filenames/counts below describe that earlier work, not current runtime inputs. Written source/review evidence remains; clinical approval is still absent.
+
 Accessed 28 October 2026. Researcher: AI agent `policy_proposer`. This is source research and proposed demo logic, not clinical review. Current access is distinguished from underlying publication age. No external source establishes a validated NLP rule, diagnosis or India specialty mapping.
 
 ## SRC-MOHFW-INDEX: MoHFW Clinical Establishments STG index

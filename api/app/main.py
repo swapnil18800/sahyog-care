@@ -1,4 +1,7 @@
 import uuid
+import time
+from starlette.concurrency import run_in_threadpool
+from . import telemetry
 from datetime import date as CalendarDate
 from typing import Annotated
 from fastapi import FastAPI, Depends, Request, HTTPException
@@ -16,6 +19,12 @@ from .schemas import (
     AppointmentOut,
     AnswerOut,
     ReceptionWorkspace,
+    BookingChange,
+    RescheduleBooking,
+    PatientBookings,
+    MeOut,
+    PatientDashboard,
+    StaffDashboard,
 )
 from .services import (
     core,
@@ -26,6 +35,7 @@ from .services import (
     handoff,
     patients,
     reception,
+    dashboard,
 )
 from .services.access import patient_access
 from .config import utc_now, STORAGE_BACKEND
@@ -44,18 +54,67 @@ Actor = Annotated[dict, Depends(actor)]
 @app.middleware("http")
 async def trace(request, call_next):
     tid = str(uuid.uuid4())
-    token = core.trace_id.set(tid)
+    tokens = [
+        (core.trace_id, core.trace_id.set(tid)),
+        (telemetry.request_id, telemetry.request_id.set(tid)),
+        (
+            telemetry.workflow_id,
+            telemetry.workflow_id.set(
+                telemetry.correlation(request.headers.get("X-Workflow-ID"))
+            ),
+        ),
+        (
+            telemetry.turn_id,
+            telemetry.turn_id.set(
+                telemetry.correlation(request.headers.get("X-Turn-ID"))
+            ),
+        ),
+    ]
+    started = time.monotonic()
     try:
-        response = await call_next(request)
-    except Exception:
-        # Do not log exception reprs, SQL params, bearer tokens or source health text.
-        response = JSONResponse(
-            {"detail": {"code": "SERVICE_UNAVAILABLE"}, "trace_id": tid}, 503
-        )
-    response.headers["X-Trace-ID"] = tid
-    response.headers["Cache-Control"] = "no-store"
-    core.trace_id.reset(token)
-    return response
+        with telemetry.safe_span(
+            "api.request",
+            **{
+                "http.request.method": (
+                    request.method
+                    if request.method
+                    in {"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"}
+                    else "OTHER"
+                )
+            },
+        ) as span:
+            try:
+                response = await call_next(request)
+            except Exception:
+                # No exception reprs, SQL params, bearer tokens or health text.
+                response = JSONResponse(
+                    {"detail": {"code": "SERVICE_UNAVAILABLE"}, "trace_id": tid}, 503
+                )
+            telemetry.set_attributes(
+                span,
+                **{
+                    "http.route": telemetry.route_template(request),
+                    "http.response.status_code": response.status_code,
+                },
+            )
+            persisted = await run_in_threadpool(
+                telemetry.record_request,
+                request,
+                response.status_code,
+                (time.monotonic() - started) * 1000,
+            )
+            telemetry.set_attributes(span, **{"tracking.persisted": persisted})
+            ids = telemetry.current_ids()
+            response.headers["X-Trace-ID"] = tid
+            response.headers["X-OTel-Trace-ID"] = ids["otel_trace_id"] or ""
+            response.headers["X-Workflow-ID"] = ids["run_id"]
+            response.headers["X-Turn-ID"] = ids["turn_id"]
+            response.headers["X-Tracking-Persisted"] = "true" if persisted else "false"
+            response.headers["Cache-Control"] = "no-store"
+            return response
+    finally:
+        for variable, token in reversed(tokens):
+            variable.reset(token)
 
 
 @app.exception_handler(HTTPException)
@@ -73,13 +132,15 @@ def health():
         "synthetic": True,
         "server_now": utc_now().isoformat(),
         "data_version": "mvp1.v1.3",
-        "model_calls": 0,
+        "clinical_approved": False,
     }
 
 
 @app.get("/api/v1/directory")
-def directory(q: str = "", specialty: str = "", offset: int = 0, limit: int = 20):
-    return directory_service.browse(q, specialty, offset, limit)
+def directory(
+    q: str = "", specialty: str = "", offset: int = 0, limit: int = 20, city: str = ""
+):
+    return directory_service.browse(q, specialty, offset, limit, city)
 
 
 @app.get("/api/v1/front-desk/workspace", response_model=ReceptionWorkspace)
@@ -87,9 +148,19 @@ def reception_workspace(a: Actor, date: CalendarDate | None = None):
     return reception.workspace(a, date)
 
 
-@app.get("/api/v1/me")
+@app.get("/api/v1/me", response_model=MeOut)
 def me(a: Actor):
-    return {"id": a["id"], "role": a["role"], "patients": patients.for_actor(a)}
+    return dashboard.profile(a)
+
+
+@app.get("/api/v1/patient/dashboard", response_model=PatientDashboard)
+def patient_dashboard(a: Actor):
+    return dashboard.patient(a)
+
+
+@app.get("/api/v1/staff/dashboard", response_model=StaffDashboard)
+def staff_dashboard(a: Actor):
+    return dashboard.staff(a)
 
 
 @app.get("/api/v1/patient/overview", response_model=PatientOverview)
@@ -131,6 +202,23 @@ def bookings(a: Actor):
                 (a["id"],),
             ).fetchall()
         }
+
+
+@app.get("/api/v1/patient/bookings", response_model=PatientBookings)
+def patient_bookings(
+    a: Actor, period: str = "upcoming", offset: int = 0, limit: int = 20
+):
+    return booking.history(a, period, offset, limit)
+
+
+@app.post("/api/v1/bookings/{id}/cancel", response_model=AppointmentOut)
+def cancel_booking(id: str, r: BookingChange, a: Actor):
+    return booking.change(a, id, r, "cancel")
+
+
+@app.post("/api/v1/bookings/{id}/reschedule", response_model=AppointmentOut)
+def reschedule_booking(id: str, r: RescheduleBooking, a: Actor):
+    return booking.change(a, id, r, "reschedule")
 
 
 @app.get("/api/v1/patients/{pid}/documents")
@@ -221,3 +309,16 @@ def audit(a: Actor, offset: int = 0, limit: int = 50):
             (min(100, max(1, limit)), max(0, offset)),
         ).fetchall()
     return {"items": r, "raw_text_logged": False}
+
+
+# Reusable consultation services stay behind the same verified bearer-token boundary.
+from .consultation_routes import router as consultation_router
+
+app.include_router(consultation_router)
+
+
+from .doctor_brief_routes import router as doctor_brief_router
+from .mia_routes import router as mia_router
+
+app.include_router(doctor_brief_router)
+app.include_router(mia_router)

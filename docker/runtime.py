@@ -65,6 +65,11 @@ def generate():
                 algorithm="HS256",
             )
         private_write(path, json.dumps(settings))
+    # A separate machine-local credential protects the internal model proxy.
+    # Existing installations gain this key once without rotating Auth/DB keys.
+    if "litellm_proxy_key" not in settings:
+        settings["litellm_proxy_key"] = "sk-" + secrets.token_urlsafe(40)
+        private_write(path, json.dumps(settings))
     shell_file(
         RUNTIME / "db.env",
         {
@@ -136,6 +141,7 @@ def configure(admin=False):
         PRIVATE_STORAGE_ROOT="/private/uploads",
         STORAGE_BACKEND="local",
         SAHYOG_DOCKER="1",
+        LITELLM_PROXY_KEY=s["litellm_proxy_key"],
     )
     return s
 
@@ -161,6 +167,12 @@ def provider(method, path, **kwargs):
 
 
 DEFAULTS = [
+    (
+        "patient-actor-003",
+        "riya@sahyog.demo",
+        "patient",
+        "Riya Sharma: hypertension records, booking history and dashboard",
+    ),
     (
         "patient-actor-001",
         "patient@sahyog.demo",
@@ -283,6 +295,75 @@ def ensure_account(rows, actor_id, email, role, flow):
         )
 
 
+def managed_account_emails(rows):
+    """Non-secret set of default identities, including once-provisioned roster doctors."""
+    return {r[1] for r in DEFAULTS} | {
+        r["email"] for r in rows if r.get("flow", "").startswith("Doctor roster: ")
+    }
+
+
+def ensure_doctor_accounts(rows):
+    """Provision one attributable login per DB doctor without remapping existing staff."""
+    from api.app.db import transaction
+    from psycopg.types.json import Jsonb
+
+    with transaction() as db:
+        doctors = db.execute(
+            "select id,display_name from care.doctors order by id"
+        ).fetchall()
+        actors = db.execute(
+            "select id,subject,doctor_id from care.actors where role='doctor'"
+        ).fetchall()
+    mapped = {a["id"]: a for a in actors}
+    for doctor in doctors:
+        # Existing saved defaults/custom accounts for this doctor are already sufficient.
+        existing = next(
+            (
+                r
+                for r in rows
+                if r["role"] == "doctor"
+                and r["actor_id"] in mapped
+                and mapped[r["actor_id"]]["doctor_id"] == doctor["id"]
+            ),
+            None,
+        )
+        if existing:
+            continue
+        actor_id = "doctor-roster-" + doctor["id"]
+        slug = re.sub(
+            r"[^a-z0-9]+",
+            ".",
+            re.sub(r"^dr\.?\s+", "", doctor["display_name"], flags=re.I).lower(),
+        ).strip(".")
+        if not slug:
+            slug = doctor["id"]
+        email = slug + "@sahyog.demo"
+        if any(r["email"] == email for r in rows):
+            email = slug + "." + doctor["id"] + "@sahyog.demo"
+        with transaction() as db:
+            db.execute(
+                "insert into care.actors(id,role,patient_ids,doctor_id) values(%s,'doctor',%s,%s) on conflict do nothing",
+                (actor_id, Jsonb([]), doctor["id"]),
+            )
+            actor = db.execute(
+                "select role,doctor_id,subject from care.actors where id=%s",
+                (actor_id,),
+            ).fetchone()
+            planned = next((r for r in rows if r["actor_id"] == actor_id), None)
+            if (
+                actor["role"] != "doctor"
+                or actor["doctor_id"] != doctor["id"]
+                or (actor["subject"] and not planned)
+            ):
+                raise RuntimeError(
+                    "Doctor account mapping conflict; existing access preserved"
+                )
+        ensure_account(
+            rows, actor_id, email, "doctor", "Doctor roster: " + doctor["display_name"]
+        )
+    return len(doctors)
+
+
 def setup():
     configure(admin=True)
     from api.app.seed import seed
@@ -314,13 +395,14 @@ def setup():
     rows = load_accounts()
     for aid, email, role, flow in DEFAULTS:
         ensure_account(rows, aid, email, role, flow)
+    doctor_count = ensure_doctor_accounts(rows)
     for row in list(rows):
         if not row.get("subject"):
             ensure_account(
                 rows, row["actor_id"], row["email"], row["role"], row["flow"]
             )
     print(
-        "Setup complete: 8 default local test accounts ready. Passwords are saved privately; use the accounts command to view them."
+        f"Setup complete: {len(managed_account_emails(rows))} default local test accounts ready, covering all {doctor_count} doctors. Passwords are saved privately; use the accounts command to view them."
     )
 
 
@@ -351,6 +433,7 @@ def account_command(args):
             "patient": "patient-actor-001",
             "caregiver": "caregiver-001",
             "clinician": "doctor-actor-003",
+            "doctor": "doctor-actor-003",
             "front-desk": "front_desk-001",
             "audit": "compliance-001",
         }
@@ -384,7 +467,14 @@ def account_command(args):
         )
     else:
         # This explicit human operator command is the only credential display path.
+        requested_role = {
+            "clinician": "doctor",
+            "front-desk": "front_desk",
+            "audit": "compliance",
+        }.get(args.role, args.role)
         for r in rows:
+            if requested_role and r["role"] != requested_role:
+                continue
             print(
                 r["email"]
                 + " | "
@@ -404,7 +494,8 @@ if __name__ == "__main__":
     p.add_argument("operation", nargs="?", default="list", choices=["list", "create"])
     p.add_argument("--email")
     p.add_argument(
-        "--role", choices=["patient", "caregiver", "clinician", "front-desk", "audit"]
+        "--role",
+        choices=["patient", "caregiver", "doctor", "clinician", "front-desk", "audit"],
     )
     a = p.parse_args()
     try:

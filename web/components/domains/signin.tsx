@@ -60,11 +60,7 @@ export default function SignIn({ signUp = false }: { signUp?: boolean }) {
       // Profile is provisioned from the provider-verified subject. Client metadata never grants roles.
       const profile = await api<Me>('/me');
       window.location.assign(
-        profile.role === 'front_desk'
-          ? '/front-desk'
-          : resumeBooking
-            ? '/doctors'
-            : '/',
+        profile.role === 'patient' && resumeBooking ? '/doctors' : '/',
       );
     } catch (e) {
       setError(

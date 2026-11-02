@@ -188,8 +188,8 @@ def test_03_records_owner_foreign_expiry_citation(client, runtime):
 
 def test_04_upload_worker(client, runtime):
     seed = json.loads((ROOT / "api/seed.json").read_text())["tables"]
-    f = next(d for d in seed["documents"] if d["id"] == "rx-document-001")
-    raw = (ROOT / "data/synthetic/mvp1/v1.2" / f["asset_path"]).read_bytes()
+    f = next(d for d in seed["documents"] if d["id"] == "rx-document-101")
+    raw = (ROOT / "data/synthetic/runtime" / f["asset_path"]).read_bytes()
     body = {
         "patient_id": "patient-001",
         "sha256": hashlib.sha256(raw).hexdigest(),
@@ -421,9 +421,7 @@ def test_07_private_signed_storage_adapter(runtime, monkeypatch):
     try:
         adapter = SupabaseStorage()
         signed = adapter.upload_url("patient-001/fixture.pdf")
-        raw = (
-            ROOT / "data/synthetic/mvp1/v1.2/assets/prescription-101.pdf"
-        ).read_bytes()
+        raw = (ROOT / "data/synthetic/runtime/assets/prescription-101.pdf").read_bytes()
         # URL/token remains memory-only. Never include it in assertion output.
         response = httpx.put(
             signed["url"],

@@ -65,6 +65,16 @@
               "default": 20,
               "title": "Limit"
             }
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "City"
+            }
           }
         ],
         "responses": {
@@ -179,7 +189,101 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/MeOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/patient/dashboard": {
+      "get": {
+        "summary": "Patient Dashboard",
+        "operationId": "patient_dashboard_api_v1_patient_dashboard_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientDashboard"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/dashboard": {
+      "get": {
+        "summary": "Staff Dashboard",
+        "operationId": "staff_dashboard_api_v1_staff_dashboard_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffDashboard"
+                }
               }
             }
           },
@@ -569,6 +673,212 @@
             "content": {
               "application/json": {
                 "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/patient/bookings": {
+      "get": {
+        "summary": "Patient Bookings",
+        "operationId": "patient_bookings_api_v1_patient_bookings_get",
+        "parameters": [
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "upcoming",
+              "title": "Period"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientBookings"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bookings/{id}/cancel": {
+      "post": {
+        "summary": "Cancel Booking",
+        "operationId": "cancel_booking_api_v1_bookings__id__cancel_post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bookings/{id}/reschedule": {
+      "post": {
+        "summary": "Reschedule Booking",
+        "operationId": "reschedule_booking_api_v1_bookings__id__reschedule_post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RescheduleBooking"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentOut"
+                }
               }
             }
           },
@@ -1362,6 +1672,733 @@
           }
         }
       }
+    },
+    "/api/v1/doctor/workspace": {
+      "get": {
+        "summary": "Workspace",
+        "operationId": "workspace_api_v1_doctor_workspace_get",
+        "parameters": [
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "today",
+                "tomorrow",
+                "upcoming"
+              ],
+              "type": "string",
+              "default": "today",
+              "title": "Period"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoctorWorkspace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/doctor/appointments/{id}/summary": {
+      "get": {
+        "summary": "Summary",
+        "operationId": "summary_api_v1_doctor_appointments__id__summary_get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoctorSummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/doctor/appointments/{id}/consultations/start": {
+      "post": {
+        "summary": "Start",
+        "operationId": "start_api_v1_doctor_appointments__id__consultations_start_post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsultationStart"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsultationOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/doctor/consultations/{id}": {
+      "get": {
+        "summary": "Read",
+        "operationId": "read_api_v1_doctor_consultations__id__get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsultationOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/doctor/consultations/{id}/draft": {
+      "post": {
+        "summary": "Draft",
+        "operationId": "draft_api_v1_doctor_consultations__id__draft_post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TranscriptDraft"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsultationOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/doctor/consultations/{id}/soap": {
+      "put": {
+        "summary": "Save",
+        "operationId": "save_api_v1_doctor_consultations__id__soap_put",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SOAPSave"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsultationOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/doctor/consultations/{id}/sign": {
+      "post": {
+        "summary": "Sign",
+        "operationId": "sign_api_v1_doctor_consultations__id__sign_post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsultationSign"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsultationOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/doctor/consultations/{id}/audio": {
+      "post": {
+        "summary": "Audio",
+        "operationId": "audio_api_v1_doctor_consultations__id__audio_post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          },
+          {
+            "name": "expected_version",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Expected Version"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsultationOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "audio/wav": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/patient/consultations": {
+      "get": {
+        "summary": "Patient List",
+        "operationId": "patient_list_api_v1_patient_consultations_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientConsultations"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/doctor/brief": {
+      "get": {
+        "summary": "Brief",
+        "operationId": "brief_api_v1_doctor_brief_get",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoctorBrief"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/doctor/assistant": {
+      "post": {
+        "summary": "Assistant",
+        "operationId": "assistant_api_v1_doctor_assistant_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DoctorAssistantRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoctorAssistantResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/mia/message": {
+      "post": {
+        "summary": "Message",
+        "operationId": "message_api_v1_mia_message_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MiaMessage"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MiaResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1426,6 +2463,11 @@
           "state": {
             "type": "string",
             "title": "State"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version",
+            "default": 1
           }
         },
         "type": "object",
@@ -1517,6 +2559,51 @@
         ],
         "title": "Booking"
       },
+      "BookingChange": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 8,
+            "title": "Idempotency Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version",
+          "idempotency_key"
+        ],
+        "title": "BookingChange"
+      },
+      "BusyHour": {
+        "properties": {
+          "hour": {
+            "type": "integer",
+            "title": "Hour"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "appointment_count": {
+            "type": "integer",
+            "title": "Appointment Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hour",
+          "label",
+          "appointment_count"
+        ],
+        "title": "BusyHour"
+      },
       "Citation": {
         "properties": {
           "document_id": {
@@ -1550,6 +2637,607 @@
         ],
         "title": "Citation"
       },
+      "ConditionSupport": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "condition": {
+            "type": "string",
+            "title": "Condition"
+          },
+          "support_title": {
+            "type": "string",
+            "title": "Support Title"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "tips": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tips"
+          },
+          "clinical_approved": {
+            "type": "boolean",
+            "title": "Clinical Approved"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "condition",
+          "support_title",
+          "source_url",
+          "tips",
+          "clinical_approved"
+        ],
+        "title": "ConditionSupport"
+      },
+      "ConsultationOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "appointment_id": {
+            "type": "string",
+            "title": "Appointment Id"
+          },
+          "patient_id": {
+            "type": "string",
+            "title": "Patient Id"
+          },
+          "doctor_id": {
+            "type": "string",
+            "title": "Doctor Id"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "recording",
+              "draft",
+              "signed"
+            ],
+            "title": "State"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "transcript": {
+            "type": "string",
+            "title": "Transcript"
+          },
+          "soap": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SOAP"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "title": "Mode"
+          },
+          "reviewed": {
+            "type": "boolean",
+            "title": "Reviewed"
+          },
+          "signed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "clinical_approved": {
+            "type": "boolean",
+            "const": false,
+            "title": "Clinical Approved",
+            "default": false
+          },
+          "signature_kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "simulated_clinician_attestation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signature Kind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "appointment_id",
+          "patient_id",
+          "doctor_id",
+          "state",
+          "version",
+          "transcript",
+          "soap",
+          "mode",
+          "reviewed",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ConsultationOut"
+      },
+      "ConsultationSign": {
+        "properties": {
+          "reviewed": {
+            "type": "boolean",
+            "title": "Reviewed"
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reviewed",
+          "expected_version"
+        ],
+        "title": "ConsultationSign"
+      },
+      "ConsultationStart": {
+        "properties": {
+          "recording_consent": {
+            "type": "boolean",
+            "title": "Recording Consent"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "recording_consent"
+        ],
+        "title": "ConsultationStart"
+      },
+      "DashboardDocument": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "state": {
+            "type": "string",
+            "title": "State"
+          },
+          "page_count": {
+            "type": "integer",
+            "title": "Page Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "state",
+          "page_count"
+        ],
+        "title": "DashboardDocument"
+      },
+      "DashboardStat": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "integer",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "value"
+        ],
+        "title": "DashboardStat"
+      },
+      "DoctorAppointment": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "patient_id": {
+            "type": "string",
+            "title": "Patient Id"
+          },
+          "patient_name": {
+            "type": "string",
+            "title": "Patient Name"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Starts At"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ends At"
+          },
+          "state": {
+            "type": "string",
+            "title": "State"
+          },
+          "doctor_name": {
+            "type": "string",
+            "title": "Doctor Name"
+          },
+          "clinic_name": {
+            "type": "string",
+            "title": "Clinic Name"
+          },
+          "consultation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consultation Id"
+          },
+          "consultation_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consultation State"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "patient_id",
+          "patient_name",
+          "starts_at",
+          "ends_at",
+          "state",
+          "doctor_name",
+          "clinic_name"
+        ],
+        "title": "DoctorAppointment"
+      },
+      "DoctorAssistantRequest": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Message"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "DoctorAssistantRequest"
+      },
+      "DoctorAssistantResponse": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "intent": {
+            "type": "string",
+            "title": "Intent"
+          },
+          "brief": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DoctorBrief"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "appointments": {
+            "items": {
+              "$ref": "#/components/schemas/DoctorAppointment"
+            },
+            "type": "array",
+            "title": "Appointments"
+          },
+          "articles": {
+            "items": {
+              "$ref": "#/components/schemas/ReadingArticle"
+            },
+            "type": "array",
+            "title": "Articles"
+          },
+          "bounded": {
+            "type": "boolean",
+            "const": true,
+            "title": "Bounded",
+            "default": true
+          },
+          "model_called": {
+            "type": "boolean",
+            "const": false,
+            "title": "Model Called",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "message",
+          "intent"
+        ],
+        "title": "DoctorAssistantResponse"
+      },
+      "DoctorBrief": {
+        "properties": {
+          "server_now": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Server Now"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "doctor": {
+            "$ref": "#/components/schemas/DoctorIdentity"
+          },
+          "appointment_count": {
+            "type": "integer",
+            "title": "Appointment Count"
+          },
+          "unique_patient_count": {
+            "type": "integer",
+            "title": "Unique Patient Count"
+          },
+          "patient_mix": {
+            "items": {
+              "$ref": "#/components/schemas/PatientMix"
+            },
+            "type": "array",
+            "title": "Patient Mix"
+          },
+          "busiest_hours": {
+            "items": {
+              "$ref": "#/components/schemas/BusyHour"
+            },
+            "type": "array",
+            "title": "Busiest Hours"
+          },
+          "surgeries": {
+            "$ref": "#/components/schemas/SurgeryStatus"
+          },
+          "articles": {
+            "items": {
+              "$ref": "#/components/schemas/ReadingArticle"
+            },
+            "type": "array",
+            "title": "Articles"
+          },
+          "prompts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Prompts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "server_now",
+          "date",
+          "doctor",
+          "appointment_count",
+          "unique_patient_count",
+          "patient_mix",
+          "busiest_hours",
+          "surgeries",
+          "articles",
+          "prompts"
+        ],
+        "title": "DoctorBrief"
+      },
+      "DoctorIdentity": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "specialty": {
+            "type": "string",
+            "title": "Specialty"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "display_name",
+          "specialty"
+        ],
+        "title": "DoctorIdentity"
+      },
+      "DoctorSummary": {
+        "properties": {
+          "appointment": {
+            "$ref": "#/components/schemas/DoctorAppointment"
+          },
+          "patient": {
+            "$ref": "#/components/schemas/SummaryPatient"
+          },
+          "preparation": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Preparation"
+          },
+          "conditions": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryCondition"
+            },
+            "type": "array",
+            "title": "Conditions"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryRecord"
+            },
+            "type": "array",
+            "title": "Records"
+          },
+          "prescriptions": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryRecord"
+            },
+            "type": "array",
+            "title": "Prescriptions"
+          },
+          "consultation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConsultationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "appointment",
+          "patient",
+          "preparation",
+          "conditions",
+          "records",
+          "prescriptions",
+          "consultation"
+        ],
+        "title": "DoctorSummary"
+      },
+      "DoctorWorkspace": {
+        "properties": {
+          "server_now": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Server Now"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "period": {
+            "type": "string",
+            "title": "Period"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "appointments": {
+            "items": {
+              "$ref": "#/components/schemas/DoctorAppointment"
+            },
+            "type": "array",
+            "title": "Appointments"
+          },
+          "transcription_enabled": {
+            "type": "boolean",
+            "title": "Transcription Enabled"
+          },
+          "transcription_model": {
+            "type": "string",
+            "title": "Transcription Model"
+          },
+          "audio_max_bytes": {
+            "type": "integer",
+            "title": "Audio Max Bytes"
+          },
+          "audio_max_seconds": {
+            "type": "integer",
+            "title": "Audio Max Seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "server_now",
+          "display_name",
+          "period",
+          "date",
+          "appointments",
+          "transcription_enabled",
+          "transcription_model",
+          "audio_max_bytes",
+          "audio_max_seconds"
+        ],
+        "title": "DoctorWorkspace"
+      },
       "Draft": {
         "properties": {
           "scenario": {
@@ -1567,6 +3255,45 @@
         "type": "object",
         "title": "Draft"
       },
+      "FamiliarDoctor": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "specialty": {
+            "type": "string",
+            "title": "Specialty"
+          },
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "past_bookings": {
+            "type": "integer",
+            "title": "Past Bookings"
+          },
+          "last_booked_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Booked At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "display_name",
+          "specialty",
+          "city",
+          "past_bookings",
+          "last_booked_at"
+        ],
+        "title": "FamiliarDoctor"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1579,6 +3306,770 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "HistoryCondition": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "condition": {
+            "type": "string",
+            "title": "Condition"
+          },
+          "history": {
+            "type": "string",
+            "title": "History"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "condition",
+          "history"
+        ],
+        "title": "HistoryCondition"
+      },
+      "HistoryPage": {
+        "properties": {
+          "page_number": {
+            "type": "integer",
+            "title": "Page Number"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "page_number",
+          "text"
+        ],
+        "title": "HistoryPage"
+      },
+      "HistoryRecord": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "document_type": {
+            "type": "string",
+            "title": "Document Type"
+          },
+          "recorded_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Recorded On"
+          },
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryPage"
+            },
+            "type": "array",
+            "title": "Pages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "document_type",
+          "recorded_on",
+          "pages"
+        ],
+        "title": "HistoryRecord"
+      },
+      "MeOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "role_label": {
+            "type": "string",
+            "title": "Role Label"
+          },
+          "patients": {
+            "items": {
+              "$ref": "#/components/schemas/ReceptionPatient"
+            },
+            "type": "array",
+            "title": "Patients"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "role",
+          "username",
+          "display_name",
+          "role_label",
+          "patients"
+        ],
+        "title": "MeOut"
+      },
+      "MiaAssessment": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "deterministic",
+              "jev",
+              "unavailable"
+            ],
+            "title": "Mode"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "urgency": {
+            "type": "string",
+            "enum": [
+              "emergency",
+              "prompt_assessment",
+              "routine_candidate",
+              "insufficient",
+              "not_assessed"
+            ],
+            "title": "Urgency",
+            "default": "not_assessed"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "general",
+              "allergy",
+              "diabetes_followup",
+              "thyroid_followup",
+              "hypertension_followup",
+              "unsupported"
+            ],
+            "title": "Scope",
+            "default": "unsupported"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode"
+        ],
+        "title": "MiaAssessment"
+      },
+      "MiaBooking": {
+        "properties": {
+          "doctor_id": {
+            "type": "string",
+            "title": "Doctor Id"
+          },
+          "doctor_name": {
+            "type": "string",
+            "title": "Doctor Name"
+          },
+          "specialty": {
+            "type": "string",
+            "title": "Specialty"
+          },
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "clinic_name": {
+            "type": "string",
+            "title": "Clinic Name"
+          },
+          "slot_id": {
+            "type": "string",
+            "title": "Slot Id"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Starts At"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ends At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "doctor_id",
+          "doctor_name",
+          "specialty",
+          "city",
+          "clinic_name",
+          "slot_id",
+          "starts_at",
+          "ends_at"
+        ],
+        "title": "MiaBooking"
+      },
+      "MiaContext": {
+        "properties": {
+          "navigation_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Navigation Token"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "specialty": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specialty"
+          },
+          "doctor_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doctor Id"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "slot_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slot Id"
+          }
+        },
+        "type": "object",
+        "title": "MiaContext"
+      },
+      "MiaDoctor": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "specialty": {
+            "type": "string",
+            "title": "Specialty"
+          },
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "clinic_name": {
+            "type": "string",
+            "title": "Clinic Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "display_name",
+          "specialty",
+          "city",
+          "clinic_name"
+        ],
+        "title": "MiaDoctor"
+      },
+      "MiaMessage": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Message",
+            "default": ""
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "specialty": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specialty"
+          },
+          "doctor_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doctor Id"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "slot_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slot Id"
+          },
+          "navigation_token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Navigation Token"
+          },
+          "screening_token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Screening Token"
+          },
+          "screening_answers": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MiaScreeningAnswers"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "MiaMessage"
+      },
+      "MiaResponse": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "clarify",
+              "check_symptoms",
+              "choose_city",
+              "choose_specialty",
+              "choose_doctor",
+              "choose_slot",
+              "review",
+              "handoff",
+              "emergency",
+              "boundary"
+            ],
+            "title": "Action"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "screening": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MiaScreening"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "navigation_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Navigation Token"
+          },
+          "context": {
+            "$ref": "#/components/schemas/MiaContext"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "specialty": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specialty"
+          },
+          "doctor_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doctor Id"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "cities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Cities"
+          },
+          "specialties": {
+            "items": {
+              "$ref": "#/components/schemas/MiaSpecialty"
+            },
+            "type": "array",
+            "title": "Specialties"
+          },
+          "doctors": {
+            "items": {
+              "$ref": "#/components/schemas/MiaDoctor"
+            },
+            "type": "array",
+            "title": "Doctors"
+          },
+          "slots": {
+            "items": {
+              "$ref": "#/components/schemas/MiaSlot"
+            },
+            "type": "array",
+            "title": "Slots"
+          },
+          "booking": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MiaBooking"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "call112": {
+            "type": "boolean",
+            "title": "Call112",
+            "default": false
+          },
+          "emergency_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "tel:112"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emergency Url"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/MiaSource"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "clinical_approved": {
+            "type": "boolean",
+            "const": false,
+            "title": "Clinical Approved",
+            "default": false
+          },
+          "model_called": {
+            "type": "boolean",
+            "title": "Model Called",
+            "default": false
+          },
+          "assessment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MiaAssessment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "action",
+          "message"
+        ],
+        "title": "MiaResponse"
+      },
+      "MiaScreening": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "title": "Token"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "concerns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Concerns"
+          },
+          "scope_question": {
+            "type": "string",
+            "title": "Scope Question"
+          },
+          "complex_question": {
+            "type": "string",
+            "title": "Complex Question"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token",
+          "question",
+          "concerns",
+          "scope_question",
+          "complex_question"
+        ],
+        "title": "MiaScreening"
+      },
+      "MiaScreeningAnswers": {
+        "properties": {
+          "urgent": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "unsure"
+            ],
+            "title": "Urgent"
+          },
+          "adult": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "unsure"
+            ],
+            "title": "Adult"
+          },
+          "complex_context": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "unsure"
+            ],
+            "title": "Complex Context"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "urgent",
+          "adult",
+          "complex_context"
+        ],
+        "title": "MiaScreeningAnswers"
+      },
+      "MiaSlot": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "doctor_id": {
+            "type": "string",
+            "title": "Doctor Id"
+          },
+          "clinic_id": {
+            "type": "string",
+            "title": "Clinic Id"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Starts At"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ends At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "doctor_id",
+          "clinic_id",
+          "starts_at",
+          "ends_at"
+        ],
+        "title": "MiaSlot"
+      },
+      "MiaSource": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "url"
+        ],
+        "title": "MiaSource"
+      },
+      "MiaSpecialty": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "label"
+        ],
+        "title": "MiaSpecialty"
       },
       "NoteAction": {
         "properties": {
@@ -1611,6 +4102,280 @@
           "expected_version"
         ],
         "title": "NoteAction"
+      },
+      "PatientBooking": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "doctor_id": {
+            "type": "string",
+            "title": "Doctor Id"
+          },
+          "doctor_name": {
+            "type": "string",
+            "title": "Doctor Name"
+          },
+          "specialty": {
+            "type": "string",
+            "title": "Specialty"
+          },
+          "clinic_name": {
+            "type": "string",
+            "title": "Clinic Name"
+          },
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Starts At"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ends At"
+          },
+          "state": {
+            "type": "string",
+            "title": "State"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "can_manage": {
+            "type": "boolean",
+            "title": "Can Manage"
+          },
+          "reminder_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Reminder At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "doctor_id",
+          "doctor_name",
+          "specialty",
+          "clinic_name",
+          "city",
+          "starts_at",
+          "ends_at",
+          "state",
+          "version",
+          "can_manage",
+          "reminder_at"
+        ],
+        "title": "PatientBooking"
+      },
+      "PatientBookings": {
+        "properties": {
+          "server_now": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Server Now"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PatientBooking"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "next_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "server_now",
+          "items",
+          "total",
+          "next_offset"
+        ],
+        "title": "PatientBookings"
+      },
+      "PatientConsultation": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "appointment_id": {
+            "type": "string",
+            "title": "Appointment Id"
+          },
+          "doctor_name": {
+            "type": "string",
+            "title": "Doctor Name"
+          },
+          "signed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Signed At"
+          },
+          "soap": {
+            "$ref": "#/components/schemas/SOAP"
+          },
+          "signature_kind": {
+            "type": "string",
+            "const": "simulated_clinician_attestation",
+            "title": "Signature Kind"
+          },
+          "clinical_approved": {
+            "type": "boolean",
+            "const": false,
+            "title": "Clinical Approved",
+            "default": false
+          },
+          "medication_instructions_withheld": {
+            "type": "boolean",
+            "const": true,
+            "title": "Medication Instructions Withheld",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "appointment_id",
+          "doctor_name",
+          "signed_at",
+          "soap",
+          "signature_kind"
+        ],
+        "title": "PatientConsultation"
+      },
+      "PatientConsultations": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PatientConsultation"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "PatientConsultations"
+      },
+      "PatientDashboard": {
+        "properties": {
+          "server_now": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Server Now"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "upcoming_count": {
+            "type": "integer",
+            "title": "Upcoming Count"
+          },
+          "past_count": {
+            "type": "integer",
+            "title": "Past Count"
+          },
+          "cancelled_count": {
+            "type": "integer",
+            "title": "Cancelled Count"
+          },
+          "record_count": {
+            "type": "integer",
+            "title": "Record Count"
+          },
+          "upcoming": {
+            "items": {
+              "$ref": "#/components/schemas/PatientBooking"
+            },
+            "type": "array",
+            "title": "Upcoming"
+          },
+          "past": {
+            "items": {
+              "$ref": "#/components/schemas/PatientBooking"
+            },
+            "type": "array",
+            "title": "Past"
+          },
+          "doctors": {
+            "items": {
+              "$ref": "#/components/schemas/FamiliarDoctor"
+            },
+            "type": "array",
+            "title": "Doctors"
+          },
+          "conditions": {
+            "items": {
+              "$ref": "#/components/schemas/ConditionSupport"
+            },
+            "type": "array",
+            "title": "Conditions"
+          },
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/DashboardDocument"
+            },
+            "type": "array",
+            "title": "Documents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "server_now",
+          "display_name",
+          "upcoming_count",
+          "past_count",
+          "cancelled_count",
+          "record_count",
+          "upcoming",
+          "past",
+          "doctors",
+          "conditions",
+          "documents"
+        ],
+        "title": "PatientDashboard"
+      },
+      "PatientMix": {
+        "properties": {
+          "condition": {
+            "type": "string",
+            "title": "Condition"
+          },
+          "patient_count": {
+            "type": "integer",
+            "title": "Patient Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "condition",
+          "patient_count"
+        ],
+        "title": "PatientMix"
       },
       "PatientOverview": {
         "properties": {
@@ -1724,6 +4489,39 @@
           "question"
         ],
         "title": "Question"
+      },
+      "ReadingArticle": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "publisher": {
+            "type": "string",
+            "title": "Publisher"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "url",
+          "publisher",
+          "summary"
+        ],
+        "title": "ReadingArticle"
       },
       "ReceptionAppointment": {
         "properties": {
@@ -1845,6 +4643,229 @@
         ],
         "title": "ReceptionWorkspace"
       },
+      "RescheduleBooking": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 8,
+            "title": "Idempotency Key"
+          },
+          "slot_id": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Slot Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version",
+          "idempotency_key",
+          "slot_id"
+        ],
+        "title": "RescheduleBooking"
+      },
+      "SOAP": {
+        "properties": {
+          "subjective": {
+            "type": "string",
+            "maxLength": 12000,
+            "minLength": 1,
+            "title": "Subjective"
+          },
+          "objective": {
+            "type": "string",
+            "maxLength": 12000,
+            "minLength": 1,
+            "title": "Objective"
+          },
+          "assessment_as_stated": {
+            "type": "string",
+            "maxLength": 12000,
+            "minLength": 1,
+            "title": "Assessment As Stated"
+          },
+          "plan_as_stated": {
+            "type": "string",
+            "maxLength": 12000,
+            "minLength": 1,
+            "title": "Plan As Stated"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "subjective",
+          "objective",
+          "assessment_as_stated",
+          "plan_as_stated"
+        ],
+        "title": "SOAP"
+      },
+      "SOAPSave": {
+        "properties": {
+          "soap": {
+            "$ref": "#/components/schemas/SOAP"
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "soap",
+          "expected_version"
+        ],
+        "title": "SOAPSave"
+      },
+      "StaffAppointment": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "patient_id": {
+            "type": "string",
+            "title": "Patient Id"
+          },
+          "patient_name": {
+            "type": "string",
+            "title": "Patient Name"
+          },
+          "doctor_name": {
+            "type": "string",
+            "title": "Doctor Name"
+          },
+          "clinic_name": {
+            "type": "string",
+            "title": "Clinic Name"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Starts At"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ends At"
+          },
+          "state": {
+            "type": "string",
+            "title": "State"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "patient_id",
+          "patient_name",
+          "doctor_name",
+          "clinic_name",
+          "starts_at",
+          "ends_at",
+          "state"
+        ],
+        "title": "StaffAppointment"
+      },
+      "StaffDashboard": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "doctor",
+              "front_desk"
+            ],
+            "title": "Role"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "server_now": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Server Now"
+          },
+          "stats": {
+            "items": {
+              "$ref": "#/components/schemas/DashboardStat"
+            },
+            "type": "array",
+            "title": "Stats"
+          },
+          "appointments": {
+            "items": {
+              "$ref": "#/components/schemas/StaffAppointment"
+            },
+            "type": "array",
+            "title": "Appointments"
+          },
+          "can_open_consultation": {
+            "type": "boolean",
+            "title": "Can Open Consultation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "display_name",
+          "server_now",
+          "stats",
+          "appointments",
+          "can_open_consultation"
+        ],
+        "title": "StaffDashboard"
+      },
+      "SummaryPatient": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "display_name"
+        ],
+        "title": "SummaryPatient"
+      },
+      "SurgeryStatus": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "not_tracked",
+            "title": "Status",
+            "default": "not_tracked"
+          },
+          "count": {
+            "type": "null",
+            "title": "Count"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "Surgery planning is not tracked in this app. Confirm with your clinical team."
+          }
+        },
+        "type": "object",
+        "title": "SurgeryStatus"
+      },
       "Symptom": {
         "properties": {
           "patient_id": {
@@ -1870,6 +4891,28 @@
           "text"
         ],
         "title": "Symptom"
+      },
+      "TranscriptDraft": {
+        "properties": {
+          "transcript": {
+            "type": "string",
+            "maxLength": 40000,
+            "minLength": 1,
+            "title": "Transcript"
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "transcript",
+          "expected_version"
+        ],
+        "title": "TranscriptDraft"
       },
       "UpcomingAppointment": {
         "properties": {

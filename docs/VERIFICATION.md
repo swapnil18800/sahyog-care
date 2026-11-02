@@ -162,3 +162,76 @@ Authenticated Chrome saved an authored patient note and confirmed its exact text
 **Browser file selection blocked:** the native chooser opened from the overview, but the extension's disabled “Allow access to file URLs” setting rejected automated file selection. No browser permission was changed. Real HTTP upload, independent worker processing, appointment attachment/retry and patient/assigned-clinician page retrieval passed; a completed browser upload is not claimed. The supplied patient-owned synthetic PDF restriction remains in force.
 
 README, architecture and PostgreSQL guides include the preparation flow, ownership and metadata-only inspection queries. No clinical approval, new patient medication instructions or notification delivery is introduced. Changes remain unstaged and uncommitted.
+## Patient flow and archive retirement — 1 November 2026
+
+Patient navigation now covers Overview, Book a doctor, My appointments and My records. Booking offers Pune/Hyderabad. The patient history API includes reception-created bookings under verified patient ownership and separates upcoming, past and cancelled lists with pagination. Before start, cancellation retains history and releases the slot; same-doctor rescheduling claims the new slot and releases the old one atomically. Version checks and stored change results handle stale requests, concurrency and retries. Preparation remains attached to the stable appointment ID. Original booking retries still resolve after rescheduling. Reminder cards are in-app mock previews with a nominal 24-hour reminder time; there is no scheduled email/SMS delivery.
+
+**PASSED:** [final running-stack report](patient-flow-check.txt) and [fresh empty-volume installation after archive removal](docker-fresh-check.txt). New checks cover both cities, patient-owned reception history, foreign/staff denials, past/upcoming/cancelled pagination, failed reschedule retaining the original slot, concurrent change contention, slot reuse after cancel/reschedule, replayed change requests, original booking replay after rescheduling, and preparation retention. Existing booking, records, scribe, signup, reception and immutable-note persistence checks pass.
+
+**PASSED:** TypeScript, production Next.js build, touched frontend formatting, retained-data checks and `git diff --check`. The standalone seed validates without archive reads; all five retained PDF hashes and all 28 active record links/citations remain valid. Generated OpenAPI and TypeScript contracts include the new lifecycle schemas.
+
+With explicit user approval, the v1/v1.1 archives and five obsolete archive tools were removed after dependency migration and fresh-install verification. Migration 006 removes unused fixture copies while operational/clinical tables remain intact. See [retention](DATA_RETENTION.md).
+
+**NOT RUN:** browser interactions, screenshots and responsive visual checks for this new UI. Two browser inventory attempts returned “The browser access host is unavailable.” Earlier screenshots are historical evidence. Doctor/front-desk refinement and medical-store implementation remain later work.
+## Final dataset consolidation — 1 November 2026
+
+**PASSED:** [existing-stack checks](dataset-cleanup-check.txt) and [fresh-install checks](docker-fresh-check.txt) after removing the remaining versioned datasets and old research JSON/JSONL. Both reports include `check_seed.py` plus the full HTTP journey suite. Existing-stack checks confirm saved accounts, bookings, uploads, source page mappings and immutable note hashes survived. No live database data or upload volume was deleted.
+
+The only data inputs left are the explicit `api/seed.json` bootstrap and four unchanged PDF fixtures in `data/synthetic/runtime/assets`, with their hash manifest. v1.2 case fields and v1.3 history text were compared with the seed before removing their redundant copies. The unused legacy PDF, six obsolete research data/baseline files and seven old authoring/projection/validation helpers were removed; written research notes remain as historical source evidence. Test/upload paths and Docker packaging use the consolidated asset folder. The legacy upload test now selects the current `rx-document-101` fixture, consistent with its downstream scribe checks.
+
+`check_seed.py` checks unique IDs, selected-development scope, two patient owners, four cases/medicines, 28 records, 12 references, all four PDF hashes/text, citation spans, prescription/SOAP evidence and clinical gates. Current setup/demo/retention links and `git diff --check` pass. No UI behavior or visual validation claim was added by this consolidation. See [retention](DATA_RETENTION.md).
+## Balanced city directories — 1 November 2026
+
+Added eight fictional profiles to the standalone bootstrap: four for Pune and four for Hyderabad. Each city now has eight doctors, with two each in endocrinology, cardiology, allergy and immunology, and internal medicine. All bootstrap doctors have explicit clinic IDs; setup no longer assigns cities by array position. New profiles receive the existing Monday–Saturday schedules and rolling booking slots. Setup retains existing operator edits, accounts, appointments and clinical source links; it does not provision staff logins for the new directory profiles.
+
+**PASSED:** [running-stack report](city-directory-check.txt), [fresh-install report](docker-fresh-check.txt), standalone seed validation and `git diff --check`. API checks assert eight active doctors per city, two per specialty, available future slots and combined city/specialty filtering. Existing scheduling checks verify setup idempotency, operator-edit preservation and booking contention; the full records, consent, signup, scribe, preparation and reception checks remain passing. No clinical routing, patient records or medication instructions were added.
+## Patient navigation and booking cleanup — 1 November 2026
+
+Replaced the sidebar and empty workspace header with a single responsive top navigation: Home, Book a doctor, Appointments and Records. Removed the decorative hero, sidebar promotional card/footer, repeated branding and “Patient area / Local workspace” labels. Home starts with functional Pune/Hyderabad choices, followed by appointment/record shortcuts; signed-in appointment preparation stays below those booking choices. The header gains rounded corners, an inset position and a subtle shadow on scroll, following the supplied High Insights reference while keeping Sahyog's palette.
+
+The booking page puts location, specialty, date and search controls together above the directory. Doctor cards show four initial times and an expandable list for the remaining slots. Selecting a time opens the appointment summary; on small screens it appears above the directory and receives focus. The selected slot/key survives reload and signup/sign-in. Server authorization, idempotency, booking rules and clinical gates were unchanged.
+
+**PASSED:** TypeScript, Next.js production build, Docker frontend rebuild/health, touched-file formatting and `git diff --check`. User-approved local Playwright with headless Chrome was used because the in-app browser was unavailable. Captured and inspected the supplied reference at rest/after scrolling and the updated app at 390×844, 768×1024, 1280×800, 1366×768 and 1440×900. No horizontal overflow at those sizes. City choices and the first booking slots are visible without scrolling at every tested size. Scroll rounding, mobile menu opening, keyboard focus/Tab order, Escape return focus and selection CTA visibility passed. These are browser viewport checks, not a claim of real-device or full screen-reader certification.
+
+| Viewport | Home city choices bottom | First booking slot bottom | Horizontal overflow |
+|---|---:|---:|---|
+| 390×844 | 404 px | 669 px | None |
+| 768×1024 | 394 px | 708 px | None |
+| 1280×800 | 406 px | 634 px | None |
+| 1366×768 | 406 px | 636 px | None |
+| 1440×900 | 406 px | 636 px | None |
+
+**PASSED:** real mobile browser journey with reduced motion: Hyderabad → specialty/search filtering → expanded time selection → reload with the same selection/key → synthetic patient signup → restored authenticated selection → confirmation → same-key retry without a duplicate → appointment navigation → mock reminder → cancellation → records → sign out. Its synthetic booking was cancelled; no passwords, tokens or browser session state were written to artifacts. Playwright tooling/runners stayed in a temporary directory and were not added to application dependencies. The final menu-focus/disclosure refinement was followed by another responsive/keyboard run and a healthy production frontend rebuild.
+
+Selected evidence: [Home](screenshots/care-home-1366.png), [desktop booking](screenshots/care-booking-1366.png), [mobile booking](screenshots/care-booking-390.png), [rounded navigation on scroll](screenshots/care-nav-scrolled-1366.png). Earlier screenshots remain historical evidence.
+
+## Personalised role Home — 1 November 2026
+
+Patient, Doctor and Frontdesk now have separate Home dashboards, verified identity labels, styled available-date booking controls, a 112 link and a proper footer. Three patient profiles have owned records and seeded past/future visits; bootstrap totals are now 3 patients, 5 cases across 4 conditions, 30 records and 9 local accounts. Full current-stack/fresh-stack checks and five-viewport Playwright checks passed. See [scope, sources and screenshot evidence](PERSONALISED_HOME.md). Earlier counts above are historical evidence.
+
+## Doctor consultation flow — 1 November 2026
+
+All 16 roster doctors now have saved verified logins; all 23 fresh defaults sign in. The new doctor workspace provides date/period-filtered appointments and an assigned-patient summary. Consent-gated audio, bounded WAV transport, LangGraph source-grounded SOAP, versioned review/signing, transcript recovery and patient-only signed summaries are implemented. Frontdesk remains excluded, and clinical approval/medication publication stay withheld. The app canvas is white.
+
+[Doctor flow, configuration and evidence](DOCTOR_FLOW.md) covers the passing main/fresh Docker checks, seven provider-mock unit tests, 600-second WAV proxy test and five-viewport browser checks. Live ASR quality remains unverified until an operator supplies the key and runs an authorized synthetic provider evaluation. All changes remain uncommitted.
+
+## Personalised doctor brief and Mia — 1 November 2026
+
+Doctor Home now has a date-scoped day brief, specialty reading and deterministic read-only scoped chat. Once-only seeding added 28 visits to the running installation and covers all 16 active doctors. Surgery data is explicitly untracked. Patient/guest Mia has typed direct-booking cards, explicit protected confirmation, guest resume and fail-closed 112/human handoff for health concerns; routine symptom routing remains disabled.
+
+[Scope, source links and evidence](ASSISTANTS.md) records 56 passing unit tests, full main/fresh Docker checks, five-viewport browser checks and successful confirmation retry behavior. No external inference or new patient/clinical corpus was introduced. Changes remain uncommitted.
+
+## Mia symptom navigation — 2 November 2026
+
+The user-authorized synthetic navigator now asks explicit urgent-concern/adult/complex-context questions before showing source-linked doctor candidates for supported descriptions. Clinical approval stays false. See [scope and current evidence](ASSISTANTS.md#symptom-navigation-verification--2-november-2026): 86 unit/regression tests, full running-stack check, mobile/desktop symptom-flow browser checks, frontend typecheck/production build and formatting checks passed. The additional older sign-in/retry browser rerun was declined; its prior evidence remains dated 1 November.
+
+## TypeSafe Jev, LiteLLM and trace tracking — 2 November 2026
+
+- [121 focused tests](jev-unit-check.txt) passed: native Jev Choice/Noul shape and abstention, fixed/dynamic symptom workflow, budgets/unknown costs, tracing privacy/exporter failure and existing assistant/consultation behavior.
+- [Native decision/accounting integration](jev-flow-check.txt) passed using real local PostgreSQL and a mocked provider. Questions, scope, urgent overrides, invalid output and per-attempt cost/correlation were verified; mock-charge rows were removed. No paid inference occurred.
+- [Full running-stack acceptance](jev-stack-check.txt) and [fresh-volume acceptance](docker-fresh-check.txt) passed, preserving the main installation's accounts/data. The disposable project alone was removed.
+- [Actual trace verification](jev-tracking-check.txt) passed: API request records reach Jaeger; a locally rejected LiteLLM request joins the caller's trace without upstream inference. Prompt/key sentinels and span events are absent. Proxy source event capture is disabled and the collector explicitly drops events/unknown attributes.
+- [Composer browser check](jev-browser-check.txt) and [guest correlation browser check](jev-tracking-browser-check.txt) passed. Mobile/desktop composer screenshots were inspected; Enter/Shift+Enter, unique turn IDs, sign-in resume and original idempotency intent were verified. Booking writes in the correlation browser test were mocked. Temporary UI identity was removed.
+- TypeScript, production build, touched-file Black/Prettier and diff checks passed. Clinical approval remains false; live provider quality, availability and billing were not evaluated.
+
+[Configuration, SQL and trace viewer](JEV_AND_TRACKING.md) · [Mobile composer](screenshots/mia-composer-390.png) · [Desktop composer](screenshots/mia-composer-1366.png). Changes remain uncommitted.

@@ -1,8 +1,10 @@
 # Sahyog Care
 
-Local MVP for appointment booking, private medical records and clinician consultation review. It covers **type 2 diabetes, hypertension, hypothyroidism and allergic rhinitis** with natural fictional names, four medicine entries and 28 seeded records. Clinical sign-off and patient medication instructions remain withheld.
+Local MVP for appointment booking, private medical records and clinician consultation review. It covers **type 2 diabetes, hypertension, hypothyroidism and allergic rhinitis** with natural fictional names, four medicine entries and 30 seeded records. Clinical sign-off and patient medication instructions remain withheld.
 
-The directory has eight clinicians: two each in endocrinology, cardiology, allergy and immunology, and internal medicine. Filter by specialty or search a condition. Each profile shows its care focus; internal medicine provides primary care across the four issues. These are fictional profiles. [Specialty scope and sources](docs/CLINICIAN_DIRECTORY.md).
+The product plan has four flows: **Patient, Doctor, Medical store and Front desk**. Patient, doctor and front-desk workspaces exist; the medical-store workspace is planned. Its existing four-entry catalogue is fixture data, not a completed store flow. See [flow scope and delivery gates](docs/PRODUCT_FLOWS.md) and [dataset/asset retention](docs/DATA_RETENTION.md).
+
+The directory has **eight fictional clinicians in Pune and eight in Hyderabad**. Each city has two each in endocrinology, cardiology, allergy and immunology, and internal medicine. Filter by specialty or search a condition. Each profile shows its care focus; internal medicine provides primary care across the four issues. These are fictional profiles. [Specialty scope and sources](docs/CLINICIAN_DIRECTORY.md).
 
 ## Start the application
 
@@ -36,6 +38,7 @@ docker compose --env-file docker/compose.defaults run --rm accounts list
 |---|---|
 | `patient@sahyog.demo` | Arjun Rao: diabetes/hypertension records, booking, upload and cited Q&A |
 | `other-patient@sahyog.demo` | Kavya Menon: hypothyroidism/allergy records; cross-patient access denied |
+| `riya@sahyog.demo` | Riya Sharma: hypertension records, private dashboard and booking history |
 | `caregiver@sahyog.demo` | Time-limited consent for archived document-001 only |
 | `expired-caregiver@sahyog.demo` | Expired consent; records denied |
 | `clinician@sahyog.demo` | Dr Meera Iyer: assigned consultation, SOAP review and medicine comparison |
@@ -44,6 +47,40 @@ docker compose --env-file docker/compose.defaults run --rm accounts list
 | `audit@sahyog.demo` | Metadata-only audit at `/audit` |
 
 Passwords are generated once per machine and retained in private Docker volumes. The seeded caregiver grant lasts 30 days and is not renewed on restart. Keep password-list output private.
+
+## Doctor accounts and consultation flow
+
+Setup provisions a login for **every doctor in PostgreSQL** (16 doctors in the current directory). Existing `clinician@sahyog.demo` (Dr Meera Iyer) and `other-clinician@sahyog.demo` (Dr Aarav Menon) are preserved. Remaining doctors receive named emails such as `nisha.shah@sahyog.demo`; the complete fresh-install default set now has 23 accounts. Restarting preserves generated passwords, identity mappings and operator changes.
+
+To see **doctor usernames and saved passwords**, run this operator command privately:
+
+```sh
+docker compose --env-file docker/compose.defaults run --rm accounts list --role doctor
+```
+
+Passwords are deliberately not stored as plaintext in PostgreSQL. For a **non-secret SQL roster** of doctors and their login usernames, run the following in the operator SQL terminal:
+
+```sql
+select d.id as doctor_id, d.display_name as doctor_name, u.email as username
+from care.doctors d
+left join care.actors a on a.doctor_id = d.id and a.role = 'doctor'
+left join auth.users u on u.id::text = a.subject
+order by d.display_name, u.email;
+```
+
+Doctor Home offers Today, Tomorrow and upcoming/date filters. Select an assigned appointment to see the patient's preparation, history and prescription records, then start a consultation. Recording requires consent and microphone permission. Stop recording to transcribe and draft SOAP, review/edit the note, then tick the mandatory review agreement before signing. Only the owning patient can read the signed patient summary; Frontdesk cannot access consultation content. Medication instructions remain withheld in the synthetic signed summary.
+
+### Enable optional OpenRouter transcription and SOAP
+
+The private root `.env` contains a blank `OPENROUTER_API_KEY` and disabled inference defaults. Add your key in your own editor and set `CONSULTATION_AI_ENABLED=true`. If a private file already existed, it is left untouched; `.env.example` documents the required server-only settings. The default models are configurable `google/gemini-2.5-flash-lite` routes, with a $1/day and $0.03/attempt admission ceiling. Provider usage/cost is tracked separately from clinical content. Model quality and live provider availability require an operator-funded test; no-key tests make no paid calls.
+
+Load the optional private file explicitly:
+
+```sh
+docker compose --env-file docker/compose.defaults --env-file .env up --build --force-recreate -d --wait
+```
+
+The normal startup command continues to work with live inference disabled. No-key mode supports a clearly labelled manual/extractive draft for synthetic workflow testing; recording never returns a fabricated transcript. Keys are passed only to API/worker containers, never browser assets or image build arguments. Recording is limited to 10 minutes and a 20 MiB mono 16 kHz PCM WAV upload; this app does not retain raw audio after processing. The configured external provider has its own data policy; use fictional conversations only. See [doctor flow and configuration](docs/DOCTOR_FLOW.md).
 
 ## Create an account
 
@@ -60,11 +97,33 @@ Roles: `patient`, `caregiver`, `clinician`, `front-desk`, `audit`. These account
 
 ## Try the workflow
 
+Choose **Pune** or **Hyderabad** in **Book a doctor**, then choose a clinician and time. **My appointments** shows upcoming, past and cancelled bookings, including appointments reception booked for you. Before an appointment starts, you can cancel or reschedule to another available time with the same doctor. Rescheduling retains your preparation notes and attachments; cancellation keeps the booking in history. Mock reminder cards offer an in-app preview only: no email, SMS or background delivery is configured.
+
 1. Sign in as Arjun. Choose **Dr Meera Iyer**, a date and an available time; confirm. Retrying returns the same appointment.
-2. Open **My records**. Upload `data/synthetic/mvp1/v1.2/assets/prescription-101.pdf`. After processing, ask **“What status is recorded for the historical encounter?”** against `document-101` and open its citation.
+2. Open **My records**. Upload `data/synthetic/runtime/assets/prescription-101.pdf`. After processing, ask **“What status is recorded for the historical encounter?”** against `document-101` and open its citation.
 3. Sign in as Dr Meera. Review the supplied consultation, create/edit a SOAP draft, simulate sign-off and compare prescription/current-use/draft medicines.
 
 Booking uses **current database time**, a rolling seven-day window and a 15-minute lead time. Default hours are Monday–Saturday, 09:00–12:00 and 14:00–17:00 IST, with 30-minute slots. Hours are editable Postgres rows. The browser refreshes availability every 30 seconds; the server rechecks it at confirmation. The first Arjun/Dr Meera booking links the supplied consultation; existing bookings retain their times.
+
+## Personalised Home
+
+After signing in, **Home** shows a separate workspace for each role. Patients see their name, upcoming and past bookings, frequently booked doctors, owned records and recorded health conditions. Doctors see their assigned schedule and patient preparation. Frontdesk sees administrative appointments and assigned-patient counts. The header shows the verified account name and **Patient**, **Doctor** or **Frontdesk** role. Staff clinical permissions remain enforced by the API.
+
+The three fictional patients each have three historical bookings and one future booking on first setup. Arjun and Kavya retain their existing longitudinal records; Riya has two authored visit/monitoring records with page citations. The demo visit seeder runs once per patient, so restarts preserve moved/cancelled bookings and operator changes. Future visits naturally become past visits as time passes.
+
+Health cards show general education linked to NHS sources for the recorded conditions; they do not publish treatment or medication instructions. The emergency link opens **112** in the device dialler. Booking calendars enable only dates with eligible live availability for the selected location and specialty; the server rechecks the slot when confirming.
+
+## Doctor day brief and patient Mia
+
+Doctor Home shows a date-based day brief, recorded patient mix, busiest booked hour, expertise reading and an assistant restricted to the doctor's assigned appointments and curated sources. Surgery planning is explicitly **Not tracked**. Setup now gives every active doctor sample appointments without changing existing bookings.
+
+Patient Home offers **Talk to Mia** for public city/doctor/time choices and explicit booking confirmation. For supported symptom descriptions, Mia asks about urgent concerns and adult scope before offering source-linked doctor options. General Medicine is the broad assessment option; selected recurring nasal/eye concerns and existing-condition follow-ups can also show relevant specialists. Urgent concerns show 112, while uncertain or unsupported concerns hand off for human assessment. These are synthetic navigation options, not a diagnosis or clinical clearance. Both assistants support no-key local workflows. Optional Mia symptom classification uses TypeSafe Jev through the local LiteLLM gateway; it is independently configured from consultation AI. See [assistant scope, sources and booking boundaries](docs/ASSISTANTS.md).
+
+## Jev and request tracking
+
+Mia's optional decision model is **`typesafe/jev-1.14`**, using native typed questions through local LangGraph → LiteLLM → OpenRouter. To enable it, add `MIA_AI_ENABLED=true`, `MIA_CLASSIFICATION_MODEL=typesafe/jev-1.14` and your `OPENROUTER_API_KEY` in your private `.env`, then use the explicit private-file startup command above. `.env.example` lists budget/rate settings; no private file is read by agents. Default startup remains offline.
+
+Every API call has a server request ID, an OpenTelemetry trace ID and workflow/turn correlation. Mia carries workflow correlation through sign-in and appointment confirmation. Errors show a short support reference. **http://127.0.0.1:16686** opens local Jaeger; model-attempt costs/status and request metadata persist in PostgreSQL. Traces exclude symptoms, notes, transcripts and credentials. See [setup, SQL inspection and trace boundaries](docs/JEV_AND_TRACKING.md).
 
 ## Front-desk workspace
 
@@ -88,7 +147,7 @@ Run the complete read-only inspection script:
 docker compose --env-file docker/compose.defaults exec -T db psql -U postgres -d postgres -X -v ON_ERROR_STOP=1 -f - < docs/sql/inspect.sql
 ```
 
-[All SQL examples and table explanations](docs/POSTGRES.md) · [Clinical dataset and sources](data/synthetic/mvp1/v1.3/README.md)
+[All SQL examples and table explanations](docs/POSTGRES.md) · [Clinical dataset and sources](data/synthetic/runtime/README.md)
 
 ## Verify, stop and restart
 
@@ -119,7 +178,7 @@ Docker generates the internal Auth/database keys. No external or paid API keys a
 
 ## Prepare for an appointment
 
-After booking, sign in as the patient and open **Overview**. Your next appointment appears with the clinician, clinic and live date/time, including appointments booked by reception.
+After booking, sign in as the patient and open **Home**. Your next appointment appears with the clinician, clinic and live date/time, including appointments booked by reception.
 
 - Add questions or details under **A note for your doctor**, then choose **Save note**.
 - Choose **Add prescription PDF** to upload and share a supplied patient-owned PDF with that appointment (up to 1 MB each, five files). Processing status appears in the card; ready prescriptions can be opened there and remain in My records.

@@ -144,7 +144,7 @@ def check_preparation(client, tokens, upload_id, passed):
             ).status_code
             == 403
         )
-    raw = Path("/srv/data/synthetic/mvp1/v1.2/assets/prescription-102.pdf").read_bytes()
+    raw = Path("/srv/data/synthetic/runtime/assets/prescription-102.pdf").read_bytes()
     foreign = client.post(
         "/uploads",
         headers=tokens["other-patient@sahyog.demo"],

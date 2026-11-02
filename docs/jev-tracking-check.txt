@@ -1,0 +1,2 @@
+PASS: every API call returns request/workflow/turn/OTel IDs and persists allowlisted route metadata; real API spans reach Jaeger
+PASS: actual LiteLLM proxy auth rejection nests in the caller's OTel trace; sentinel prompt/key and content events are absent in Jaeger; no upstream inference

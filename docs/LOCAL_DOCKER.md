@@ -8,7 +8,7 @@ The README is the quick-start source of truth. `Dockerfile` has application, web
 2. `db`: PostgreSQL 16, private Docker network; initialize separate Auth and application database roles.
 3. `auth`: official Supabase GoTrue v2.197.0 image; email/password enabled, public email/password signup enabled, anonymous login disabled. Local signup and admin-created users are confirmed immediately; no email is delivered. Public signup creates patient-only profiles through the verified API; staff accounts remain operator-provisioned.
 4. `gateway`: localhost **54321**; Auth under `/auth/v1/`, public admin routes blocked. The browser and API still require real user tokens. This is not a substitute authentication system.
-5. `setup`: apply schema/import the explicit seed; provision eight real local Auth users and map verified subjects to app actors. Create an independent expired-caregiver actor/grant. Reruns keep existing account passwords and mutable data.
+5. `setup`: apply schema/import the explicit seed; provision nine real local Auth users and map verified subjects to app actors. Create an independent expired-caregiver actor/grant. Reruns keep existing account passwords and mutable data.
 6. `api`: localhost **8000**, FastAPI health `/api/v1/health`, contracts `/docs`; least-privilege `care_runtime` login granted the `care_api` group. Browser roles have no private schema grants.
 7. `worker`: process the Postgres queue using the private uploads volume; independent heartbeat health check.
 8. `web`: localhost **3000**; Node 22 / Next.js production server, generated public configuration and server-side `/api` proxy. Server-side session refresh uses the internal gateway URL with the same explicit auth-cookie name as the browser. It compiles at startup so per-machine public configuration is bundled correctly.
@@ -58,7 +58,7 @@ The current machine also contains `setup-check@sahyog.demo`, created to verify t
 
 ## Optional developer verification of a fresh machine
 
-`python3 docker/verify_fresh.py` builds a uniquely named disposable Compose project with empty volumes and no published host ports, verifies all eight defaults and the linked journey, and removes only that project’s test volumes in a finally block. It never targets `sahyog-care-local`. Its report is `docs/docker-fresh-check.txt`; the main-stack report is `docs/docker-check.txt`. Python is needed only to run this optional developer verifier, not to install or operate the app.
+`python3 docker/verify_fresh.py` builds a uniquely named disposable Compose project with empty volumes and no published host ports, verifies all nine defaults and the linked journey, and removes only that project’s test volumes in a finally block. It never targets `sahyog-care-local`. Its report is `docs/docker-fresh-check.txt`; the main-stack report is `docs/docker-check.txt`. Python is needed only to run this optional developer verifier, not to install or operate the app.
 
 ## Public patient registration
 
@@ -79,3 +79,9 @@ The check additionally registers two temporary synthetic users through public Au
 Both `http://localhost:3000` and `http://127.0.0.1:3000` are supported. The Auth gateway maps those exact origins to the matching Access-Control-Allow-Origin value, adds Vary: Origin, and handles signup/sign-in preflights. Other origins receive no CORS grant. The client Auth URL can remain `http://127.0.0.1:54321` for either app address. No wildcard or disabled browser protection is needed. Sessions are hostname-specific; use one address consistently.
 
 After a source/configuration update, use the README force-recreate command to regenerate local settings and restart the gateway/Auth/web with existing volumes. `docker compose --env-file docker/compose.defaults exec -T gateway nginx -t` validates gateway syntax. `docker compose --env-file docker/compose.defaults exec -T gateway nginx -s reload` applies a gateway-only configuration edit. The current live check includes actual public signup/password login and matching preflight headers from both origins, plus rejection of an untrusted origin.
+
+## Local AI gateway and trace viewer
+
+The stack now also starts an internal LiteLLM proxy, an OpenTelemetry Collector and Jaeger. Only the Jaeger viewer is exposed, at **http://127.0.0.1:16686**; the inference gateway and collector stay on the Docker network. Bootstrap adds a generated internal proxy credential while preserving existing local keys/passwords. Provider keys are passed only to LiteLLM. Model inference stays disabled with the normal no-key startup command. See [Jev configuration and tracking](JEV_AND_TRACKING.md).
+
+Jaeger diagnostics are metadata-only and ephemeral in this local setup; request/audit/model-attempt metadata persists in PostgreSQL. The trace viewer is local operational tooling, not a patient-facing record store. `docker/fresh-check.yaml` resets its published port for isolated acceptance projects.

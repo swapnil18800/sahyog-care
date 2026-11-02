@@ -29,7 +29,7 @@ def check_scheduling(client, headers, passed):
         matching = client.get("/directory", params={"specialty": specialty}).json()[
             "items"
         ]
-        assert len(matching) == 2 and all(d["specialty"] == specialty for d in matching)
+        assert len(matching) == 4 and all(d["specialty"] == specialty for d in matching)
         identifier = matching[0]["specialty_ids"][0]
         assert identifier != "specialty-001"
         assert {
@@ -51,6 +51,23 @@ def check_scheduling(client, headers, passed):
         "allergic rhinitis",
     ]:
         assert client.get("/directory", params={"q": condition}).json()["items"]
+    for city in ["Pune", "Hyderabad"]:
+        local = client.get("/directory", params={"city": city}).json()
+        assert local["total"] == 8 and len(local["items"]) == 8
+        assert all(d["city"] == city and d["slots"] for d in local["items"])
+        assert {d["specialty"] for d in local["items"]} == expected
+        for specialty in expected:
+            filtered = client.get(
+                "/directory", params={"city": city, "specialty": specialty}
+            ).json()
+            assert filtered["total"] == 2 and len(filtered["items"]) == 2
+            assert all(
+                d["city"] == city and d["specialty"] == specialty
+                for d in filtered["items"]
+            )
+    passed(
+        "Pune and Hyderabad each have eight active bookable doctors, two per specialty; city/specialty filtering resolves"
+    )
     # Setup upgrades old defaults but cannot overwrite an operator's specialty.
     import json
     from pathlib import Path
@@ -84,7 +101,7 @@ def check_scheduling(client, headers, passed):
     with transaction() as db:
         assert (
             db.execute("select count(*) as n from care.clinical_cases").fetchone()["n"]
-            == 4
+            == 5
         )
         assert (
             db.execute("select count(*) as n from care.pharmacy_catalog").fetchone()[
@@ -94,7 +111,7 @@ def check_scheduling(client, headers, passed):
         )
         assert (
             db.execute("select count(*) as n from care.medical_records").fetchone()["n"]
-            == 28
+            == 30
         )
         assert (
             db.execute(
@@ -268,5 +285,5 @@ def check_scheduling(client, headers, passed):
         "expired-slot rejection, concurrent unique slot claim, overlapping-time denial and booked-slot disappearance from the directory"
     )
     passed(
-        "exactly four clinical cases, four pharmacy entries and 28 patient records; new history citation resolves"
+        "five cases across four conditions, four pharmacy entries and 30 patient records; new history citation resolves"
     )

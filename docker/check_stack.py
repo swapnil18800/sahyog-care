@@ -3,10 +3,20 @@
 import base64, hashlib, json, time, uuid
 from pathlib import Path
 import httpx
-from docker.runtime import load_accounts, settings, provider, DEFAULTS, private_write
+from docker.runtime import (
+    load_accounts,
+    settings,
+    provider,
+    DEFAULTS,
+    private_write,
+    managed_account_emails,
+)
 
 
 def check():
+    from scripts.app.check_seed import check as check_seed
+
+    check_seed()
     s = settings()
     accounts = load_accounts()
     tokens = {}
@@ -32,7 +42,7 @@ def check():
         str(len(accounts))
         + " saved local accounts sign in with their persisted passwords"
     )
-    default_emails = {r[1] for r in DEFAULTS}
+    default_emails = managed_account_emails(accounts)
     credential_digest = hashlib.sha256(
         json.dumps(
             sorted(
@@ -48,13 +58,60 @@ def check():
         json.loads(checkpoint_path.read_text()) if checkpoint_path.exists() else None
     )
     if checkpoint:
-        assert (
-            checkpoint["credentials"] == credential_digest
-            and checkpoint["config"] == config_digest
+        previous_emails = set(
+            checkpoint.get(
+                "default_emails", {r[1] for r in DEFAULTS} - {"riya@sahyog.demo"}
+            )
         )
+        previous_digest = hashlib.sha256(
+            json.dumps(
+                sorted(
+                    [r for r in accounts if r["email"] in previous_emails],
+                    key=lambda r: r["email"],
+                ),
+                sort_keys=True,
+            ).encode()
+        ).hexdigest()
+        # The proxy credential is an additive bootstrap upgrade. Verify every
+        # pre-existing private key first, then advance the private checkpoint.
+        expected_config = config_digest
+        if checkpoint.get("config_schema", 1) == 1:
+            legacy = {
+                key: value for key, value in s.items() if key != "litellm_proxy_key"
+            }
+            expected_config = hashlib.sha256(
+                json.dumps(legacy, sort_keys=True).encode()
+            ).hexdigest()
+        assert (
+            checkpoint["credentials"] == previous_digest
+            and checkpoint["config"] == expected_config
+        )
+        if checkpoint.get("config_schema", 1) == 1:
+            checkpoint.update(config=config_digest, config_schema=2)
+            private_write(checkpoint_path, json.dumps(checkpoint))
         passed(
             "default passwords, provider subjects and local signing/database keys survived restart unchanged"
         )
+        if set(checkpoint.get("default_emails", [])) != default_emails:
+            checkpoint.update(
+                credentials=credential_digest, default_emails=sorted(default_emails)
+            )
+            private_write(checkpoint_path, json.dumps(checkpoint))
+    from api.app.db import transaction
+
+    with transaction() as db:
+        doctor_ids = {
+            r["id"] for r in db.execute("select id from care.doctors").fetchall()
+        }
+        saved_actors = [r["actor_id"] for r in accounts if r["role"] == "doctor"]
+        doctor_accounts = db.execute(
+            "select id,doctor_id,subject from care.actors where role='doctor' and id=any(%s)",
+            (saved_actors,),
+        ).fetchall()
+    assert doctor_ids <= {r["doctor_id"] for r in doctor_accounts if r["subject"]}
+    passed(
+        f"all {len(doctor_ids)} roster doctors have a saved, verified doctor login with assigned-doctor scope"
+    )
     c = httpx.Client(base_url="http://api:8000/api/v1", timeout=20)
 
     def get(path, email="patient@sahyog.demo"):
@@ -128,7 +185,7 @@ def check():
             db.execute(
                 "select count(*) as n from care.fixtures where kind='clinical_cases'"
             ).fetchone()["n"]
-            == 4
+            == 5
         )
         assert (
             db.execute(
@@ -201,7 +258,7 @@ def check():
         is None
     )
     passed("owned factual answer resolves to its exact page span; dose advice withheld")
-    raw = Path("/srv/data/synthetic/mvp1/v1.2/assets/prescription-101.pdf").read_bytes()
+    raw = Path("/srv/data/synthetic/runtime/assets/prescription-101.pdf").read_bytes()
     upload = post(
         "/uploads",
         {
@@ -348,7 +405,9 @@ def check():
             json.dumps(
                 {
                     "credentials": credential_digest,
+                    "default_emails": sorted(default_emails),
                     "config": config_digest,
+                    "config_schema": 2,
                     "booking_id": booking["id"],
                     "upload_id": upload["id"],
                     "signed_version": signed["version"],
@@ -365,6 +424,23 @@ def check():
     from docker.check_reception import check_reception
 
     check_reception(c, tokens, passed)
+    from docker.check_dashboards import check_dashboards
+
+    check_dashboards(c, tokens, passed)
+    from docker.check_consultations import check_consultations
+
+    check_consultations(c, tokens, passed)
+    from docker.check_doctor_brief import check_doctor_brief
+    from docker.check_mia import check_mia
+
+    check_doctor_brief(c, tokens, passed)
+    check_mia(c, tokens, passed)
+    from docker.check_tracking import check_tracking
+
+    check_tracking(c, passed)
+    from docker.check_patient_bookings import check_patient_bookings
+
+    check_patient_bookings(c, tokens, passed)
     from docker.check_registration import check_registration
 
     registration = check_registration(s, c, passed)

@@ -1,0 +1,8 @@
+Local Playwright / Chrome, 1 November 2026.
+Real Auth + doctor-scope reads. Fake microphone; transcription/SOAP/sign mutation responses mocked only in UI test. No paid provider calls.
+Viewports: 390x844, 768x1024, 1280x800, 1366x768, 1440x900.
+Mobile SOAP dialog and patient signed note inspected; no horizontal overflow.
+PASS: real verified doctor scope, Today/Tomorrow/Upcoming filters, patient summary and five responsive viewports
+PASS: browser fake microphone capture -> PCM16 WAV -> mocked transcription/SOAP, mandatory consent/review and signed read-only UI; no paid call or note persisted
+PASS: patient signed-note area and frontdesk exclusion
+Disposable UI identities removed; no credentials/session files saved.

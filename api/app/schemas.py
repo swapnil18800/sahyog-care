@@ -52,6 +52,38 @@ class AppointmentOut(BaseModel):
     idempotency_key: str
     encounter_id: str
     state: str
+    version: int = 1
+
+
+class BookingChange(Input):
+    expected_version: int = Field(ge=1)
+    idempotency_key: str = Field(min_length=8, max_length=100)
+
+
+class RescheduleBooking(BookingChange):
+    slot_id: str = Field(min_length=1, max_length=80)
+
+
+class PatientBooking(BaseModel):
+    id: str
+    doctor_id: str
+    doctor_name: str
+    specialty: str
+    clinic_name: str
+    city: str
+    starts_at: datetime
+    ends_at: datetime
+    state: str
+    version: int
+    can_manage: bool
+    reminder_at: datetime
+
+
+class PatientBookings(BaseModel):
+    server_now: datetime
+    items: list[PatientBooking]
+    total: int
+    next_offset: int | None
 
 
 class Citation(BaseModel):
@@ -134,3 +166,76 @@ class UpcomingAppointment(BaseModel):
 class PatientOverview(BaseModel):
     server_now: datetime
     appointment: UpcomingAppointment | None
+
+
+class MeOut(BaseModel):
+    id: str
+    role: str
+    username: str
+    display_name: str
+    role_label: str
+    patients: list[ReceptionPatient]
+
+
+class ConditionSupport(BaseModel):
+    id: str
+    condition: str
+    support_title: str
+    source_url: str | None
+    tips: list[str]
+    clinical_approved: bool
+
+
+class FamiliarDoctor(BaseModel):
+    id: str
+    display_name: str
+    specialty: str
+    city: str
+    past_bookings: int
+    last_booked_at: datetime
+
+
+class DashboardDocument(BaseModel):
+    id: str
+    title: str
+    state: str
+    page_count: int
+
+
+class PatientDashboard(BaseModel):
+    server_now: datetime
+    display_name: str
+    upcoming_count: int
+    past_count: int
+    cancelled_count: int
+    record_count: int
+    upcoming: list[PatientBooking]
+    past: list[PatientBooking]
+    doctors: list[FamiliarDoctor]
+    conditions: list[ConditionSupport]
+    documents: list[DashboardDocument]
+
+
+class DashboardStat(BaseModel):
+    label: str
+    value: int
+
+
+class StaffAppointment(BaseModel):
+    id: str
+    patient_id: str
+    patient_name: str
+    doctor_name: str
+    clinic_name: str
+    starts_at: datetime
+    ends_at: datetime
+    state: str
+
+
+class StaffDashboard(BaseModel):
+    role: Literal["doctor", "front_desk"]
+    display_name: str
+    server_now: datetime
+    stats: list[DashboardStat]
+    appointments: list[StaffAppointment]
+    can_open_consultation: bool

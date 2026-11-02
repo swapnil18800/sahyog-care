@@ -1,5 +1,7 @@
 # Proposed symptom policy matrix v1.1
 
+> Historical research note. Associated JSON/JSONL datasets, evaluation cases and archive preservation baselines were retired on 1 November 2026. Filenames/counts below describe that earlier work, not current runtime inputs. Written source/review evidence remains; clinical approval is still absent.
+
 Scope: closed fictional English demo, four product-selected groups only. All rows remain `needs_clinician_review`. Proposed actions are handoff-only: no routine clearance, diagnosis, medicine decision or clinically validated specialty. Separate proposer and challenger AI agents have independent roles; neither is a clinician or human team member.
 
 The machine-readable matrix is `proposed_policy.jsonl`. It records phrases, signals, ambiguity, source links, decision semantics, author and time per rule. Source claims and India limitations are in `source_register.jsonl`/`.md`.

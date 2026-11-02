@@ -6,3 +6,5 @@ services:
     ports: !reset []
   web:
     ports: !reset []
+  jaeger:
+    ports: !reset []

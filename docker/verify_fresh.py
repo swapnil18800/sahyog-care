@@ -1,6 +1,6 @@
 """Host-only fresh-install verification. Owns and removes only its unique test project."""
 
-import subprocess, sys, uuid
+import json, subprocess, sys, uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,7 +36,15 @@ try:
         for line in r.stdout.splitlines()
         if line.startswith(("PASS:", "All Docker"))
     ]
-    if r.returncode or not any("8 saved local accounts" in line for line in lines):
+    doctor_count = len(
+        json.loads((ROOT / "api/seed.json").read_text())["tables"]["doctors"]
+    )
+    expected_accounts = (
+        doctor_count + 7
+    )  # Three patients, two caregivers, front desk and audit.
+    if r.returncode or not any(
+        f"{expected_accounts} saved local accounts" in line for line in lines
+    ):
         raise RuntimeError("Fresh isolated journey check failed; output withheld")
     report = (
         "Command: python3 docker/verify_fresh.py\nFresh empty volumes; no published host ports.\n"

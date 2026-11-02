@@ -1,0 +1,7 @@
+Local Playwright / system Chrome, 1 November 2026.
+Real scoped doctor reads, public Mia cards, guest resume and emergency handoff. Confirmation response-loss retry uses mocked booking responses; real booking/idempotency separately verified by HTTP checks.
+Doctor viewports: 390x844, 768x1024, 1280x800, 1366x768, 1440x900. Mia mobile review/handoff inspected.
+PASS: real doctor day brief and specialty reading, scoped upcoming chat and boundary refusal; five responsive viewports
+PASS: guest Mia live booking cards and review create no booking; sign-in resumes the selected slot through existing booking flow
+PASS: urgent mixed/negated symptom clears prior booking cards, exposes112 and pauses flow; ambiguous confirmation retry reuses identical protected booking intent (mocked writes)
+Temporary UI accounts removed; no credentials/session files saved.

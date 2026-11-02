@@ -1,0 +1,42 @@
+PASS: standalone development seed; 3 patients, 5 cases across 4 conditions/medicines, 30 records, 12 sources and 4 PDFs; IDs, owners, hashes, PDF text, citations, prescription/SOAP evidence and clinical gates
+PASS: 24 saved local accounts sign in with their persisted passwords
+PASS: default passwords, provider subjects and local signing/database keys survived restart unchanged
+PASS: all 16 roster doctors have a saved, verified doctor login with assigned-doctor scope
+PASS: guest/auth/role/patient boundaries and active versus expired caregiver consent
+PASS: natural names and four condition/medicine records loaded; patient ownership, caregiver scope and missing-duration uncertainty preserved
+PASS: previous booking, uploaded bytes/page mapping and immutable signed-note hash survived restart
+PASS: linked booking, same-key retry, foreign key reuse and claimed slot denial
+PASS: owned factual answer resolves to its exact page span; dose advice withheld
+PASS: private volume upload processed by the running independent worker with cited fixture fields
+PASS: linked SOAP evidence, edit/version/sign/reject, assignment and medication publication gates
+PASS: metadata audit, handoff-only symptoms and blocked public admin API
+PASS: Next.js API proxy, browser Auth CORS and server-side session cookie validation
+PASS: Pune and Hyderabad each have eight active bookable doctors, two per specialty; city/specialty filtering resolves
+PASS: four relevant clinician specialties, correct name/ID filtering and condition search; generic-default upgrade preserves operator edits
+PASS: live DB clock, future slots, relational directory edits, schedule changes/restoration and persistent manual blocks
+PASS: expired-slot rejection, concurrent unique slot claim, overlapping-time denial and booked-slot disappearance from the directory
+PASS: five cases across four conditions, four pharmacy entries and 30 patient records; new history citation resolves
+PASS: patient next-appointment ordering includes reception bookings; durable notes, optimistic concurrency and finished-appointment boundaries
+PASS: appointment-only prescription sharing and idempotent attachment; assigned clinician reads, foreign/staff/caregiver denials and private RLS
+PASS: reception-only roster, assigned-patient lookup and daily self/staff booking visibility; other roles and foreign patients denied
+PASS: assisted booking, same-key retry, claimed-slot rejection and actor-derived reception audit; clinical content remains inaccessible
+PASS: three named patient dashboards, source-linked general education, past/future bookings, familiar doctors and private records/citations
+PASS: provider-derived usernames and Patient/Doctor/Frontdesk labels; assigned doctor schedule and administrative-only frontdesk dashboard with cross-role denials
+PASS: persisted consultation journey remains signed, immutable and owner-only; existing visit/data retained
+PASS: doctor brief counts and recorded patient mix match assigned appointments; surgery explicitly untracked; specialty articles use primary links
+PASS: doctor assistant stays read-only and assigned-scope; other roles, foreign-patient instructions and action injection denied
+PASS: once-only appointments cover all active roster doctors; observed seed additions do not overlap patient visits; restart preserves bookings
+PASS: Mia supported symptoms require explicit screening before source-linked General Medicine options; new urgent text overrides completed screening
+PASS: Mia typed public city/specialty/doctor/time/review choices use live availability without booking or private patient reads
+PASS: Mia urgent/mixed/uncertain health input abstains with 112 handoff, no booking cards; scope/injection requests cannot grant access
+PASS: Mia review commits only through explicit authenticated shared booking confirmation; same-key retry returns the same visit and claimed slots cannot be reviewed
+PASS: every API call returns request/workflow/turn/OTel IDs and persists allowlisted route metadata; real API spans reach Jaeger
+PASS: actual LiteLLM proxy auth rejection nests in the caller's OTel trace; sentinel prompt/key and content events are absent in Jaeger; no upstream inference
+PASS: Pune/Hyderabad directory, reception-owned patient history, past/upcoming/cancelled pagination and mock reminder metadata
+PASS: owned cancel/reschedule, retry replay, stale versions, slot contention/reuse, concurrent changes and preparation retention
+PASS: signup preflight, actual registration and password login work from localhost and 127.0.0.1; untrusted origin receives no CORS grant
+PASS: public signup creates one private patient under concurrent first access; duplicate signup preserves login
+PASS: signup/updated metadata cannot grant staff/demo access; operator email collision and browser SQL execution denied
+PASS: new patient booking, same-key retry, foreign key reuse, stale slot and staff override boundaries
+PASS: public Auth identity, private profile and appointment survived restart
+All Docker checks passed. Test keys/passwords were not printed.

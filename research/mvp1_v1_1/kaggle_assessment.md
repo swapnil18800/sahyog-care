@@ -1,5 +1,7 @@
 # Kaggle prescription dataset screening
 
+> Historical research note. Associated JSON/JSONL datasets, evaluation cases and archive preservation baselines were retired on 1 November 2026. Filenames/counts below describe that earlier work, not current runtime inputs. Written source/review evidence remains; clinical approval is still absent.
+
 Assessed 28 October 2026 by `AI:kaggle_assessor`, a separate AI research agent. This is a metadata and source review, not clinical, legal, or privacy approval. No dataset images, annotations, archives or model outputs were downloaded or ingested. The POC's linked patient documents remain wholly fictional.
 
 | Candidate | Evidence available | Disposition |

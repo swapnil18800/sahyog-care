@@ -24,12 +24,7 @@ docs
 research
 data/**
 !data/synthetic/
-!data/synthetic/mvp1/
-!data/synthetic/mvp1/v1.1/
-!data/synthetic/mvp1/v1.1/assets/
-!data/synthetic/mvp1/v1.1/assets/prescriptions/
-!data/synthetic/mvp1/v1.1/assets/prescriptions/rx-001.pdf
-
-!data/synthetic/mvp1/v1.2/
-!data/synthetic/mvp1/v1.2/assets/
-!data/synthetic/mvp1/v1.2/assets/*.pdf
+!data/synthetic/runtime/
+!data/synthetic/runtime/manifest.json
+!data/synthetic/runtime/assets/
+!data/synthetic/runtime/assets/*.pdf
