@@ -31,6 +31,7 @@ import { Badge, Button, Card, ConfirmationDialog, Input, Message } from '../ui';
 import PreparationDocuments from './preparation-documents';
 import './doctor-workspace.css';
 import DoctorBrief from './doctor-brief';
+import DoctorDocumentReview from './doctor-document-review';
 
 function RecordList({
   records,
@@ -562,6 +563,7 @@ export default function DoctorWorkspace({ me }: { me: Me }) {
   return (
     <div className="doctor-workspace">
       <DoctorBrief key={me.id} date={date || schedule?.date} />
+      <DoctorDocumentReview key={`review-${me.id}`} />
       <div className="doctor-schedule-toolbar">
         <div className="doctor-periods" aria-label="Appointment period">
           {[

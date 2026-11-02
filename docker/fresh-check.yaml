@@ -8,3 +8,5 @@ services:
     ports: !reset []
   jaeger:
     ports: !reset []
+  litellm:
+    ports: !reset []

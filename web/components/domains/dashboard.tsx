@@ -182,6 +182,36 @@ function CareDashboard({ me }: { me: Me }) {
               </Link>
             ))}
           </div>
+          {patient.visit_support?.map((support) => (
+            <Card className="visit-support-card" key={support.appointment_id}>
+              <div className="visit-support-heading">
+                <span className="icon-tile">
+                  <HeartPulse size={23} aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="dashboard-eyebrow">FOR YOUR NEXT VISIT</p>
+                  <h2>{support.title}</h2>
+                  <p>
+                    Based on your upcoming {specialtyLabel(support.specialty)}{' '}
+                    appointment.
+                  </p>
+                </div>
+              </div>
+              <ul>
+                {support.tips.map((tip) => (
+                  <li key={tip}>{tip}</li>
+                ))}
+              </ul>
+              <div className="visit-support-footer">
+                <span>
+                  General education. Your appointment does not establish a diagnosis.
+                </span>
+                <a href={support.source_url} target="_blank" rel="noreferrer">
+                  Read the NHS guide <ArrowRight size={14} aria-hidden="true" />
+                </a>
+              </div>
+            </Card>
+          ))}
           <div className="patient-dashboard-grid">
             <Card className="upcoming-widget">
               <div className="widget-heading">

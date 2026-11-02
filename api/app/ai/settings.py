@@ -113,3 +113,36 @@ def mia_settings():
         rate,
         valid,
     )
+
+
+@dataclass(repr=False)
+class GuardrailSettings:
+    enabled: bool
+    model: str
+    daily_budget: Decimal
+    attempt_cap: Decimal
+    rate_per_minute: int
+    valid: bool
+
+
+def guardrail_settings():
+    try:
+        daily = Decimal(os.getenv("GUARDRAIL_DAILY_BUDGET_USD", "0.50"))
+        cap = Decimal(os.getenv("GUARDRAIL_MAX_ATTEMPT_USD", "0.005"))
+        rate = int(os.getenv("GUARDRAIL_MAX_REQUESTS_PER_MINUTE", "30"))
+        valid = (
+            daily.is_finite()
+            and cap.is_finite()
+            and Decimal("0") < cap <= daily <= Decimal("100")
+            and 1 <= rate <= 120
+        )
+    except (InvalidOperation, ValueError):
+        daily, cap, rate, valid = Decimal("0"), Decimal("0"), 1, False
+    return GuardrailSettings(
+        os.getenv("GUARDRAIL_AI_ENABLED", "false").lower() == "true",
+        os.getenv("GUARDRAIL_MODEL", "typesafe/jev-1.14"),
+        daily,
+        cap,
+        rate,
+        valid,
+    )

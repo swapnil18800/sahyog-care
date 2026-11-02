@@ -98,6 +98,16 @@ class MiaAssessment(BaseModel):
         "unsupported",
     ] = "unsupported"
 
+    reason_code: str | None = Field(default=None, max_length=80)
+
+
+class MiaModeration(BaseModel):
+    action: Literal["allow", "block", "handoff", "unavailable"]
+    code: str
+    mode: Literal["deterministic", "jev", "unavailable"]
+    model_called: bool = False
+    model: str | None = None
+
 
 class MiaResponse(BaseModel):
     action: Literal[
@@ -131,3 +141,4 @@ class MiaResponse(BaseModel):
     clinical_approved: Literal[False] = False
     model_called: bool = False
     assessment: MiaAssessment | None = None
+    moderation: MiaModeration | None = None

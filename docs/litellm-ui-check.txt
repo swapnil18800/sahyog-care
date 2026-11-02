@@ -1,0 +1,1 @@
+PASS: localhost LiteLLM admin UI, wrong-password denial, private operator login and configured model roster; isolated gateway role cannot read clinical/Auth schemas

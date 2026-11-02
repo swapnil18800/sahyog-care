@@ -10,3 +10,4 @@ PyJWT==2.15.1
 langgraph==1.2.19
 opentelemetry-sdk==1.44.0
 opentelemetry-exporter-otlp-proto-http==1.44.0
+Pillow==13.0.0

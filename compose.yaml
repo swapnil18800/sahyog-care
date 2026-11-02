@@ -13,6 +13,13 @@ x-consultation-environment: &consultation_environment
   AI_GATEWAY_BASE_URL: http://litellm:4000
   OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://otel-collector:4318/v1/traces
   OTEL_SERVICE_NAME: sahyog-api
+  DOCUMENT_SCANNER_HOST: clamav
+  DOCUMENT_SCANNER_PORT: '3310'
+  GUARDRAIL_AI_ENABLED: ${GUARDRAIL_AI_ENABLED:-false}
+  GUARDRAIL_MODEL: ${GUARDRAIL_MODEL:-typesafe/jev-1.14}
+  GUARDRAIL_DAILY_BUDGET_USD: ${GUARDRAIL_DAILY_BUDGET_USD:-0.50}
+  GUARDRAIL_MAX_ATTEMPT_USD: ${GUARDRAIL_MAX_ATTEMPT_USD:-0.005}
+  GUARDRAIL_MAX_REQUESTS_PER_MINUTE: ${GUARDRAIL_MAX_REQUESTS_PER_MINUTE:-30}
   MIA_AI_ENABLED: ${MIA_AI_ENABLED:-false}
   MIA_CLASSIFICATION_MODEL: ${MIA_CLASSIFICATION_MODEL:-typesafe/jev-1.14}
   MIA_DAILY_BUDGET_USD: ${MIA_DAILY_BUDGET_USD:-0.50}
@@ -27,12 +34,25 @@ x-consultation-environment: &consultation_environment
   CONSULTATION_AUDIO_MAX_BYTES: ${CONSULTATION_AUDIO_MAX_BYTES:-20971520}
 
 services:
+  clamav:
+    image: clamav/clamav:1.5.4
+    platform: linux/amd64
+    restart: unless-stopped
+    volumes:
+      - clamav_signatures:/var/lib/clamav
+    healthcheck:
+      test: [CMD, clamdscan, --ping=1]
+      interval: 10s
+      timeout: 5s
+      retries: 36
+      start_period: 120s
   litellm:
     image: ghcr.io/berriai/litellm:v1.106.6
     restart: unless-stopped
     entrypoint: [python, /opt/sahyog/litellm-entrypoint.py]
+    ports: ['127.0.0.1:4000:4000']
     depends_on:
-      bootstrap: { condition: service_completed_successfully }
+      setup: { condition: service_completed_successfully }
     environment:
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       DO_NOT_TRACK: '1'
@@ -220,3 +240,4 @@ volumes:
   accounts:
   uploads:
   verification:
+  clamav_signatures:

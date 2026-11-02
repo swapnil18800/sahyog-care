@@ -6,7 +6,7 @@ This implements the user-authorized synthetic Jev experiment. It does not establ
 
 Mia uses a bounded local LangGraph: safety checks → TypeSafe Jev decisions when enabled → strict output/policy validation → clarification questions → public directory/live slots → review. Confirmation remains a separate bearer-protected, idempotent booking request. Deterministic urgent concerns override model decisions and remove booking cards. Uncertain, unsupported, complex or failed classifications hand off rather than produce routine doctor options.
 
-The actual model is **`typesafe/jev-1.14`**, called through the local LiteLLM **`/v1/systemone`** route and OpenRouter. This is TypeSafe's native typed decision protocol, not a general chat model with a JSON prompt. One request asks urgency, information sufficiency and directory scope. Administrative card clicks do not call the model again. Scope is limited to General Medicine, Allergy and immunology, Endocrinology and Cardiology. Existing-condition specialist filters require an explicit follow-up statement; nonspecific symptoms do not establish a disease.
+The actual model is **`typesafe/jev-1.14`**, called through the local LiteLLM **`/v1/systemone`** route and OpenRouter. This is TypeSafe's native typed decision protocol, not a general chat model with a JSON prompt. One request asks content policy, urgency, information sufficiency and directory scope. Mia does not make a separate Llama Guard call. The reusable standalone prescription content check uses the same Jev decision question. Administrative card clicks do not call the model again. The `MIA_AI_ENABLED` flag controls the combined Mia call; `GUARDRAIL_AI_ENABLED` controls standalone prescription content checks. Scope is limited to General Medicine, Allergy and immunology, Endocrinology and Cardiology. Existing-condition specialist filters require an explicit follow-up statement; nonspecific symptoms do not establish a disease.
 
 Jev probabilities are model scores, not validated medical danger probabilities. Admission/abstention thresholds are conservative engineering settings for the synthetic demo and require clinician-reviewed evaluation before real use. The question screen is still mandatory for routine candidates.
 
@@ -74,4 +74,38 @@ A pending attempt with unknown actual cost retains its reservation; it is not tr
 
 ## Verification
 
-Verification evidence is linked from [the verification report](VERIFICATION.md#typesafe-jev-litellm-and-trace-tracking--2-november-2026): 121 focused tests, full/fresh-stack acceptance, native mocked-provider accounting, actual proxy trace/privacy checks and browser correlation checks passed. Tests use fictional statements, mocked provider responses and no paid inference. Live Jev quality, OpenRouter account/provider availability and end-to-end billing require a separately enabled, human-funded evaluation; passing software tests does not certify clinical routing.
+Current evidence is linked from [the patient flow verification report](VERIFICATION.md#patient-flow-completion-and-combined-jev--2-november-2026): 198 focused tests, full/fresh-stack acceptance, combined native decision/accounting checks and prescription browser journeys passed. Those regression checks use no paid inference.
+
+One separately authorized live call used the fictional statement “Runny nose, headache”. Jev returned `insufficient` urgency, `unsupported` scope and `appropriate` content. The response was a non-emergency handoff (`call112: false`), with one Mia model attempt and zero separate guardrail attempts. The ledger recorded 1,410 input tokens, 219 output tokens and $0.000059220 actual cost; its Jaeger trace contains 13 spans. See [safe operational evidence](jev-live-check.json). This verifies connectivity and accounting for one call, not clinical quality or reliable routing of common symptoms. Broader clinician-reviewed evaluation remains outstanding; no paid retry was made.
+
+## LiteLLM dashboard
+
+Open **http://127.0.0.1:4000/ui**. This is separate from the patient/doctor login. Display the generated operator credentials privately:
+
+```sh
+docker compose --env-file docker/compose.defaults run --rm accounts dashboard
+```
+
+Do not paste that output into chat or tickets. The generated UI password differs from the internal proxy key. The dashboard uses a separate database/role with no access to clinical/Auth schemas. Models are configured by the checked-in gateway config; raw prompt/response and spend-content logging remains disabled. Use the application cost ledgers and Jaeger for authoritative workflow diagnostics. The environment-admin login is appropriate only for this machine-local demo; provision individual administrators before sharing a deployment.
+
+## Why a response says `model_called: false`
+
+Editing `.env` does not update running containers. Open **http://localhost:3000/api/v1/health** to inspect non-secret inference flags. Normal `--env-file docker/compose.defaults` startup deliberately disables inference; the explicit private-file command above is required to load your key/flags. Model-free administrative controls and local policy/emergency checks may also legitimately skip inference. A clinician-review handoff is not an emergency classification and no longer emits an emergency card.
+
+In the browser Network panel, copy the response `X-Trace-ID` and `X-OTel-Trace-ID`. The latter opens directly at `http://127.0.0.1:16686/trace/TRACE_ID`. Requests are correlated without storing symptom text. For recent Mia decisions, use the README operator SQL terminal:
+
+```sql
+select r.created_at, r.request_id, r.otel_trace_id, r.workflow_id,
+       r.status_code, coalesce(a.outcome, 'no_model_call') as outcome,
+       a.model, a.decision_urgency, a.decision_scope, a.content_safety,
+       a.status as cost_status, a.actual_usd, a.reserved_usd
+from care.request_events r
+left join care.mia_ai_attempts a on a.request_id = r.request_id::text
+where r.route = '/api/v1/mia/message'
+order by r.created_at desc
+limit 30;
+```
+
+Pending cost remains unknown, with its reservation retained. Raw symptom/request text is intentionally absent from console logs, trace events and ledgers. Source/clinical records stay private under their existing access controls.
+
+The default acceptance runner now checks inference flags first and stops before model calls when live inference is enabled. Use `python3 docker/verify_fresh.py` for an isolated no-key acceptance stack while keeping the main app live. This prevents a regression suite from silently consuming your provider budget.

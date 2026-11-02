@@ -1,0 +1,43 @@
+{
+  "http_status": 200,
+  "request_id": "bf1b1016-d67f-4d2d-8d8c-2bc03f68370b",
+  "otel_trace_id": "4b82dd776a448bdf9d228938c338904b",
+  "workflow_id": "58fcebba-70cf-4aa3-aa82-bad45c8d4be8",
+  "action": "handoff",
+  "model_called": true,
+  "assessment": {
+    "mode": "jev",
+    "model": "typesafe/jev-1.14",
+    "urgency": "insufficient",
+    "scope": "unsupported",
+    "reason_code": null
+  },
+  "moderation": {
+    "action": "allow",
+    "code": "MODEL_CHECK_PASSED",
+    "mode": "jev",
+    "model_called": true,
+    "model": "typesafe/jev-1.14"
+  },
+  "call112": false,
+  "screening_available": false,
+  "model_attempt_count": 1,
+  "separate_guardrail_attempts": 0,
+  "attempts": [
+    {
+      "model": "typesafe/jev-1.14",
+      "status": "completed",
+      "outcome": "valid",
+      "model_called": true,
+      "actual_usd": "0.000059220",
+      "reserved_usd": "0.005000000",
+      "input_tokens": 1410,
+      "output_tokens": 219,
+      "decision_urgency": "insufficient",
+      "decision_scope": "unsupported",
+      "content_safety": "appropriate"
+    }
+  ],
+  "jaeger_trace_found": true,
+  "jaeger_span_count": 13
+}

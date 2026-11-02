@@ -25,7 +25,19 @@ class UploadIntent(Input):
     patient_id: str
     sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
     size_bytes: int = Field(gt=0, le=20_000_000)
-    mime: Literal["application/pdf"]
+    mime: Literal["application/pdf", "image/png", "image/jpeg"]
+    synthetic_data_confirmed: bool = False
+
+
+class DocumentReview(Input):
+    expected_version: int = Field(ge=1)
+    decision: Literal["approve", "reject"]
+    source_verified: bool = False
+    synthetic_confirmed: bool = False
+
+
+class DocumentRetry(Input):
+    expected_version: int = Field(ge=1)
 
 
 class NoteAction(Input):
@@ -202,6 +214,14 @@ class DashboardDocument(BaseModel):
     page_count: int
 
 
+class VisitSupport(BaseModel):
+    appointment_id: str
+    specialty: str
+    title: str
+    tips: list[str]
+    source_url: str
+
+
 class PatientDashboard(BaseModel):
     server_now: datetime
     display_name: str
@@ -214,6 +234,7 @@ class PatientDashboard(BaseModel):
     doctors: list[FamiliarDoctor]
     conditions: list[ConditionSupport]
     documents: list[DashboardDocument]
+    visit_support: list[VisitSupport] = Field(default_factory=list)
 
 
 class DashboardStat(BaseModel):

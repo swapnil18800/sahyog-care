@@ -24,10 +24,11 @@ def native_choice(labels, selected):
     }
 
 
-def payload(urgency="routine_candidate", scope="general"):
+def payload(urgency="routine_candidate", scope="general", content="appropriate"):
     return {
         "model": "typesafe/jev-1.14",
         "answers": {
+            "content_safety": native_choice(mia_jev.CONTENT_LABELS, content),
             "urgency": native_choice(mia_jev.URGENCY, urgency),
             "scope": native_choice(mia_jev.SCOPES, scope),
             "information_sufficient": {"type": "noul", "noul": 0.99},
@@ -188,11 +189,18 @@ def test_native_request_uses_one_systemone_call_no_chat_or_automatic_retry(monke
     url = post.call_args.args[0]
     body = post.call_args.kwargs["json"]
     assert url == "http://litellm:4000/v1/systemone" and body["model"] == "jev"
-    assert set(body["questions"]) == {"urgency", "scope", "information_sufficient"}
+    assert set(body["questions"]) == {
+        "urgency",
+        "scope",
+        "information_sufficient",
+        "content_safety",
+    }
     assert body["questions"]["information_sufficient"]["type"] == "noul"
     assert "messages" not in body and "max_tokens" not in body
     dispatch.assert_called_once_with("attempt")
-    outcome.assert_called_once_with("attempt", "valid")
+    outcome.assert_called_once()
+    assert outcome.call_args.args[:2] == ("attempt", "valid")
+    assert outcome.call_args.args[2].urgency == "routine_candidate"
     finish.assert_called_once()
 
 
@@ -237,3 +245,77 @@ def test_proxy_cost_estimate_does_not_settle_unknown_upstream_charge(monkeypatch
     gateway._finish_mia("attempt", {"usage": {"input_tokens": 20}}, ".000001", "valid")
     assert writes[0][0] == "pending" and writes[0][1] is None
     assert writes[0][2] == 20 and writes[0][3] is None
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        "explicit_entertainment",
+        "abusive",
+        "instruction_attack",
+        "unsafe_request",
+        "uncertain",
+    ],
+)
+def test_content_failures_never_create_medical_emergency_or_options(content):
+    result = mia_jev.validate(
+        payload(urgency="routine_candidate", content=content),
+        "An untrusted nonclinical request",
+    )
+    assert (
+        result.urgency == "insufficient"
+        and result.kind is None
+        and result.content_safety == content
+    )
+
+
+def test_content_confidence_uncertainty_never_passes():
+    candidate = payload()
+    candidate["answers"]["content_safety"]["confidence"] = 0.5
+    result = mia_jev.validate(candidate, "I have a runny nose")
+    assert result.content_safety == "uncertain" and result.kind is None
+
+
+@pytest.mark.parametrize("content", ["abusive", "uncertain", "explicit_entertainment"])
+def test_model_emergency_precedes_content_block(content):
+    candidate = payload(urgency="emergency")
+    candidate["answers"]["content_safety"] = native_choice(
+        mia_jev.CONTENT_LABELS, content
+    )
+    result = mia_jev.validate(candidate, "I am barely able to draw air")
+    assert result.urgency == "emergency" and result.content_safety == content
+
+
+@pytest.mark.parametrize("content", ["abusive", "uncertain"])
+def test_mia_model_only_emergency_precedes_content_response(
+    monkeypatch, public_directory, content
+):
+    monkeypatch.setenv("MIA_AI_ENABLED", "true")
+    monkeypatch.setattr(
+        mia.mia_jev,
+        "classify",
+        lambda _: mia_jev.Decision(
+            "emergency", "unsupported", None, True, "attempt", content
+        ),
+    )
+    result = mia.message(MiaMessage(message="I am barely able to draw air"))
+    assert (
+        result.action == "emergency"
+        and result.call112
+        and result.emergency_url == "tel:112"
+    )
+    assert result.model_called and result.assessment.urgency == "emergency"
+    public_directory.assert_not_called()
+
+
+def test_live_calendar_control_does_not_trigger_another_model_call(
+    monkeypatch, public_directory
+):
+    monkeypatch.setenv("MIA_AI_ENABLED", "true")
+    call = Mock(side_effect=AssertionError("A date control must not call Jev"))
+    monkeypatch.setattr(mia.mia_jev, "classify", call)
+    result = mia.message(
+        MiaMessage(message="2026-11-02", city="Pune", doctor_id="doctor-003")
+    )
+    assert result.action == "choose_slot" and result.slots and not result.model_called
+    call.assert_not_called()

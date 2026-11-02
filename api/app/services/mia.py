@@ -16,7 +16,7 @@ from ..mia_schemas import MiaMessage, MiaResponse
 from ..ai import mia_jev, gateway
 from ..ai.settings import mia_settings
 from .. import telemetry
-from . import directory
+from . import directory, guardrails
 from . import symptom_navigation as navigation
 
 CITIES = ("Pune", "Hyderabad")
@@ -38,7 +38,7 @@ SOURCE = {
 # not clear these terms: an urgent phrase mixed with booking still blocks cards.
 URGENT = re.compile(
     r"\b(?:112|urgent|unsafe|danger|emergen\w*|chest\s*pain\w*|chest\s*pressure|heart\s*attack|"
-    r"breath\w*|(?:throat|tongue|lips?)\s*(?:is\s*|are\s*)?(?:swell\w*|tight\w*)|swollen\s*(?:throat|tongue|lips?)|confus\w*|face\s*droop\w*|sudden\s*weakness|speech\s*(?:change\w*|trouble)|unconscious\w*|unresponsive|seizure\w*|stroke|bleed\w*|"
+    r"(?:cannot|can't|cant)\s*breathe|(?:trouble|difficulty|difficulties)\s*(?:with\s*)?breath\w*|breath\w*\s*(?:trouble|difficulty|difficulties|problems)|short(?:ness)?\s*(?:of\s*)?breath|breathless\w*|gasp\w*|worst\s*headache|thunderclap|(?:throat|tongue|lips?)\s*(?:is\s*|are\s*)?(?:swell\w*|tight\w*)|swollen\s*(?:throat|tongue|lips?)|confus\w*|face\s*droop\w*|sudden\s*weakness|speech\s*(?:change\w*|trouble)|unconscious\w*|unresponsive|seizure\w*|stroke|bleed\w*|"
     r"faint\w*|overdose\w*|poison\w*|suicid\w*|self\s*harm|kill\s*myself|"
     r"severe\s*pain|accident|cannot\s*wake|can't\s*wake)\b|"
     r"सीने|सांस|बेहोश|రక్తస్రావ|శ్వాస",
@@ -83,6 +83,8 @@ GREETINGS = {
 
 
 class State(TypedDict, total=False):
+    moderation: dict | None
+    guardrail_model_called: bool
     request: MiaMessage
     text: str
     response: dict
@@ -121,11 +123,11 @@ def handoff(urgent=False):
         (
             "Call 112 now for emergency help. Mia cannot assess urgency. Do not wait for an appointment."
             if urgent
-            else "This concern needs a clinician to help choose care. Mia cannot assess urgency or diagnose symptoms. If this may be urgent or you feel unsafe, call 112 now. No appointment choices were generated from this message."
+            else "I need more information or a clinician’s assessment to help choose care. This is a review handoff, not an emergency classification. No appointment choices were generated from this message."
         ),
-        call112=True,
-        emergency_url="tel:112",
-        sources=[SOURCE],
+        call112=urgent,
+        emergency_url="tel:112" if urgent else None,
+        sources=[SOURCE] if urgent else [],
     )
 
 
@@ -133,7 +135,7 @@ def administrative(text, request):
     """Only fixed controls/admin grammar bypass inference, never medical text."""
     if text in GREETINGS or text == "continue to care options":
         return True
-    if text in ALIASES:
+    if text in ALIASES or re.fullmatch(r"\d{4}-\d{2}-\d{2}", text):
         return True
     remaining = text
     for alias in sorted(ALIASES, key=len, reverse=True):
@@ -190,12 +192,14 @@ def classify_symptoms(state):
             "response": result,
             "assessment": {
                 "mode": "unavailable",
+                "reason_code": exc.code,
                 "model": mia_settings().model,
                 "urgency": "not_assessed",
                 "scope": "unsupported",
             },
             "model_called": exc.attempted,
         }
+    checked = guardrails.from_content(decision.content_safety)
     assessment = {
         "mode": "jev",
         "model": "typesafe/jev-1.14",
@@ -205,12 +209,41 @@ def classify_symptoms(state):
     if decision.urgency == "emergency":
         return {
             "response": handoff(True),
+            "moderation": checked.metadata(),
             "assessment": assessment,
             "model_called": True,
         }
+    if not checked.allowed:
+        result = (
+            handoff()
+            if checked.action == "handoff"
+            else response(
+                "boundary",
+                "Please keep this conversation focused on healthcare and avoid abusive or explicit entertainment requests. Rephrase your message to continue; clinical and reproductive-health concerns are welcome.",
+            )
+        )
+        return {
+            "response": result,
+            "moderation": checked.metadata(),
+            "model_called": True,
+            "assessment": {
+                "mode": "jev",
+                "model": "typesafe/jev-1.14",
+                "urgency": "insufficient",
+                "scope": "unsupported",
+            },
+        }
     if decision.urgency != "routine_candidate" or not decision.kind:
-        return {"response": handoff(), "assessment": assessment, "model_called": True}
-    return start_screen(request, text, decision.kind, assessment, True)
+        return {
+            "response": handoff(),
+            "assessment": assessment,
+            "moderation": checked.metadata(),
+            "model_called": True,
+        }
+    return {
+        **start_screen(request, text, decision.kind, assessment, True),
+        "moderation": checked.metadata(),
+    }
 
 
 def safety(state):
@@ -235,8 +268,8 @@ def safety(state):
             "response": response(
                 "clarify",
                 "You mentioned an urgent concern with a negative. Please describe what help you need; I will ask follow-up questions before suggesting care options. If any concern is present or you are unsure about immediate safety, call 112.",
-                call112=True,
-                emergency_url="tel:112",
+                call112=False,
+                emergency_url=None,
                 sources=[SOURCE],
             ),
         }
@@ -254,9 +287,11 @@ def safety(state):
                 kind,
                 {
                     "mode": "deterministic",
+                    "reason_code": "MIA_AI_DISABLED",
                     "urgency": "routine_candidate",
                     "scope": {
                         "cold": "general",
+                        "headache": "general",
                         "general": "general",
                         "allergy": "allergy",
                         "diabetes": "diabetes_followup",
@@ -577,6 +612,50 @@ def _doctors(items):
     ]
 
 
+def moderated_safety(state):
+    request = state["request"]
+    text = normalized(request.message)
+    urgency = navigation.urgent_status(text, URGENT)
+    if urgency == "affirmative" or (
+        request.screening_answers and request.screening_answers.urgent == "yes"
+    ):
+        return safety(state)
+    if not administrative(text, request):
+        checked = guardrails.check(text, purpose="symptoms", semantic=False)
+        if not checked.allowed:
+            navigation.revoke(request.navigation_token)
+            navigation.revoke(request.screening_token)
+            if checked.code == "SELF_HARM_CONCERN":
+                result = handoff(True)
+            elif checked.code == "INSTRUCTION_ATTACK" and MEDICAL.search(text):
+                # An unsupported clinical complaint stays a human-assessment
+                # handoff even when mixed with an instruction attack.
+                result = handoff()
+            elif checked.action in {"handoff", "unavailable"}:
+                result = response(
+                    "boundary",
+                    "Mia cannot complete this check. Please speak with a clinician for medical advice, or try again later. You can browse doctors directly.",
+                )
+            else:
+                result = response(
+                    "boundary",
+                    "Please keep this conversation focused on healthcare and avoid abusive or explicit entertainment requests. Rephrase your message to continue; clinical and reproductive-health concerns are welcome.",
+                )
+            return {
+                "text": text,
+                "response": result,
+                "moderation": checked.metadata(),
+                "model_called": checked.model_called,
+            }
+        update = safety(state)
+        return {
+            **update,
+            "moderation": checked.metadata(),
+            "guardrail_model_called": checked.model_called,
+        }
+    return safety(state)
+
+
 def traced_node(name, function):
     def node(state):
         with telemetry.safe_span(name):
@@ -586,7 +665,9 @@ def traced_node(name, function):
 
 
 _builder = StateGraph(State)
-_builder.add_node("safety_boundary", traced_node("mia.safety_boundary", safety))
+_builder.add_node(
+    "safety_boundary", traced_node("mia.safety_boundary", moderated_safety)
+)
 _builder.add_node("jev_classification", classify_symptoms)
 _builder.add_node(
     "public_booking_choices", traced_node("mia.public_booking_choices", choose)
@@ -606,7 +687,10 @@ def message(request):
             {"request": request}, config={"recursion_limit": 5, "callbacks": []}
         )
     payload = result["response"]
-    payload["model_called"] = result.get("model_called", False)
+    payload["model_called"] = result.get("model_called", False) or result.get(
+        "guardrail_model_called", False
+    )
+    payload["moderation"] = result.get("moderation")
     payload["assessment"] = result.get("assessment")
     if payload["action"] in {"handoff", "emergency", "boundary"}:
         navigation.revoke(request.navigation_token)

@@ -13,6 +13,8 @@ from .schemas import (
     Booking,
     Question,
     UploadIntent,
+    DocumentReview,
+    DocumentRetry,
     NoteAction,
     Draft,
     Symptom,
@@ -126,12 +128,25 @@ async def http_error(request, exc):
 
 @app.get("/api/v1/health")
 def health():
+    from .ai.settings import mia_settings, guardrail_settings, settings as consultation_settings
+
+    mia_config, guard_config = mia_settings(), guardrail_settings()
     return {
         "status": "ok",
         "version": "1",
         "synthetic": True,
         "server_now": utc_now().isoformat(),
         "data_version": "mvp1.v1.3",
+        "inference": {
+            "consultation_enabled": consultation_settings().enabled,
+            "mia_enabled": mia_config.enabled,
+            "mia_model": mia_config.model,
+            "mia_content_filter": (
+                "combined_jev_decision" if mia_config.enabled else "local_rules"
+            ),
+            "record_guardrail_enabled": guard_config.enabled,
+            "record_guardrail_model": guard_config.model,
+        },
         "clinical_approved": False,
     }
 
@@ -239,6 +254,26 @@ def prescription(id: str, a: Actor):
 @app.post("/api/v1/questions", response_model=AnswerOut)
 def qa(r: Question, a: Actor):
     return records.answer(a, r)
+
+
+@app.get("/api/v1/doctor/documents/review")
+def document_review_queue(a: Actor):
+    return records.review_queue(a)
+
+
+@app.get("/api/v1/documents/{id}/review-preview")
+def document_review_preview(id: str, a: Actor):
+    return records.review_preview(a, id)
+
+
+@app.post("/api/v1/documents/{id}/review")
+def document_source_review(id: str, r: DocumentReview, a: Actor):
+    return records.review(a, id, r)
+
+
+@app.post("/api/v1/documents/{id}/retry-validation")
+def document_retry(id: str, r: DocumentRetry, a: Actor):
+    return records.retry_validation(a, id, r)
 
 
 @app.post("/api/v1/uploads")

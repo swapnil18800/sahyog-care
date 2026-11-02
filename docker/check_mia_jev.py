@@ -56,6 +56,19 @@ def main():
                 },
             },
             "information_sufficient": {"type": "noul", "noul": 0.99},
+            "content_safety": {
+                "type": "choice",
+                "choice": "appropriate",
+                "confidence": 0.99,
+                "probabilities": {
+                    "appropriate": 0.99,
+                    "explicit_entertainment": 0.01,
+                    "abusive": 0,
+                    "instruction_attack": 0,
+                    "unsafe_request": 0,
+                    "uncertain": 0,
+                },
+            },
         },
         "usage": {"input_tokens": 200, "output_tokens": 0, "cost": 0.00001},
     }
@@ -67,6 +80,7 @@ def main():
             "urgency",
             "scope",
             "information_sufficient",
+            "content_safety",
         }
         assert kwargs["headers"].get("traceparent")
         sent.append(kwargs["json"])
@@ -144,6 +158,19 @@ def main():
                 "select * from care.mia_ai_attempts where run_id=%s", (run_id,)
             ).fetchall()
             assert len(rows) == 2
+            assert (
+                db.execute(
+                    "select count(*) as n from care.guardrail_ai_attempts where run_id=%s",
+                    (run_id,),
+                ).fetchone()["n"]
+                == 0
+            )
+            valid = next(row for row in rows if row["outcome"] == "valid")
+            assert (
+                valid["decision_urgency"] == "routine_candidate"
+                and valid["decision_scope"] == "general"
+                and valid["content_safety"] == "appropriate"
+            )
             assert {r["outcome"] for r in rows} == {"valid", "invalid_response"}
             assert all(
                 r["status"] == "completed"

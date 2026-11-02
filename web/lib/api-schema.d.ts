@@ -312,6 +312,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/doctor/documents/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Document Review Queue */
+        get: operations["document_review_queue_api_v1_doctor_documents_review_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents/{id}/review-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Document Review Preview */
+        get: operations["document_review_preview_api_v1_documents__id__review_preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents/{id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Document Source Review */
+        post: operations["document_source_review_api_v1_documents__id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents/{id}/retry-validation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Document Retry */
+        post: operations["document_retry_api_v1_documents__id__retry_validation_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/uploads": {
         parameters: {
             query?: never;
@@ -1006,6 +1074,31 @@ export interface components {
             /** Audio Max Seconds */
             audio_max_seconds: number;
         };
+        /** DocumentRetry */
+        DocumentRetry: {
+            /** Expected Version */
+            expected_version: number;
+        };
+        /** DocumentReview */
+        DocumentReview: {
+            /** Expected Version */
+            expected_version: number;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "approve" | "reject";
+            /**
+             * Source Verified
+             * @default false
+             */
+            source_verified: boolean;
+            /**
+             * Synthetic Confirmed
+             * @default false
+             */
+            synthetic_confirmed: boolean;
+        };
         /** Draft */
         Draft: {
             /**
@@ -1106,6 +1199,8 @@ export interface components {
              * @enum {string}
              */
             scope: "general" | "allergy" | "diabetes_followup" | "thyroid_followup" | "hypertension_followup" | "unsupported";
+            /** Reason Code */
+            reason_code?: string | null;
         };
         /** MiaBooking */
         MiaBooking: {
@@ -1183,6 +1278,28 @@ export interface components {
             screening_token?: string | null;
             screening_answers?: components["schemas"]["MiaScreeningAnswers"] | null;
         };
+        /** MiaModeration */
+        MiaModeration: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "allow" | "block" | "handoff" | "unavailable";
+            /** Code */
+            code: string;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "deterministic" | "jev" | "unavailable";
+            /**
+             * Model Called
+             * @default false
+             */
+            model_called: boolean;
+            /** Model */
+            model?: string | null;
+        };
         /** MiaResponse */
         MiaResponse: {
             /**
@@ -1234,6 +1351,7 @@ export interface components {
              */
             model_called: boolean;
             assessment?: components["schemas"]["MiaAssessment"] | null;
+            moderation?: components["schemas"]["MiaModeration"] | null;
         };
         /** MiaScreening */
         MiaScreening: {
@@ -1427,6 +1545,8 @@ export interface components {
             conditions: components["schemas"]["ConditionSupport"][];
             /** Documents */
             documents: components["schemas"]["DashboardDocument"][];
+            /** Visit Support */
+            visit_support?: components["schemas"]["VisitSupport"][];
         };
         /** PatientMix */
         PatientMix: {
@@ -1700,9 +1820,14 @@ export interface components {
             size_bytes: number;
             /**
              * Mime
-             * @constant
+             * @enum {string}
              */
-            mime: "application/pdf";
+            mime: "application/pdf" | "image/png" | "image/jpeg";
+            /**
+             * Synthetic Data Confirmed
+             * @default false
+             */
+            synthetic_data_confirmed: boolean;
         };
         /** ValidationError */
         ValidationError: {
@@ -1716,6 +1841,19 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** VisitSupport */
+        VisitSupport: {
+            /** Appointment Id */
+            appointment_id: string;
+            /** Specialty */
+            specialty: string;
+            /** Title */
+            title: string;
+            /** Tips */
+            tips: string[];
+            /** Source Url */
+            source_url: string;
         };
     };
     responses: never;
@@ -2375,6 +2513,144 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnswerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    document_review_queue_api_v1_doctor_documents_review_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    document_review_preview_api_v1_documents__id__review_preview_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    document_source_review_api_v1_documents__id__review_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentReview"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    document_retry_api_v1_documents__id__retry_validation_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentRetry"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */

@@ -11,6 +11,14 @@ from pathlib import Path
 
 values = json.loads(Path("/runtime/secrets.json").read_text())
 os.environ["LITELLM_MASTER_KEY"] = values["litellm_proxy_key"]
+os.environ["DATABASE_URL"] = (
+    "postgresql://litellm_runtime:"
+    + values["litellm_db_password"]
+    + "@db:5432/sahyog_litellm"
+)
+os.environ["UI_USERNAME"] = "admin"
+os.environ["UI_PASSWORD"] = values["litellm_ui_password"]
+os.environ["LITELLM_SALT_KEY"] = values["litellm_salt_key"]
 os.environ.update(
     {
         "LITELLM_TELEMETRY": "False",

@@ -18,6 +18,10 @@ SOURCES = {
         "title": "NHS: tiredness and fatigue",
         "url": "https://www.nhs.uk/symptoms/tiredness-and-fatigue/",
     },
+    "headache": {
+        "title": "NHS: headaches",
+        "url": "https://www.nhs.uk/symptoms/headaches/",
+    },
     "cold": {
         "title": "NHS: common cold",
         "url": "https://www.nhs.uk/conditions/common-cold/",
@@ -44,6 +48,7 @@ CONCERNS = [
     "Fainting, confusion, a seizure, or difficulty waking",
     "Sudden weakness, face drooping, speech or vision changes",
     "Severe or sudden pain, heavy bleeding, poisoning or overdose",
+    "Sudden extremely painful headache; headache after head injury; very high fever or stiff neck with headache",
     "Immediate danger, or thoughts of harming yourself",
 ]
 NEGATION = re.compile(r"\b(?:no|not|without|deny|denies|denying)\b(?:\W+\w+){0,4}\W*$")
@@ -65,7 +70,7 @@ def urgent_status(text, expression):
 # Deliberately narrow language coverage: a recognized keyword mixed with an
 # unknown complaint never becomes a routine option. Unknown wording abstains.
 SUPPORTED_WORDS = set(
-    """i me my keep having suffering experiencing continuous persistent have has am is are been feel feeling feels a an the and or but only with for since to in at on of from please can could would you help find book doctor appointment need want some very bit little mild common cold cough coughing runny blocked nose nasal sneezing sneeze sneezes itchy eyes eye recurring recurrent seasonal allergy allergies tired tiredness fatigue low energy general medicine follow up followup check checkup review routine known diagnosed existing diabetes diabetic thyroid hypothyroid hypothyroidism hypertension high blood pressure condition today yesterday days day weeks week months month one two three four five six seven eight nine ten no not without any symptoms symptom morning evening every spring again regularly myself adult pune hyderabad""".split()
+    """i me my keep having suffering experiencing continuous persistent have has am is are been feel feeling feels a an the and or but only with for since to in at on of from please can could would you help find book doctor appointment need want some very bit little mild common headache headaches cold cough coughing runny blocked nose nasal sneezing sneeze sneezes itchy eyes eye recurring recurrent seasonal allergy allergies tired tiredness fatigue low energy general medicine follow up followup check checkup review routine known diagnosed existing diabetes diabetic thyroid hypothyroid hypothyroidism hypertension high blood pressure condition today yesterday days day weeks week months month one two three four five six seven eight nine ten no not without any symptoms symptom morning evening every spring again regularly myself adult pune hyderabad""".split()
 )
 
 
@@ -100,6 +105,8 @@ def pattern(text):
         text,
     ):
         return None
+    if re.search(r"\bheadaches?\b", text):
+        return "headache"
     if re.search(r"\b(?:fatigue|tired\w*|low energy)\b", text):
         return "general"
     if re.search(r"\b(?:sneez\w*|runny nose|blocked nose|itchy (?:nose|eyes))\b", text):

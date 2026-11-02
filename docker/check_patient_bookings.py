@@ -149,8 +149,20 @@ def check_patient_bookings(c, tokens, passed):
                     "encounter-" + str(uuid.uuid4()),
                 ),
             )
-        past = c.get("/patient/bookings?period=past", headers=patient).json()
-        assert any(r["id"] == past_id and not r["can_manage"] for r in past["items"])
+        offset, found = 0, False
+        while True:
+            past = c.get(
+                "/patient/bookings",
+                params={"period": "past", "limit": 50, "offset": offset},
+                headers=patient,
+            ).json()
+            if any(r["id"] == past_id and not r["can_manage"] for r in past["items"]):
+                found = True
+                break
+            if past["next_offset"] is None:
+                break
+            offset = past["next_offset"]
+        assert found
         assert change({"id": past_id, "version": 1}, "cancel")[0].status_code == 409
         page = c.get("/patient/bookings?limit=1", headers=patient).json()
         assert len(page["items"]) == 1 and page["next_offset"] == 1

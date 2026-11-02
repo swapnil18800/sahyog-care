@@ -235,3 +235,15 @@ The user-authorized synthetic navigator now asks explicit urgent-concern/adult/c
 - TypeScript, production build, touched-file Black/Prettier and diff checks passed. Clinical approval remains false; live provider quality, availability and billing were not evaluated.
 
 [Configuration, SQL and trace viewer](JEV_AND_TRACKING.md) · [Mobile composer](screenshots/mia-composer-390.png) · [Desktop composer](screenshots/mia-composer-1366.png). Changes remain uncommitted.
+
+## Patient flow completion and combined Jev — 2 November 2026
+
+- [198 focused tests](mia-combined-unit-check.txt), [combined native decision integration](mia-combined-flow-check.txt), [running-stack acceptance](patient-completion-stack-check.txt) and [fresh-volume acceptance](docker-fresh-check.txt) passed without paid inference. Combined decisions include content policy, urgency, sufficiency and directory scope in one request; deterministic emergency overrides remain first.
+- [Prescription intake checks](prescription-intake-check.txt) passed with ClamAV, bounded PDF/image parsing, printed/scanned OCR, mandatory source review, exact-source citations, access denials and post-extraction byte-tamper rejection. Malware scanning cannot prove authenticity; unknown-source files stay held until the assigned doctor reviews an explicitly shared upload. No diagnosis or medication directions are generated.
+- [Desktop/mobile browser journey](patient-prescription-browser-check.txt) passed for specialty preparation, upload hold, owner sharing, assigned-doctor review and patient source-linked factual questions. Temporary test identities/files were removed. TypeScript, production build and formatting checks passed. See [patient scope and remaining limits](PATIENT_FLOW_AUDIT.md).
+- [LiteLLM dashboard login and database isolation](litellm-ui-check.txt) passed after the live restart; no inference is performed by this check.
+- The user authorized Docker to load private settings and one billable fictional Jev call. [Live metadata](jev-live-check.json) confirms `typesafe/jev-1.14` was called once, with zero separate moderation calls. It returned `insufficient` / `unsupported` / `appropriate`, producing a handoff without an emergency card. Actual recorded cost was $0.000059220; the correlated Jaeger trace was found with 13 spans. This does not demonstrate successful symptom-to-doctor routing for that example. No paid retries were made.
+
+Private settings were never read or displayed. Main inference is now enabled; the default acceptance runner refuses live flags before model calls. Use the isolated fresh-stack runner for further no-key regression checks. Clinical approval remains false. All changes remain uncommitted.
+
+Inspected browser evidence: [mobile upload hold](screenshots/patient-upload-held-390.png), [doctor source review](screenshots/doctor-source-review-1366.png), [mobile source-linked question](screenshots/patient-prescription-chat-390.png). These captures precede the final shorter question placeholder and source-link label polish.

@@ -4,7 +4,7 @@ Local MVP for appointment booking, private medical records and clinician consult
 
 The product plan has four flows: **Patient, Doctor, Medical store and Front desk**. Patient, doctor and front-desk workspaces exist; the medical-store workspace is planned. Its existing four-entry catalogue is fixture data, not a completed store flow. See [flow scope and delivery gates](docs/PRODUCT_FLOWS.md) and [dataset/asset retention](docs/DATA_RETENTION.md).
 
-The directory has **eight fictional clinicians in Pune and eight in Hyderabad**. Each city has two each in endocrinology, cardiology, allergy and immunology, and internal medicine. Filter by specialty or search a condition. Each profile shows its care focus; internal medicine provides primary care across the four issues. These are fictional profiles. [Specialty scope and sources](docs/CLINICIAN_DIRECTORY.md).
+The directory has **eight fictional clinicians in Pune and eight in Hyderabad**. Each city has two each in endocrinology, cardiology, allergy and immunology, and General Medicine (stored internally as `Internal medicine`). Filter by specialty or search a condition. Each profile shows its care focus. These are fictional profiles. [Specialty scope and sources](docs/CLINICIAN_DIRECTORY.md).
 
 ## Start the application
 
@@ -16,7 +16,32 @@ docker compose --env-file docker/compose.defaults up --build -d --wait
 
 Open **http://localhost:3000**. **http://127.0.0.1:3000** also works. Keep one address during a test session; browser sign-in sessions belong to that hostname.
 
-The first run builds and starts PostgreSQL, Auth, the gateway, API, worker and web server, loads records and creates test accounts. No host Python/Node, Supabase CLI, external API keys or manual environment configuration is required.
+The first run automatically prepares all supported role flows. No separate migration, seed, account-creation or appointment-ingestion command is required. No host Python/Node, Supabase CLI, external API keys or manual environment configuration is required for the default local demo.
+
+### What Docker prepares automatically
+
+The `bootstrap` service generates private local credentials. After PostgreSQL and Auth are healthy, `setup` applies migrations and loads the selected development data from `api/seed.json`. The API and worker wait for successful setup; the web server waits for a healthy API.
+
+| Area | Data available after a fresh startup |
+|---|---|
+| Doctors | 16 profiles, eight per city; a verified login for every doctor; clinic schedules, rolling seven-day slots and sample appointments for every active doctor |
+| Patients | Arjun Rao, Kavya Menon and Riya Sharma, each with a login, owned fictional records and conditions, three historical visits and one initial future visit; doctor roster appointments add further visits |
+| Frontdesk | `frontdesk@sahyog.demo`, assigned to Arjun Rao; administrative schedule, patient lookup and assisted booking using the shared live appointments |
+| Supporting accounts | Active/expired caregiver and audit accounts, for a total of 23 default logins including doctors and patients |
+| Records | 30 seeded records across four existing conditions, source/page citations, four trusted prescription PDF assets and the supplied consultation fixture |
+| Infrastructure | PostgreSQL, Auth, gateway, API, worker, web, ClamAV, local OCR tools, LiteLLM, OpenTelemetry Collector and Jaeger |
+
+Patient and doctor sample visits are seeded **once**, using database time and eligible clinic slots. Restarts preserve passwords, bookings, cancellations, reschedules, uploads and operator edits; they do not reset the demo or continually create new sample visits. Initial future visits become past visits as time passes. Live bookable slots continue to use the rolling availability window. Frontdesk shares existing appointment data and cannot read clinical records. The medical-store role is planned and is not provisioned as a working flow.
+
+### Startup with your OpenRouter configuration
+
+To retain enabled Jev/consultation settings, load your private `.env` explicitly:
+
+```sh
+docker compose --env-file docker/compose.defaults --env-file .env up --build --force-recreate -d --wait
+```
+
+Both startup commands prepare the same role data. The default command disables live inference; the private-file command uses the flags and key you supply. Use `.env.example` as the settings reference. Never share the private file or credential-command output.
 
 To apply code/configuration changes to an existing installation:
 
@@ -25,6 +50,15 @@ docker compose --env-file docker/compose.defaults up --build --force-recreate -d
 ```
 
 This preserves accounts, passwords, bookings and uploaded files. The Auth gateway allows both local browser origins above for signup and sign-in. Use this update command if an older running container reports the localhost/127.0.0.1 CORS mismatch.
+
+### Confirm startup completed
+
+```sh
+docker compose --env-file docker/compose.defaults ps -a
+docker compose --env-file docker/compose.defaults logs --tail=30 setup
+```
+
+`bootstrap` and `setup` are one-shot jobs: an exit code of **0** is expected. Setup prints default-account and doctor totals without passwords. Long-running services should be running; allow time for the first ClamAV signature download. If setup fails, fix the reported error and rerun the appropriate startup command above. Do not delete volumes to apply an update.
 
 ## Test accounts
 
@@ -47,6 +81,16 @@ docker compose --env-file docker/compose.defaults run --rm accounts list
 | `audit@sahyog.demo` | Metadata-only audit at `/audit` |
 
 Passwords are generated once per machine and retained in private Docker volumes. The seeded caregiver grant lasts 30 days and is not renewed on restart. Keep password-list output private.
+
+For only the core role logins:
+
+```sh
+docker compose --env-file docker/compose.defaults run --rm accounts list --role patient
+docker compose --env-file docker/compose.defaults run --rm accounts list --role doctor
+docker compose --env-file docker/compose.defaults run --rm accounts list --role front-desk
+```
+
+Sign in through the app's **Sign in** button. Patient Home shows owned visits/records; Doctor Home shows the assigned schedule and day brief; Frontdesk opens `/front-desk`. The table above lists representative doctor logins; the doctor-filtered command lists all 16.
 
 ## Doctor accounts and consultation flow
 
@@ -72,7 +116,7 @@ Doctor Home offers Today, Tomorrow and upcoming/date filters. Select an assigned
 
 ### Enable optional OpenRouter transcription and SOAP
 
-The private root `.env` contains a blank `OPENROUTER_API_KEY` and disabled inference defaults. Add your key in your own editor and set `CONSULTATION_AI_ENABLED=true`. If a private file already existed, it is left untouched; `.env.example` documents the required server-only settings. The default models are configurable `google/gemini-2.5-flash-lite` routes, with a $1/day and $0.03/attempt admission ceiling. Provider usage/cost is tracked separately from clinical content. Model quality and live provider availability require an operator-funded test; no-key tests make no paid calls.
+In your private root `.env`, add `OPENROUTER_API_KEY` in your own editor and set `CONSULTATION_AI_ENABLED=true`. `.env.example` documents the required server-only settings. The default models are configurable `google/gemini-2.5-flash-lite` routes, with a $1/day and $0.03/attempt admission ceiling. Provider usage/cost is tracked separately from clinical content. Model quality and live provider availability require an operator-funded test; no-key tests make no paid calls.
 
 Load the optional private file explicitly:
 
@@ -80,7 +124,7 @@ Load the optional private file explicitly:
 docker compose --env-file docker/compose.defaults --env-file .env up --build --force-recreate -d --wait
 ```
 
-The normal startup command continues to work with live inference disabled. No-key mode supports a clearly labelled manual/extractive draft for synthetic workflow testing; recording never returns a fabricated transcript. Keys are passed only to API/worker containers, never browser assets or image build arguments. Recording is limited to 10 minutes and a 20 MiB mono 16 kHz PCM WAV upload; this app does not retain raw audio after processing. The configured external provider has its own data policy; use fictional conversations only. See [doctor flow and configuration](docs/DOCTOR_FLOW.md).
+The normal startup command continues to work with live inference disabled. No-key mode supports a clearly labelled manual/extractive draft for synthetic workflow testing; recording never returns a fabricated transcript. The OpenRouter key is passed only to LiteLLM; API/worker use a generated internal proxy credential. Neither enters browser assets or image build arguments. Recording is limited to 10 minutes and a 20 MiB mono 16 kHz PCM WAV upload; this app does not retain raw audio after processing. The configured external provider has its own data policy; use fictional conversations only. See [doctor flow and configuration](docs/DOCTOR_FLOW.md).
 
 ## Create an account
 
@@ -124,6 +168,14 @@ Patient Home offers **Talk to Mia** for public city/doctor/time choices and expl
 Mia's optional decision model is **`typesafe/jev-1.14`**, using native typed questions through local LangGraph → LiteLLM → OpenRouter. To enable it, add `MIA_AI_ENABLED=true`, `MIA_CLASSIFICATION_MODEL=typesafe/jev-1.14` and your `OPENROUTER_API_KEY` in your private `.env`, then use the explicit private-file startup command above. `.env.example` lists budget/rate settings; no private file is read by agents. Default startup remains offline.
 
 Every API call has a server request ID, an OpenTelemetry trace ID and workflow/turn correlation. Mia carries workflow correlation through sign-in and appointment confirmation. Errors show a short support reference. **http://127.0.0.1:16686** opens local Jaeger; model-attempt costs/status and request metadata persist in PostgreSQL. Traces exclude symptoms, notes, transcripts and credentials. See [setup, SQL inspection and trace boundaries](docs/JEV_AND_TRACKING.md).
+
+## Patient prescriptions and input safety
+
+Records now accepts fictional PDF/PNG/JPEG prescriptions up to 1 MB. Unknown sources stay held for malware/structural checks and explicitly shared assigned-doctor review. Only after approval can the patient see extracted details and ask factual source questions with citations. Tampered, rejected, unready and unreviewed files cannot be explained. Local OCR supports printed images and scanned PDFs; this is not automatic proof of authenticity.
+
+Mia batches Jev content filtering with its symptom decisions in one request. Prescription inputs reuse Jev's content question independently. The source-trust gates remain mandatory for every document question. [Patient-flow audit and remaining boundaries](docs/PATIENT_FLOW_AUDIT.md).
+
+The LiteLLM dashboard is **http://127.0.0.1:4000/ui**. Run `docker compose --env-file docker/compose.defaults run --rm accounts dashboard` privately for its separate generated operator login. [Log queries, trace viewer and configuration](docs/JEV_AND_TRACKING.md).
 
 ## Front-desk workspace
 
@@ -170,9 +222,9 @@ docker compose --env-file docker/compose.defaults down
 docker compose --env-file docker/compose.defaults up -d --wait
 ```
 
-`down` preserves data. **`down -v` deletes local accounts and data.** Ports **3000, 8000 and 54321** must be free before startup.
+`down` preserves data. **`down -v` deletes local accounts and data.** Ports **3000, 4000, 8000, 16686 and 54321** must be free before startup.
 
-Docker generates the internal Auth/database keys. No external or paid API keys are needed; model/OCR integrations are disabled.
+Docker generates internal Auth/database credentials. The default startup needs no paid API key: live models are disabled, while local PDF extraction/OCR and malware scanning are available. The acceptance runner stops before model calls if live inference is enabled; use `python3 docker/verify_fresh.py` for an isolated no-key check without changing the running app. See [fresh-stack verification](docs/docker-fresh-check.txt) for the last recorded role/data acceptance results.
 
 [Detailed setup/troubleshooting](docs/LOCAL_DOCKER.md) · [Verification evidence](docs/VERIFICATION.md) · [Architecture](docs/ARCHITECTURE.md)
 
@@ -184,4 +236,4 @@ After booking, sign in as the patient and open **Home**. Your next appointment a
 - Choose **Add prescription PDF** to upload and share a supplied patient-owned PDF with that appointment (up to 1 MB each, five files). Processing status appears in the card; ready prescriptions can be opened there and remain in My records.
 - Saved preparation is visible to the assigned clinician. It is patient-reported information, separate from clinical notes, and sends no emergency message or notification. The linked clinician encounter displays it above the consultation transcript.
 
-Notes and attachment links persist in PostgreSQL. If there is no future appointment, Overview offers a booking link. This local MVP retains its supplied synthetic-file intake restriction; arbitrary PDFs and real patient records are not supported. SQL inspection: [PostgreSQL guide](docs/POSTGRES.md#patient-appointment-preparation).
+Notes and attachment links persist in PostgreSQL. If there is no future appointment, Overview offers a booking link. Use fictional files only. Unknown-source prescriptions follow the scan, explicit sharing and assigned-doctor source-review gates described above; real patient records are not supported. SQL inspection: [PostgreSQL guide](docs/POSTGRES.md#patient-appointment-preparation).

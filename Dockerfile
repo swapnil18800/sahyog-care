@@ -2,6 +2,7 @@
 FROM python:3.11-slim AS api
 WORKDIR /srv
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr poppler-utils && rm -rf /var/lib/apt/lists/*
 COPY api/requirements.txt /srv/api/requirements.txt
 RUN pip install --no-cache-dir -r api/requirements.txt
 COPY api /srv/api

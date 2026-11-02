@@ -70,6 +70,14 @@ def generate():
     if "litellm_proxy_key" not in settings:
         settings["litellm_proxy_key"] = "sk-" + secrets.token_urlsafe(40)
         private_write(path, json.dumps(settings))
+    # Independent local admin/database credentials for the gateway UI.
+    dashboard_changed = False
+    for key in ("litellm_db_password", "litellm_ui_password", "litellm_salt_key"):
+        if key not in settings:
+            settings[key] = secrets.token_hex(32)
+            dashboard_changed = True
+    if dashboard_changed:
+        private_write(path, json.dumps(settings))
     shell_file(
         RUNTIME / "db.env",
         {
@@ -364,8 +372,34 @@ def ensure_doctor_accounts(rows):
     return len(doctors)
 
 
+def setup_litellm_database():
+    """Isolate the gateway UI from care/Auth tables; never display credentials."""
+    import psycopg
+    from psycopg import sql
+
+    values = settings()
+    with psycopg.connect(os.environ["DATABASE_URL"], autocommit=True) as db:
+        exists = db.execute(
+            "select 1 from pg_roles where rolname='litellm_runtime'"
+        ).fetchone()
+        operation = "alter" if exists else "create"
+        db.execute(
+            sql.SQL(
+                operation
+                + " role litellm_runtime login noinherit nosuperuser nocreatedb nocreaterole password {} connection limit 20"
+            ).format(sql.Literal(values["litellm_db_password"]))
+        )
+        if not db.execute(
+            "select 1 from pg_database where datname='sahyog_litellm'"
+        ).fetchone():
+            db.execute("create database sahyog_litellm owner litellm_runtime")
+        db.execute("revoke connect on database sahyog_litellm from public")
+        db.execute("grant connect on database sahyog_litellm to litellm_runtime")
+
+
 def setup():
     configure(admin=True)
+    setup_litellm_database()
     from api.app.seed import seed
     from api.app.db import transaction
     from psycopg.types.json import Jsonb
@@ -408,6 +442,13 @@ def setup():
 
 def account_command(args):
     configure(admin=True)
+    if args.operation == "dashboard":
+        # Human-only credential display, never invoked by acceptance/agent tools.
+        values = settings()
+        print("LiteLLM dashboard: http://127.0.0.1:4000/ui")
+        print("Username: admin")
+        print("Password: " + values["litellm_ui_password"])
+        return
     rows = load_accounts()
     if args.operation == "create":
         if not args.email or not args.role:
@@ -491,7 +532,9 @@ if __name__ == "__main__":
     p.add_argument(
         "command", choices=["generate", "setup", "api", "worker", "accounts", "check"]
     )
-    p.add_argument("operation", nargs="?", default="list", choices=["list", "create"])
+    p.add_argument(
+        "operation", nargs="?", default="list", choices=["list", "create", "dashboard"]
+    )
     p.add_argument("--email")
     p.add_argument(
         "--role",

@@ -269,6 +269,12 @@ class MiaGatewayError(Exception):
 
     def __init__(self, code, *, attempted=False, attempt_id=None):
         self.code, self.attempted, self.attempt_id = code, attempted, attempt_id
+        from .. import telemetry
+
+        telemetry.set_attributes(
+            telemetry.trace.get_current_span(),
+            **{"ai.reason_code": code, "ai.model_called": attempted},
+        )
         super().__init__(code)
 
 
@@ -372,13 +378,18 @@ def _finish_mia(ident, payload=None, cost_header=None, outcome="provider_error")
         )
 
 
-def mia_outcome(ident, outcome):
+def mia_outcome(ident, outcome, decision=None):
     if outcome not in {"valid", "invalid_response"}:
         raise ValueError("Invalid metadata outcome")
     with transaction() as db:
         db.execute(
             "update care.mia_ai_attempts set outcome=%s where id=%s", (outcome, ident)
         )
+        if decision is not None:
+            db.execute(
+                "update care.mia_ai_attempts set decision_urgency=%s,decision_scope=%s,content_safety=%s where id=%s",
+                (decision.urgency, decision.scope, decision.content_safety, ident),
+            )
 
 
 def classify_mia(body):

@@ -41,6 +41,65 @@ SUPPORT = {
 }
 
 
+VISIT_SUPPORT = {
+    "Cardiology": (
+        "Preparing for your cardiology visit",
+        "https://www.nhs.uk/conditions/high-blood-pressure/",
+        [
+            "Balanced meals with less salt can support heart health. Discuss changes that suit you with your care team.",
+            "Bring blood-pressure readings if your clinician has already asked you to track them.",
+            "Ask which activity is appropriate for your health and fitness before changing your exercise routine.",
+        ],
+    ),
+    "Endocrinology": (
+        "Make the most of your endocrinology visit",
+        "https://www.nhs.uk/tests-and-treatments/blood-tests/",
+        [
+            "Bring recent test results and any readings your care team has asked you to record.",
+            "Write down changes in energy, sleep or daily routines that you want to discuss.",
+            "Keep planned follow-up checks and ask your clinician which everyday habits fit your needs.",
+        ],
+    ),
+    "Allergy and immunology": (
+        "Get ready for your allergy visit",
+        "https://www.nhs.uk/conditions/allergic-rhinitis/",
+        [
+            "Note when symptoms appear and any patterns around pollen, dust, pets or other exposures.",
+            "Reduce exposure to triggers you already know when practical.",
+            "Tell your clinician if symptoms are affecting sleep or your usual activities.",
+        ],
+    ),
+    "Internal medicine": (
+        "A clearer conversation with your doctor",
+        "https://www.nhs.uk/tests-and-treatments/nhs-health-check/",
+        [
+            "Bring the questions that matter most to you and any records you want to discuss.",
+            "Think about your sleep, meals and activity so you can discuss realistic everyday changes.",
+            "Ask your clinician what follow-up checks are appropriate for you.",
+        ],
+    ),
+}
+
+
+def visit_support(upcoming):
+    """Upcoming specialty is context for education, never evidence of a diagnosis."""
+    if not upcoming:
+        return []
+    visit = upcoming[0]
+    support = VISIT_SUPPORT.get(visit["specialty"])
+    if not support:
+        return []
+    return [
+        {
+            "appointment_id": visit["id"],
+            "specialty": visit["specialty"],
+            "title": support[0],
+            "tips": support[2],
+            "source_url": support[1],
+        }
+    ]
+
+
 def profile(actor):
     owned = patients.for_actor(actor)
     name = actor.get("username", "Account")
@@ -122,6 +181,7 @@ def patient(actor):
         "past": past["items"],
         "doctors": doctors,
         "conditions": conditions,
+        "visit_support": visit_support(upcoming["items"]),
         "documents": docs[:3],
     }
 

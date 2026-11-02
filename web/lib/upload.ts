@@ -5,11 +5,20 @@ export async function uploadRecord(
   file: File,
   patientId: string,
   progress: (message: string) => void,
+  options: { syntheticDataConfirmed?: boolean } = {},
 ) {
-  if (file.type !== 'application/pdf') throw new Error('Choose a PDF file.');
+  const accepted = options.syntheticDataConfirmed
+    ? ['application/pdf', 'image/png', 'image/jpeg']
+    : ['application/pdf'];
+  if (!accepted.includes(file.type))
+    throw new Error(
+      options.syntheticDataConfirmed
+        ? 'Choose a PDF, PNG or JPEG file.'
+        : 'Choose a PDF file.',
+    );
   if (!file.size || file.size > 1_000_000)
-    throw new Error('Choose a PDF smaller than 1 MB.');
-  progress('Checking your PDF…');
+    throw new Error('Choose a document smaller than 1 MB.');
+  progress('Checking your document…');
   const hash = Array.from(
     new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer())),
   )
@@ -26,6 +35,7 @@ export async function uploadRecord(
     mime: file.type,
     size_bytes: file.size,
     sha256: hash,
+    ...(options.syntheticDataConfirmed ? { synthetic_data_confirmed: true } : {}),
   });
   progress('Uploading to private storage…');
   if (r.direct) {

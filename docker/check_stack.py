@@ -14,6 +14,15 @@ from docker.runtime import (
 
 
 def check():
+    # The acceptance journey must never silently spend on a live model route.
+    response = httpx.get("http://api:8000/api/v1/health", timeout=10)
+    response.raise_for_status()
+    inference = response.json().get("inference", {})
+    required = {"mia_enabled", "record_guardrail_enabled", "consultation_enabled"}
+    if not required <= inference.keys():
+        raise RuntimeError("Inference status unavailable; update the API before running no-key acceptance")
+    if any(inference[key] for key in required):
+        raise RuntimeError("Live inference is enabled. Acceptance stopped before model calls; use python3 docker/verify_fresh.py for isolated no-key checks")
     from scripts.app.check_seed import check as check_seed
 
     check_seed()
@@ -72,22 +81,27 @@ def check():
                 sort_keys=True,
             ).encode()
         ).hexdigest()
-        # The proxy credential is an additive bootstrap upgrade. Verify every
-        # pre-existing private key first, then advance the private checkpoint.
-        expected_config = config_digest
-        if checkpoint.get("config_schema", 1) == 1:
-            legacy = {
-                key: value for key, value in s.items() if key != "litellm_proxy_key"
-            }
-            expected_config = hashlib.sha256(
-                json.dumps(legacy, sort_keys=True).encode()
-            ).hexdigest()
+        # Additive private gateway/UI settings preserve every prior credential.
+        schema = checkpoint.get("config_schema", 1)
+        excluded = (
+            {"litellm_db_password", "litellm_ui_password", "litellm_salt_key"}
+            if schema < 3
+            else set()
+        )
+        if schema == 1:
+            excluded.add("litellm_proxy_key")
+        previous_settings = {
+            key: value for key, value in s.items() if key not in excluded
+        }
+        expected_config = hashlib.sha256(
+            json.dumps(previous_settings, sort_keys=True).encode()
+        ).hexdigest()
         assert (
             checkpoint["credentials"] == previous_digest
             and checkpoint["config"] == expected_config
         )
-        if checkpoint.get("config_schema", 1) == 1:
-            checkpoint.update(config=config_digest, config_schema=2)
+        if schema < 3:
+            checkpoint.update(config=config_digest, config_schema=3)
             private_write(checkpoint_path, json.dumps(checkpoint))
         passed(
             "default passwords, provider subjects and local signing/database keys survived restart unchanged"
@@ -407,7 +421,7 @@ def check():
                     "credentials": credential_digest,
                     "default_emails": sorted(default_emails),
                     "config": config_digest,
-                    "config_schema": 2,
+                    "config_schema": 3,
                     "booking_id": booking["id"],
                     "upload_id": upload["id"],
                     "signed_version": signed["version"],
@@ -435,6 +449,9 @@ def check():
 
     check_doctor_brief(c, tokens, passed)
     check_mia(c, tokens, passed)
+    from docker.check_prescription_intake import check_prescription_intake
+
+    check_prescription_intake(c, tokens, passed)
     from docker.check_tracking import check_tracking
 
     check_tracking(c, passed)

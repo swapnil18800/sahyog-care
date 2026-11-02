@@ -107,7 +107,7 @@ def attach(actor, id, document_id):
         ).fetchone()
         if not doc or doc["patient_id"] != appointment["patient_id"]:
             deny("ACCESS_DENIED")
-        if doc["state"] not in {"validating", "processing", "ready"}:
+        if doc["state"] not in {"validating", "processing", "ready", "needs_review"}:
             deny("DOCUMENT_NOT_READY", 409)
         existing = db.execute(
             "select 1 from care.appointment_documents where appointment_id=%s and document_id=%s",

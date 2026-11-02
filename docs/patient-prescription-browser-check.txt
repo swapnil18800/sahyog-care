@@ -1,0 +1,4 @@
+PASS: personalised upcoming-specialty guidance with source and no diagnosis assumption; PDFuploadrequiresfictionalconfirmation; unknown file is held with no extracted pages/chat and shared only by explicit owner action.
+PASS: only the assigned doctor sees the explicitly shared upload; sanitised PNG source preview and both mandatory source confirmations precede approval.
+PASS: after checks and doctor review, source details and document-scoped medicine lookup appear with an exact page citation; citation opens source page. Desktop1366/mobile390 checked.
+Temporary UI identities, owned test upload/link and private bytes removed; existing appointments and clinical records retained.

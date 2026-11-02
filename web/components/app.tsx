@@ -25,7 +25,7 @@ import Doctors from './domains/doctors';
 import Records from './domains/records';
 import Clinician from './domains/clinician';
 import DoctorWorkspace from './domains/doctor-workspace';
-import Symptoms from './domains/symptoms';
+import Mia from './domains/mia';
 import Audit from './domains/audit';
 import Reception from './domains/reception';
 import Appointments from './domains/appointments';
@@ -276,7 +276,7 @@ export default function CareApp() {
         ) : path === '/clinician' ? (
           <Clinician me={me} />
         ) : path === '/symptoms' ? (
-          <Symptoms me={me} />
+          <Mia key={me?.id || 'guest'} me={me} />
         ) : path === '/audit' ? (
           <Audit me={me} />
         ) : (

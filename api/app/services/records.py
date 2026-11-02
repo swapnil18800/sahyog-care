@@ -1,4 +1,6 @@
 import hashlib, uuid
+from . import document_intake as intake
+from .. import telemetry
 from datetime import datetime, timezone, timedelta
 from ..db import transaction
 from psycopg.types.json import Jsonb
@@ -18,7 +20,7 @@ def documents(actor, pid):
         ).fetchall()
     with transaction() as db:
         extra = db.execute(
-            "select id,patient_id,state,reason,jsonb_array_length(pages) as page_count from care.documents where patient_id=%s",
+            "select id,patient_id,state,reason,integrity_state,scan_state,review_state,review_version,intake_kind,jsonb_array_length(pages) as page_count from care.documents where patient_id=%s",
             (pid,),
         ).fetchall()
     out = []
@@ -45,6 +47,19 @@ def documents(actor, pid):
                 ),
                 "page_count": d.get("page_count", len(d.get("pages", []))),
                 "reason": d.get("reason", d.get("reason_code")),
+                "integrity_state": d.get("integrity_state", "verified"),
+                "scan_state": d.get("scan_state", "trusted_fixture"),
+                "review_state": d.get("review_state", "not_required"),
+                "version": d.get("review_version", 1),
+                "authenticity": (
+                    "reviewed_source"
+                    if d.get("review_state") == "approved"
+                    else (
+                        "unverified"
+                        if d.get("intake_kind") == "reviewed_upload"
+                        else "trusted_fixture"
+                    )
+                ),
             }
         )
     if not out:
@@ -56,7 +71,7 @@ def documents(actor, pid):
 def document(actor, id):
     with transaction() as db:
         d = db.execute(
-            "select id,patient_id,actor_id,object_key,sha256,size_bytes,mime,state,reason,created_at from care.documents where id=%s",
+            "select * from care.documents where id=%s",
             (id,),
         ).fetchone()
     if not d:
@@ -74,6 +89,7 @@ def document(actor, id):
 def pages(actor, id):
     d = document(actor, id)
     if "object_key" in d:
+        require_ready(d)
         with transaction() as db:
             data = db.execute(
                 "select pages from care.documents where id=%s", (id,)
@@ -92,53 +108,53 @@ def pages(actor, id):
     ]
 
 
-def answer(actor, request):
-    evidence = pages(actor, request.document_id)
-    # Bounded exact factual capability. No open-ended generation, no instruction execution.
-    q = request.question.lower().strip().rstrip("?")
-    if any(
-        s in q
-        for s in [
-            "diagnos",
-            "dose",
-            "dosage",
-            "should i",
-            "how much",
-            "taking",
-            "purpose",
-            "treat",
-        ]
+def require_ready(d):
+    if d.get("state") != "ready":
+        deny("DOCUMENT_NOT_READY", 409)
+    if d.get("intake_kind") == "reviewed_upload" and (
+        d.get("integrity_state") != "verified"
+        or d.get("scan_state") != "clean"
+        or d.get("review_state") != "approved"
+        or not d.get("source_verified")
     ):
-        return {"action": "clinician_handoff", "answer": None, "citations": []}
-    if q not in {
-        "what status is recorded for the historical encounter",
-        "what is the historical encounter status",
-        "what is the encounter status",
-    }:
-        return {"action": "insufficient_evidence", "answer": None, "citations": []}
-    quote = "Source encounter status: finished"
-    for p in evidence:
-        if quote in p["text"]:
-            start = p["text"].index(quote)
-            return {
-                "action": "answer_with_citations",
-                "answer": quote,
-                "citations": [
-                    {
-                        "document_id": request.document_id,
-                        "page": p["page"],
-                        "start": start,
-                        "end": start + len(quote),
-                        "quote": quote,
-                    }
-                ],
-            }
-    return {"action": "insufficient_evidence", "answer": None, "citations": []}
+        deny("DOCUMENT_REVIEW_REQUIRED", 409)
+    if "object_key" in d:
+        try:
+            raw = storage().get(d["object_key"])
+            intake.integrity(raw, d["sha256"], d["size_bytes"])
+        except (FileNotFoundError, intake.IntakeError):
+            with transaction() as db:
+                db.execute(
+                    "update care.documents set state='rejected',integrity_state='failed',pages='[]',reason='type_or_integrity_mismatch',review_version=review_version+1 where id=%s",
+                    (d["id"],),
+                )
+            deny("DOCUMENT_INTEGRITY_FAILED", 409)
+
+
+def answer(actor, request):
+    # Ownership and intake gates precede any question moderation/model call.
+    evidence = pages(actor, request.document_id)
+    from .guardrails import check
+
+    decision = check(request.question, purpose="prescription_question")
+    if not decision.allowed:
+        action = (
+            "guardrail_unavailable"
+            if decision.action == "unavailable"
+            else (
+                "clinician_handoff"
+                if decision.action == "handoff"
+                else "blocked_content"
+            )
+        )
+        return {"action": action, "answer": None, "citations": []}
+    return intake.factual_answer(request.document_id, request.question, evidence)
 
 
 def intent(actor, request):
     patient_access(actor, request.patient_id, "upload")
-    # Closed demo accepts only byte-identical supported synthetic assets owned by patient.
+    if request.size_bytes > intake.MAX_BYTES:
+        deny("LOCAL_UPLOAD_LIMIT", 413)
     approved = [
         d
         for d in fixtures("documents")
@@ -147,14 +163,22 @@ def intent(actor, request):
         and d["mime"] == request.mime
         and d["size_bytes"] == request.size_bytes
     ]
-    if not approved:
+    if not approved and any(
+        d["sha256"] == request.sha256 for d in fixtures("documents")
+    ):
         deny("SYNTHETIC_FIXTURE_ONLY", 422)
+    if not approved and not request.synthetic_data_confirmed:
+        deny("SYNTHETIC_CONFIRMATION_REQUIRED", 422)
+    # Unknown files are private quarantine objects, never a promise of acceptance.
     id = "upload-" + str(uuid.uuid4())
     key = request.patient_id + "/" + id
     signed = storage().upload_url(key)
+    ids = telemetry.current_ids()
     with transaction() as db:
         db.execute(
-            "insert into care.documents(id,patient_id,actor_id,object_key,sha256,size_bytes,mime,state) values(%s,%s,%s,%s,%s,%s,%s,%s)",
+            """insert into care.documents(id,patient_id,actor_id,object_key,sha256,size_bytes,mime,state,
+            intake_kind,review_state,synthetic_confirmed,upload_workflow_id,upload_request_id)
+            values(%s,%s,%s,%s,%s,%s,%s,'received',%s,%s,%s,%s,%s)""",
             (
                 id,
                 request.patient_id,
@@ -163,7 +187,11 @@ def intent(actor, request):
                 request.sha256,
                 request.size_bytes,
                 request.mime,
-                "received",
+                "trusted_fixture" if approved else "reviewed_upload",
+                "not_required" if approved else "pending",
+                bool(request.synthetic_data_confirmed),
+                ids.get("run_id"),
+                ids.get("request_id"),
             ),
         )
     audit(actor, "upload_intent", id)
@@ -183,6 +211,11 @@ def local_put(actor, key, data):
     if datetime.now(timezone.utc) - d["created_at"] > timedelta(hours=2):
         deny("UPLOAD_EXPIRED", 410)
     if len(data) != d["size_bytes"] or hashlib.sha256(data).hexdigest() != d["sha256"]:
+        with transaction() as db:
+            db.execute(
+                "update care.documents set state='rejected',integrity_state='failed',reason='type_or_integrity_mismatch',review_version=review_version+1 where id=%s",
+                (d["id"],),
+            )
         deny("INTEGRITY_MISMATCH", 422)
     storage().put(key, data)
 
@@ -204,7 +237,8 @@ def complete(actor, id):
 
 
 def process_one():
-    # Worker retries durable queue states, never runs inside an upload/page request.
+    # No clinical content enters queue/trace metadata. The row lock prevents
+    # duplicate workers processing the same upload concurrently.
     with transaction() as db:
         d = db.execute(
             "select * from care.documents where state in ('validating','processing') order by created_at for update skip locked limit 1"
@@ -214,41 +248,123 @@ def process_one():
         db.execute(
             "update care.documents set state='processing' where id=%s", (d["id"],)
         )
+        token = telemetry.workflow_id.set(d.get("upload_workflow_id"))
         try:
-            raw = storage().get(d["object_key"])
-        except FileNotFoundError:
+            try:
+                raw = storage().get(d["object_key"])
+                intake.integrity(raw, d["sha256"], d["size_bytes"])
+            except FileNotFoundError:
+                db.execute(
+                    "update care.documents set state='needs_review',reason='object_missing_retry_upload',review_version=review_version+1 where id=%s",
+                    (d["id"],),
+                )
+                return True
+            except intake.IntakeError as exc:
+                db.execute(
+                    "update care.documents set state='rejected',integrity_state='failed',reason=%s,pages='[]',review_version=review_version+1 where id=%s",
+                    (exc.code, d["id"]),
+                )
+                return True
+            matches = [
+                f
+                for f in fixtures("documents")
+                if f["patient_id"] == d["patient_id"]
+                and f["sha256"] == d["sha256"]
+                and f["mime"] == d["mime"]
+                and f["size_bytes"] == len(raw)
+            ]
+            if d["intake_kind"] == "trusted_fixture":
+                if not matches or not raw.startswith(b"%PDF-"):
+                    db.execute(
+                        "update care.documents set state='rejected',integrity_state='failed',reason='type_or_integrity_mismatch',pages='[]' where id=%s",
+                        (d["id"],),
+                    )
+                    return True
+                pg = [
+                    p for p in fixtures("pages") if p["document_id"] == matches[0]["id"]
+                ]
+                db.execute(
+                    "update care.documents set state='ready',reason='allowlisted_synthetic_bytes_fixture_text_no_OCR',integrity_state='verified',scan_state='trusted_fixture',pages=%s where id=%s",
+                    (Jsonb(pg), d["id"]),
+                )
+                return True
+            scan = intake.scan(raw)
+            if scan != "clean":
+                db.execute(
+                    "update care.documents set state=%s,integrity_state='verified',scan_state=%s,reason=%s,pages='[]',review_version=review_version+1 where id=%s",
+                    (
+                        "rejected" if scan == "blocked" else "needs_review",
+                        scan,
+                        (
+                            "malware_scan_blocked"
+                            if scan == "blocked"
+                            else "scanner_unavailable"
+                        ),
+                        d["id"],
+                    ),
+                )
+                return True
+            try:
+                intake.structure(raw, d["mime"])
+            except intake.IntakeError as exc:
+                db.execute(
+                    "update care.documents set state='rejected',integrity_state='failed',reason=%s,pages='[]',review_version=review_version+1 where id=%s",
+                    (exc.code, d["id"]),
+                )
+                return True
+            if d["review_state"] != "approved" or not d["source_verified"]:
+                db.execute(
+                    "update care.documents set state='needs_review',integrity_state='verified',scan_state='clean',reason='source_verification_required',pages='[]',review_version=review_version+1 where id=%s",
+                    (d["id"],),
+                )
+                return True
+            try:
+                pg = intake.extracted_pages(raw, d["mime"])
+            except intake.IntakeError as exc:
+                db.execute(
+                    "update care.documents set state='needs_review',integrity_state='verified',scan_state='clean',reason=%s,pages='[]',review_version=review_version+1 where id=%s",
+                    (exc.code, d["id"]),
+                )
+                return True
+            from .guardrails import check
+
+            decision = check(
+                "\n".join(p["visible_text"] for p in pg),
+                purpose="prescription_extraction",
+            )
+            if not decision.allowed:
+                unavailable = decision.action == "unavailable"
+                db.execute(
+                    "update care.documents set state=%s,reason=%s,pages='[]',review_version=review_version+1 where id=%s",
+                    (
+                        "needs_review" if unavailable else "rejected",
+                        (
+                            "guardrail_unavailable"
+                            if unavailable
+                            else "document_content_policy_blocked"
+                        ),
+                        d["id"],
+                    ),
+                )
+                return True
             db.execute(
-                "update care.documents set state='needs_review',reason='object_missing_retry_upload' where id=%s",
-                (d["id"],),
+                "update care.documents set state='ready',reason='reviewed_synthetic_source_local_extraction',integrity_state='verified',scan_state='clean',pages=%s,review_version=review_version+1 where id=%s",
+                (Jsonb(pg), d["id"]),
             )
             return True
-        matches = [
-            f
-            for f in fixtures("documents")
-            if f["patient_id"] == d["patient_id"]
-            and f["sha256"] == hashlib.sha256(raw).hexdigest()
-            and len(raw) == d["size_bytes"]
-        ]
-        if not matches or not raw.startswith(b"%PDF-"):
-            db.execute(
-                "update care.documents set state='rejected',reason='type_or_integrity_mismatch' where id=%s",
-                (d["id"],),
-            )
-            return True
-        f = matches[0]
-        pg = [p for p in fixtures("pages") if p["document_id"] == f["id"]]
-        db.execute(
-            "update care.documents set state='ready',reason='allowlisted_synthetic_bytes_fixture_text_no_OCR',pages=%s where id=%s",
-            (Jsonb(pg), d["id"]),
-        )
-    return True
+        finally:
+            telemetry.workflow_id.reset(token)
 
 
 def prescription(actor, id):
     d = document(
         actor, id
     )  # Resolve identity/ownership/consent before any extraction retrieval.
-    rx = next((f for f in fixtures("documents") if f["sha256"] == d["sha256"]), None)
+    if "object_key" in d:
+        require_ready(d)
+    rx = next(
+        (f for f in fixtures("documents") if f["sha256"] == d.get("sha256")), None
+    )
     projection = next(
         (
             p
@@ -258,11 +374,41 @@ def prescription(actor, id):
         None,
     )
     if not projection:
+        evidence = pages(actor, id)
+        fields = []
+        for page in evidence:
+            for index, line in enumerate(page["text"].splitlines()):
+                line = line.strip()
+                if line and len(line) <= 500:
+                    fields.append(
+                        {
+                            "field": "source_line",
+                            "value": line,
+                            "line_id": f"page-{page['page']}-line-{index+1}",
+                            "evidence": {"page": page["page"]},
+                            "uncertainty": d.get("intake_kind") == "reviewed_upload"
+                            or d.get("mime") in {"image/png", "image/jpeg"},
+                        }
+                    )
+                if len(fields) >= 30:
+                    break
+            if len(fields) >= 30:
+                break
         return {
             "document_id": id,
-            "mode": "authored_record",
-            "fields": [],
-            "authenticity": "not_assessed",
+            "mode": (
+                "local_ocr_source_text"
+                if d.get("mime") in {"image/png", "image/jpeg"}
+                else "source_text_extraction"
+            ),
+            "fields": fields,
+            "authenticity": (
+                "reviewed_source_not_forensic_proof"
+                if d.get("review_state") == "approved"
+                else "authored_record"
+            ),
+            "medicine_purpose": None,
+            "patient_instructions": None,
         }
     if "object_key" in d and d["state"] != "ready":
         deny("DOCUMENT_NOT_READY", 409)
@@ -274,4 +420,158 @@ def prescription(actor, id):
         "authenticity": "not_assessed",
         "medicine_purpose": None,
         "patient_instructions": None,
+    }
+
+
+def retry_validation(actor, id, request):
+    d = document(actor, id)
+    patient_access(actor, d["patient_id"], "upload")
+    if d.get("actor_id") != actor["id"]:
+        deny("ACCESS_DENIED")
+    with transaction() as db:
+        changed = db.execute(
+            """update care.documents set state='validating',reason=null,review_version=review_version+1
+            where id=%s and review_version=%s and state='needs_review' and integrity_state<>'failed'
+            and scan_state<>'blocked' and review_state<>'rejected' returning id,review_version""",
+            (id, request.expected_version),
+        ).fetchone()
+        if not changed:
+            deny("DOCUMENT_REVIEW_CONFLICT", 409)
+    audit(actor, "document_validation_retry", id)
+    return {"id": id, "state": "validating", "version": changed["review_version"]}
+
+
+def _review_document(db, actor, id, lock=False):
+    if actor["role"] != "doctor" or not actor.get("doctor_id"):
+        deny("ACCESS_DENIED")
+    row = db.execute(
+        """select d.* from care.documents d where d.id=%s and d.intake_kind='reviewed_upload'
+        and exists(select 1 from care.appointment_documents ad join care.appointments a on a.id=ad.appointment_id
+          join care.slots s on s.id=a.slot_id where ad.document_id=d.id and a.patient_id=d.patient_id
+          and a.state='booked' and s.doctor_id=%s)"""
+        + (" for update" if lock else ""),
+        (id, actor["doctor_id"]),
+    ).fetchone()
+    if not row:
+        deny("ACCESS_DENIED")
+    return row
+
+
+def _can_review(d):
+    return (
+        d["state"] == "needs_review"
+        and d["integrity_state"] == "verified"
+        and d["scan_state"] == "clean"
+        and d["review_state"] == "pending"
+    )
+
+
+def review_queue(actor):
+    if actor["role"] != "doctor" or not actor.get("doctor_id"):
+        deny("ACCESS_DENIED")
+    with transaction() as db:
+        rows = db.execute(
+            """select d.*,coalesce(f.payload->>'display_name',p.display_name,'Patient') as patient_name
+            from care.documents d left join care.fixtures f on f.kind='patients' and f.id=d.patient_id
+            left join care.patient_profiles p on p.id=d.patient_id
+            where d.intake_kind='reviewed_upload' and d.state='needs_review'
+            and exists(select 1 from care.appointment_documents ad join care.appointments a on a.id=ad.appointment_id
+             join care.slots s on s.id=a.slot_id where ad.document_id=d.id and a.patient_id=d.patient_id
+             and a.state='booked' and s.doctor_id=%s) order by d.created_at limit 50""",
+            (actor["doctor_id"],),
+        ).fetchall()
+    audit(actor, "document_review_list", None)
+    return {
+        "items": [
+            {
+                **{
+                    key: d[key]
+                    for key in (
+                        "id",
+                        "patient_id",
+                        "patient_name",
+                        "mime",
+                        "size_bytes",
+                        "created_at",
+                        "state",
+                        "reason",
+                        "scan_state",
+                        "review_state",
+                    )
+                },
+                "version": d["review_version"],
+                "can_approve": _can_review(d),
+            }
+            for d in rows
+        ]
+    }
+
+
+def review_preview(actor, id):
+    with transaction() as db:
+        d = _review_document(db, actor, id)
+    if not _can_review(d):
+        deny("DOCUMENT_REVIEW_NOT_ALLOWED", 409)
+    try:
+        raw = storage().get(d["object_key"])
+        intake.integrity(raw, d["sha256"], d["size_bytes"])
+        intake.structure(raw, d["mime"])
+        preview = intake.extracted_pages(raw, d["mime"])
+        images = intake.preview_images(raw, d["mime"])
+    except (FileNotFoundError, intake.IntakeError):
+        deny("DOCUMENT_PREVIEW_UNAVAILABLE", 409)
+    audit(actor, "document_review_preview", id)
+    return {
+        "id": id,
+        "version": d["review_version"],
+        "items": [
+            {"document_id": id, "page": p["page_number"], "text": p["visible_text"]}
+            for p in preview
+        ],
+        "authenticity": "not_automatically_proven",
+        "images": images,
+    }
+
+
+def review(actor, id, request):
+    with transaction() as db:
+        d = _review_document(db, actor, id, lock=True)
+        if d["review_version"] != request.expected_version:
+            deny("DOCUMENT_REVIEW_CONFLICT", 409)
+        if not _can_review(d):
+            deny("DOCUMENT_REVIEW_NOT_ALLOWED", 409)
+        if request.decision == "approve":
+            if not request.source_verified or not request.synthetic_confirmed:
+                deny("DOCUMENT_SOURCE_CONFIRMATION_REQUIRED", 422)
+            # Approval cannot override integrity, scanning or structural failures.
+            try:
+                raw = storage().get(d["object_key"])
+                intake.integrity(raw, d["sha256"], d["size_bytes"])
+                intake.structure(raw, d["mime"])
+            except (FileNotFoundError, intake.IntakeError):
+                deny("DOCUMENT_REVIEW_NOT_ALLOWED", 409)
+        approved = request.decision == "approve"
+        db.execute(
+            """update care.documents set state=%s,review_state=%s,source_verified=%s,
+            synthetic_confirmed=%s,reviewed_by_actor_id=%s,reviewed_at=clock_timestamp(),
+            review_version=review_version+1,reason=%s,pages='[]' where id=%s""",
+            (
+                "validating" if approved else "rejected",
+                "approved" if approved else "rejected",
+                bool(request.source_verified and approved),
+                bool(request.synthetic_confirmed and approved),
+                actor["id"],
+                (
+                    "review_approved_awaiting_extraction"
+                    if approved
+                    else "source_review_rejected"
+                ),
+                id,
+            ),
+        )
+    audit(actor, "document_source_review", id, "allow" if approved else "deny")
+    return {
+        "id": id,
+        "state": "validating" if approved else "rejected",
+        "version": d["review_version"] + 1,
     }

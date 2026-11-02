@@ -1,6 +1,6 @@
 # Local Docker operations
 
-The README is the quick-start source of truth. `Dockerfile` has application, web, PostgreSQL and Auth targets; `compose.yaml` starts all required services. No Docker-in-Docker, host Docker socket mount, hosted Supabase project, managed worker or external model is used.
+The README is the quick-start source of truth. `Dockerfile` has application, web, PostgreSQL and Auth targets; `compose.yaml` starts all required services. No Docker-in-Docker, host Docker socket mount, hosted Supabase project, managed worker is required. Optional external inference is disabled by default.
 
 ## Startup sequence and ports
 
@@ -8,7 +8,7 @@ The README is the quick-start source of truth. `Dockerfile` has application, web
 2. `db`: PostgreSQL 16, private Docker network; initialize separate Auth and application database roles.
 3. `auth`: official Supabase GoTrue v2.197.0 image; email/password enabled, public email/password signup enabled, anonymous login disabled. Local signup and admin-created users are confirmed immediately; no email is delivered. Public signup creates patient-only profiles through the verified API; staff accounts remain operator-provisioned.
 4. `gateway`: localhost **54321**; Auth under `/auth/v1/`, public admin routes blocked. The browser and API still require real user tokens. This is not a substitute authentication system.
-5. `setup`: apply schema/import the explicit seed; provision nine real local Auth users and map verified subjects to app actors. Create an independent expired-caregiver actor/grant. Reruns keep existing account passwords and mutable data.
+5. `setup`: apply schema/import the explicit seed; provision 23 default local Auth users (all 16 doctors, three patients, two caregivers, frontdesk and audit) and map verified subjects to app actors. Seed owned patient histories, once-only patient/doctor appointments, clinics, schedules and rolling live slots. Create an independent expired-caregiver actor/grant. Reruns keep existing account passwords and mutable data.
 6. `api`: localhost **8000**, FastAPI health `/api/v1/health`, contracts `/docs`; least-privilege `care_runtime` login granted the `care_api` group. Browser roles have no private schema grants.
 7. `worker`: process the Postgres queue using the private uploads volume; independent heartbeat health check.
 8. `web`: localhost **3000**; Node 22 / Next.js production server, generated public configuration and server-side `/api` proxy. Server-side session refresh uses the internal gateway URL with the same explicit auth-cookie name as the browser. It compiles at startup so per-machine public configuration is bundled correctly.
@@ -23,7 +23,7 @@ Compose waits for health and successful setup, rather than racing database initi
 | `public_config` | Public Auth URL/client key and frontend proxy origin | bootstrap and web |
 | `database` | Auth password hashes, actor mappings, bookings, immutable notes, audits, processing states | Postgres |
 | `accounts` | Per-machine generated test-account passwords, email/role/subject mapping | setup and explicit human account command only |
-| `uploads` | Known synthetic PDF bytes | API and worker only |
+| `uploads` | Private fictional PDF/image uploads | API and worker only |
 | `verification` | Private persistence-test checkpoint, no credential display | Docker check tool only |
 
 Private account/config files are written with mode 0600 in private volume directories. They are **no-read files for agents**. The normal app/service logs never print them. The human's explicit `accounts list` command intentionally displays the saved local test passwords; never paste its output into tickets, screenshots or commits. This machine-local credential saving is explicitly requested for the local demo and supersedes the earlier provider-only password-storage instruction; it is not a production credential design.
@@ -40,9 +40,9 @@ Default negative-test accounts include patient-002, doctor-001 and a caregiver w
 
 `docker compose --env-file docker/compose.defaults run --rm check` signs in internally with saved credentials and prints only PASS labels. It checks every saved account, identity/consent/role boundaries, idempotent booking, stale slot, citation resolution, real API upload and running worker, linked scribe version/signature gates, withheld patient plan, audit, signup/admin restrictions, and the web proxy. It creates synthetic bookings/uploads/note versions in this demo database and retains them as attributable evidence; later checks reuse the linked booking. It never prints test passwords or tokens. Later runs also verify that saved default credentials/keys, the first linked booking, uploaded document and immutable signed-note hash match the private checkpoint across restarts.
 
-The original seven-group isolated Supabase CLI test suite remains available as the legacy development path; Docker checks are the default setup verification. This minimal local stack deliberately uses private filesystem-backed Docker storage, not the optional hosted Supabase Storage service. No OCR/STT/model or clinical approval is claimed. Large/hosted direct uploads remain a separate deployment gate.
+The original seven-group isolated Supabase CLI test suite remains available as the legacy development path; Docker checks are the default setup verification. This minimal local stack deliberately uses private filesystem-backed Docker storage, not the optional hosted Supabase Storage service. Local printed-image/scanned-PDF OCR and malware scanning are implemented; accuracy is not clinically validated. External transcription/models require explicit private configuration. Clinical approval remains false. Large/hosted direct uploads remain a separate deployment gate.
 
-First setup needs internet access for registry images and npm/Python dependencies. Afterwards the local application makes no paid model/cloud calls; Docker Desktop resources and local disk are still required. This is a local setup, not a production deployment.
+First setup needs internet access for registry images and npm/Python dependencies. With the default no-key configuration, the application makes no paid model calls; Docker Desktop resources and local disk are still required. This is a local setup, not a production deployment.
 
 Official implementation references checked 29 October 2026: [Supabase self-hosted Compose configuration](https://github.com/supabase/supabase/blob/master/docker/docker-compose.yml), [Supabase Auth configuration](https://github.com/supabase/auth/blob/master/README.md), [Docker dependency readiness](https://docs.docker.com/compose/how-tos/startup-order/). No static upstream example signing secrets/passwords are copied.
 
@@ -58,7 +58,7 @@ The current machine also contains `setup-check@sahyog.demo`, created to verify t
 
 ## Optional developer verification of a fresh machine
 
-`python3 docker/verify_fresh.py` builds a uniquely named disposable Compose project with empty volumes and no published host ports, verifies all nine defaults and the linked journey, and removes only that project’s test volumes in a finally block. It never targets `sahyog-care-local`. Its report is `docs/docker-fresh-check.txt`; the main-stack report is `docs/docker-check.txt`. Python is needed only to run this optional developer verifier, not to install or operate the app.
+`python3 docker/verify_fresh.py` builds a uniquely named disposable Compose project with empty volumes and no published host ports, verifies all 23 defaults, doctor coverage, patient/frontdesk boundaries and the linked journey, and removes only that project’s test volumes in a finally block. It never targets `sahyog-care-local`. Its report is `docs/docker-fresh-check.txt`; the main-stack report is `docs/docker-check.txt`. Python is needed only to run this optional developer verifier, not to install or operate the app.
 
 ## Public patient registration
 
@@ -82,6 +82,6 @@ After a source/configuration update, use the README force-recreate command to re
 
 ## Local AI gateway and trace viewer
 
-The stack now also starts an internal LiteLLM proxy, an OpenTelemetry Collector and Jaeger. Only the Jaeger viewer is exposed, at **http://127.0.0.1:16686**; the inference gateway and collector stay on the Docker network. Bootstrap adds a generated internal proxy credential while preserving existing local keys/passwords. Provider keys are passed only to LiteLLM. Model inference stays disabled with the normal no-key startup command. See [Jev configuration and tracking](JEV_AND_TRACKING.md).
+The stack now also starts an internal LiteLLM proxy, an OpenTelemetry Collector and Jaeger. The Jaeger viewer is exposed at **http://127.0.0.1:16686** and LiteLLM at **http://127.0.0.1:4000/ui**, both on loopback. The collector stays on the Docker network. LiteLLM requires a separate generated operator login; display it privately with `docker compose --env-file docker/compose.defaults run --rm accounts dashboard`. Its database/role cannot access clinical/Auth schemas. Bootstrap adds a generated internal proxy credential while preserving existing local keys/passwords. Provider keys are passed only to LiteLLM. Model inference stays disabled with the normal no-key startup command. See [Jev configuration and tracking](JEV_AND_TRACKING.md).
 
-Jaeger diagnostics are metadata-only and ephemeral in this local setup; request/audit/model-attempt metadata persists in PostgreSQL. The trace viewer is local operational tooling, not a patient-facing record store. `docker/fresh-check.yaml` resets its published port for isolated acceptance projects.
+Jaeger diagnostics are metadata-only and ephemeral in this local setup; request/audit/model-attempt metadata persists in PostgreSQL. The trace viewer is local operational tooling, not a patient-facing record store. `docker/fresh-check.yaml` resets the LiteLLM and Jaeger published ports for isolated acceptance projects. The acceptance runner refuses live-inference flags before model calls; use the fresh verifier while keeping the main app live.

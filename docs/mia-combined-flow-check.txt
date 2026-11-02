@@ -1,0 +1,2 @@
+PASS: native Jev System One request, validated decisions, questions and scoped live doctors; urgent override; invalid output abstains; controls make no extra model call
+PASS: real PostgreSQL per-attempt cost/status/request/trace/workflow/turn accounting and metadata-only request records; provider mocked, no paid calls

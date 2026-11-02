@@ -1,0 +1,3 @@
+PASS: untrusted fictional text PDF, PNG and scanned PDF require clean ClamAV plus explicitly shared assigned-doctor review before local extraction, OCR and exact-cited prescription facts
+PASS: unready/rejected record pages and Q&A are blocked; source-review confirmation/version checks and patient/caregiver/Frontdesk/unassigned-doctor boundaries hold
+PASS: post-processing byte tampering clears extracted pages and blocks every prescription/Q&A path

@@ -80,16 +80,18 @@ export function Empty({ title, children }: { title: string; children: ReactNode 
 }
 export function CitationLink({
   document,
+  label,
   page,
   onClick,
 }: {
   document: string;
+  label?: string;
   page: number;
   onClick: () => void;
 }) {
   return (
     <button className="citation" onClick={onClick}>
-      {document} · Page {page} ↗
+      {label || document} · Page {page} ↗
     </button>
   );
 }

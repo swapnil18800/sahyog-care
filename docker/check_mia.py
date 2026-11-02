@@ -77,8 +77,8 @@ def check_mia(client, tokens, passed):
             and data["booking"] is None
         )
         assert not data["clinical_approved"] and not data["model_called"]
-        if action != "boundary":
-            assert data["call112"] and data["emergency_url"] == "tel:112"
+        assert data["call112"] == (action == "emergency")
+        assert data["emergency_url"] == ("tel:112" if action == "emergency" else None)
         assert data["context"]["city"] is None
     screen = client.post("/mia/message", json={"message": "I have a mild cough"}).json()
     assert screen["action"] == "check_symptoms" and not screen["doctors"]
