@@ -5,6 +5,7 @@ question with its urgency/scope questions in its existing single model attempt.
 Historical guardrail ledger rows remain intact; raw input/output is never logged.
 """
 
+from ..telemetry import traced
 import json
 import uuid
 from decimal import Decimal, InvalidOperation
@@ -55,6 +56,7 @@ def parse(payload):
     )
 
 
+@traced("ai.budget_admission")
 def reserve(body, purpose):
     cfg, proxy = guardrail_settings(), proxy_settings()
     if (
@@ -114,6 +116,7 @@ def dispatch(ident):
         )
 
 
+@traced("ai.cost_settlement")
 def finish(ident, payload=None, outcome="provider_error"):
     usage = payload.get("usage", {}) if isinstance(payload, dict) else {}
     usage = usage if isinstance(usage, dict) else {}
@@ -175,6 +178,7 @@ def classify(text, purpose):
                 json=body,
                 timeout=httpx.Timeout(25, connect=5),
             )
+            telemetry.http_result(telemetry.trace.get_current_span(), result.status_code)
         if result.status_code != 200 or len(result.content) > 8192:
             raise GuardrailError(
                 "GUARDRAIL_PROVIDER_UNAVAILABLE", attempted=True, attempt_id=ident

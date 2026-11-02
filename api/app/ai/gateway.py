@@ -3,6 +3,7 @@
 The ledger contains metadata only. Unknown provider charges retain their reservation.
 """
 
+from ..telemetry import traced
 import base64
 import json
 import uuid
@@ -27,6 +28,7 @@ PRICING = {
 MAX_OUTPUT = 6000
 
 
+@traced("ai.budget_admission")
 def _reserve(actor, consultation_id, task, model, input_bound, audio=False):
     cfg = settings()
     if not cfg.enabled:
@@ -78,6 +80,7 @@ def _reserve(actor, consultation_id, task, model, input_bound, audio=False):
     return ident
 
 
+@traced("ai.cost_settlement")
 def _finish(ident, payload=None):
     usage = payload.get("usage", {}) if isinstance(payload, dict) else {}
     actual = None
@@ -157,10 +160,7 @@ def run(actor, consultation_id, task, content, input_bound, *, audio=False):
                 json=body,
                 timeout=httpx.Timeout(120, connect=10),
             )
-            telemetry.set_attributes(
-                telemetry.trace.get_current_span(),
-                **{"http.response.status_code": response.status_code},
-            )
+            telemetry.http_result(telemetry.trace.get_current_span(), response.status_code)
         if response.status_code != 200:
             deny("AI_PROVIDER_UNAVAILABLE", 503)
         payload = response.json()
@@ -282,6 +282,7 @@ class MiaGatewayError(Exception):
         super().__init__(code)
 
 
+@traced("ai.budget_admission")
 def _reserve_mia(input_bound):
     from .. import telemetry
 
@@ -340,6 +341,7 @@ def _mia_dispatch(ident):
         )
 
 
+@traced("ai.cost_settlement")
 def _finish_mia(ident, payload=None, cost_header=None, outcome="provider_error"):
     usage = payload.get("usage", {}) if isinstance(payload, dict) else {}
     usage = usage if isinstance(usage, dict) else {}
@@ -420,6 +422,7 @@ def classify_mia(body):
                 url, headers=headers, json=body, timeout=httpx.Timeout(25, connect=5)
             )
         cost = result.headers.get("x-litellm-response-cost")
+            telemetry.http_result(telemetry.trace.get_current_span(), result.status_code)
         if result.status_code != 200 or len(result.content) > 65536:
             raise MiaGatewayError(
                 "MIA_PROVIDER_UNAVAILABLE", attempted=True, attempt_id=ident

@@ -1,5 +1,6 @@
 """Deterministic, read-only doctor context; no free-form clinical inference or tool execution."""
 
+from ..telemetry import traced
 import re
 from datetime import timedelta
 from ..db import transaction
@@ -191,6 +192,7 @@ def classify(message):
     return "boundary"
 
 
+@traced("chat.build_doctor_reply")
 def answer(
     actor,
     message,
@@ -303,6 +305,7 @@ def answer(
     return result
 
 
+@traced("chat.doctor")
 def respond(actor, request):
     from . import chat_memory
 

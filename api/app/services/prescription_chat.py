@@ -4,6 +4,7 @@ No generation, brand guessing, dose advice or patient-specific recommendations.
 Client history supplies topic hints only; evidence is always re-read and authorised.
 """
 
+from ..telemetry import traced
 import re
 from .document_intake import factual_answer
 
@@ -179,6 +180,7 @@ def medicine_citations(lines, selected, question=None):
     return out[:8]
 
 
+@traced("chat.build_prescription_reply")
 def answer(document_id, question, pages, history=(), medicine_name=None):
     # A pasted question/answer never creates source evidence or a new medicine.
     lines = list(source_lines(document_id, pages))

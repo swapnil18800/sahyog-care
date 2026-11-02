@@ -5,6 +5,7 @@ moderation. Passing this boundary never certifies medical safety, authenticity,
 clinical appropriateness or permission to read a record.
 """
 
+from ..telemetry import traced
 import re
 import unicodedata
 from dataclasses import dataclass
@@ -60,6 +61,7 @@ def normalize(text):
     )
 
 
+@traced("safety.check_input")
 def check(text, *, purpose="symptoms", semantic=True):
     if purpose not in PURPOSES:
         raise ValueError("Invalid guardrail purpose")

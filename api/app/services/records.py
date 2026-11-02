@@ -1,3 +1,4 @@
+from ..telemetry import traced
 import hashlib, uuid
 from . import document_intake as intake
 from .. import telemetry
@@ -68,6 +69,7 @@ def documents(actor, pid):
     return out
 
 
+@traced("source.document_access")
 def document(actor, id):
     with transaction() as db:
         d = db.execute(
@@ -86,6 +88,7 @@ def document(actor, id):
     return d
 
 
+@traced("source.authorized_pages")
 def pages(actor, id):
     d = document(actor, id)
     if "object_key" in d:
@@ -131,6 +134,7 @@ def require_ready(d):
             deny("DOCUMENT_INTEGRITY_FAILED", 409)
 
 
+@traced("chat.prescription")
 def answer(actor, request):
     # Ownership and intake gates precede any question moderation/model call.
     evidence = pages(actor, request.document_id)
@@ -210,6 +214,7 @@ def answer(actor, request):
     return result
 
 
+@traced("upload.create_intent")
 def intent(actor, request):
     patient_access(actor, request.patient_id, "upload")
     if request.size_bytes > intake.MAX_BYTES:
@@ -257,6 +262,7 @@ def intent(actor, request):
     return {"id": id, "object_key": key, "expires_in": 7200, **signed}
 
 
+@traced("upload.store_file")
 def local_put(actor, key, data):
     with transaction() as db:
         d = db.execute(
@@ -279,6 +285,7 @@ def local_put(actor, key, data):
     storage().put(key, data)
 
 
+@traced("upload.complete")
 def complete(actor, id):
     d = document(actor, id)
     patient_access(actor, d["patient_id"], "upload")
@@ -592,6 +599,7 @@ def review_preview(actor, id):
     }
 
 
+@traced("source.file_preview")
 def source_preview(actor, id):
     """Owner-only sanitised file view, independent of clinical source approval."""
     d = document(actor, id)
@@ -615,6 +623,7 @@ def source_preview(actor, id):
     return {"id": id, "images": images, "authenticity": "not_automatically_proven"}
 
 
+@traced("upload.review")
 def review(actor, id, request):
     with transaction() as db:
         d = _review_document(db, actor, id, lock=True)

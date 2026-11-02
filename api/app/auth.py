@@ -1,3 +1,4 @@
+from .telemetry import traced
 import httpx
 from fastapi import Header
 from . import config
@@ -5,6 +6,7 @@ from .db import transaction
 from .errors import deny
 
 
+@traced("auth.verify_session")
 def actor(authorization: str | None = Header(default=None)):
     if not authorization or not authorization.startswith("Bearer "):
         deny("SIGN_IN_REQUIRED", 401)

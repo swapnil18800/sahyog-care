@@ -11,7 +11,7 @@ import time
 import uuid
 from contextlib import contextmanager
 from contextvars import ContextVar
-from functools import lru_cache
+from functools import lru_cache, wraps
 
 from opentelemetry import trace
 from opentelemetry.sdk.resources import Resource
@@ -24,6 +24,7 @@ from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapProp
 request_id = ContextVar("request_id", default=None)
 workflow_id = ContextVar("workflow_id", default=None)
 turn_id = ContextVar("turn_id", default=None)
+suppressed = ContextVar("telemetry_suppressed", default=False)
 
 # Keep names static. Never accept span names supplied by a browser/model.
 SPAN_NAMES = {
@@ -39,6 +40,34 @@ SPAN_NAMES = {
     "consultation.workflow",
     "consultation.transcription",
     "consultation.soap",
+    "auth.verify_session",
+    "access.patient_scope",
+    "access.encounter_assignment",
+    "db.transaction",
+    "db.query",
+    "chat.doctor",
+    "chat.prescription",
+    "chat.build_doctor_reply",
+    "chat.build_prescription_reply",
+    "source.authorized_pages",
+    "source.document_access",
+    "source.file_preview",
+    "memory.read",
+    "memory.authorize_source",
+    "memory.prepare_turn",
+    "memory.save_turn",
+    "memory.update_consent",
+    "memory.forget",
+    "safety.check_input",
+    "ai.budget_admission",
+    "ai.cost_settlement",
+    "soap.validate_source",
+    "soap.build_draft",
+    "soap.validate_evidence",
+    "upload.create_intent",
+    "upload.store_file",
+    "upload.complete",
+    "upload.review",
 }
 ATTRIBUTES = {
     "http.request.method",
@@ -61,6 +90,17 @@ ATTRIBUTES = {
     "tracking.persisted",
     "operation.outcome",
     "operation.processed",
+    "operation.reason_code",
+    "operation.name",
+    "operation.mode",
+    "db.operation.name",
+    "memory.enabled",
+    "memory.replayed",
+    "memory.turn_count",
+    "ai.cost_status",
+    "ai.actual_usd",
+    "ai.input_tokens",
+    "ai.output_tokens",
 }
 SAFE_VALUE = re.compile(r"^[A-Za-z0-9_./:{}-]{1,180}$")
 
@@ -104,6 +144,9 @@ def set_attributes(span, **values):
 def safe_span(name, **attributes):
     if name not in SPAN_NAMES:
         raise ValueError("Unregistered metadata span")
+    if suppressed.get():
+        yield trace.INVALID_SPAN
+        return
     # record_exception/set_status_on_exception defaults would export raw exception
     # strings. Disable both, and record only a fixed outcome ourselves.
     with (
@@ -126,10 +169,44 @@ def safe_span(name, **attributes):
         )
         try:
             yield span
-        except BaseException:
+        except BaseException as exc:
             span.set_status(Status(StatusCode.ERROR))
             set_attributes(span, **{"operation.outcome": "error"})
+            # Only application-authored denial codes, never exception messages.
+            from fastapi import HTTPException
+
+            if isinstance(exc, HTTPException) and isinstance(exc.detail, dict):
+                code = exc.detail.get("code")
+                if isinstance(code, str) and re.fullmatch(r"[A-Z_]{3,80}", code):
+                    set_attributes(span, **{"operation.reason_code": code})
             raise
+        else:
+            if span.is_recording() and span.status.status_code == StatusCode.UNSET:
+                span.set_status(Status(StatusCode.OK))
+                set_attributes(span, **{"operation.outcome": "success"})
+
+
+def traced(name):
+    """Trace a synchronous service boundary without inspecting arguments/content."""
+    if name not in SPAN_NAMES:
+        raise ValueError("Unregistered metadata span")
+
+    def decorate(fn):
+        @wraps(fn)
+        def wrapped(*args, **kwargs):
+            with safe_span(name):
+                return fn(*args, **kwargs)
+
+        return wrapped
+
+    return decorate
+
+
+def http_result(span, status):
+    set_attributes(span, **{"http.response.status_code": status})
+    if status >= 400:
+        span.set_status(Status(StatusCode.ERROR))
+        set_attributes(span, **{"operation.outcome": "rejected" if status < 500 else "error"})
 
 
 def current_ids():

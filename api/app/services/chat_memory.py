@@ -4,6 +4,7 @@ Store at most twelve user questions plus validated topic metadata. Reconstruct
 answers from current authorised services; never replay stale clinical snapshots.
 """
 
+from ..telemetry import traced
 import hashlib
 import json
 from contextlib import contextmanager
@@ -38,6 +39,7 @@ def signature(pages):
     ).hexdigest()
 
 
+@traced("memory.authorize_source")
 def source(actor, flow, context):
     role(actor, flow)
     if flow == "doctor":
@@ -141,6 +143,7 @@ def project(actor, flow, context, row, pages=None):
     return out
 
 
+@traced("memory.read")
 def read(actor, flow, context):
     try:
         pages = source(actor, flow, context)
@@ -177,6 +180,7 @@ def read(actor, flow, context):
     return out
 
 
+@traced("memory.update_consent")
 def update(actor, flow, context, request):
     pages = source(actor, flow, context)
     with scoped(actor) as db:
@@ -217,6 +221,7 @@ def update(actor, flow, context, request):
     return read(actor, flow, context)
 
 
+@traced("memory.forget")
 def forget(actor, flow, context, version, turn_id=None):
     # Owners may erase memory even if a source is no longer readable/ready.
     role(actor, flow)
@@ -240,6 +245,7 @@ def forget(actor, flow, context, version, turn_id=None):
     return read(actor, flow, context) if turn_id else metadata()
 
 
+@traced("memory.prepare_turn")
 def prepare(actor, flow, context, version, turn_id, question, pages=None):
     role(actor, flow)
     if version is None:
@@ -262,6 +268,7 @@ def prepare(actor, flow, context, version, turn_id, question, pages=None):
     return row, None
 
 
+@traced("memory.save_turn")
 def append(actor, flow, context, row, turn_id, question, response, selected_date=None):
     if row is None:
         return None

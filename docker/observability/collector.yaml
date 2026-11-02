@@ -23,7 +23,7 @@ processors:
           - keep_keys(attributes, ["service.name", "service.version", "deployment.environment.name"])
       - context: span
         statements:
-          - keep_keys(attributes, ["http.request.method", "http.route", "http.response.status_code", "request.id", "workflow.id", "turn.id", "graph.node", "ai.task", "ai.model", "ai.attempt_id", "ai.proxy_call_id", "ai.status", "ai.reason_code", "ai.model_called", "ai.clinical_approved", "ai.transport", "ai.endpoint", "tracking.persisted", "operation.outcome", "operation.processed"])
+          - keep_keys(attributes, ["ai.actual_usd", "ai.attempt_id", "ai.clinical_approved", "ai.cost_status", "ai.endpoint", "ai.input_tokens", "ai.model", "ai.model_called", "ai.output_tokens", "ai.proxy_call_id", "ai.reason_code", "ai.status", "ai.task", "ai.transport", "db.operation.name", "graph.node", "http.request.method", "http.response.status_code", "http.route", "memory.enabled", "memory.replayed", "memory.turn_count", "operation.mode", "operation.name", "operation.outcome", "operation.processed", "operation.reason_code", "request.id", "tracking.persisted", "turn.id", "workflow.id"])
           - set(status.message, "")
   batch:
     timeout: 1s

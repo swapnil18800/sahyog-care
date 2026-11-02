@@ -4,6 +4,7 @@ No cross-patient or automatic long-term memory. Each future node can reuse the s
 scoped state and gateway without moving authorization or publication into a model.
 """
 
+from ..telemetry import traced
 from typing import TypedDict
 from langgraph.graph import StateGraph, START, END
 from langsmith import tracing_context
@@ -23,6 +24,7 @@ class DraftState(TypedDict, total=False):
     mode: str
 
 
+@traced("soap.validate_source")
 def validate(state):
     text = state["transcript"].strip()
     if not text or len(text) > 40000 or "\x00" in text:
@@ -60,6 +62,7 @@ def extractive(transcript):
     return out
 
 
+@traced("soap.build_draft")
 def draft(state):
     if settings().enabled:
         try:
@@ -89,6 +92,7 @@ def draft(state):
     return {"soap": soap, "mode": mode}
 
 
+@traced("soap.validate_evidence")
 def ground(state):
     for value in state["soap"].values():
         if value == "Not discussed.":

@@ -1,9 +1,11 @@
+from ..telemetry import traced
 from datetime import datetime
 from ..config import utc_now
 from ..errors import deny
 from .core import fixtures, audit
 
 
+@traced("access.patient_scope")
 def patient_access(actor, patient_id, purpose, resource=None):
     if actor["role"] == "patient" and patient_id in actor["patient_ids"]:
         return
@@ -31,6 +33,7 @@ def patient_access(actor, patient_id, purpose, resource=None):
     deny()
 
 
+@traced("access.encounter_assignment")
 def encounter_access(actor, encounter):
     if actor["role"] != "doctor" or actor.get("doctor_id") != encounter["doctor_id"]:
         audit(actor, "encounter", encounter["id"], "deny")

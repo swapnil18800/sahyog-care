@@ -102,6 +102,12 @@ async def trace(request, call_next):
                     "http.response.status_code": response.status_code,
                 },
             )
+            # Route templates contain no concrete patient/document identifiers.
+            route = telemetry.route_template(request)
+            method = request.method if request.method in {"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"} else "OTHER"
+            span.update_name(method + " " + route)
+            telemetry.set_attributes(span, **{"operation.name": "api.request"})
+            telemetry.http_result(span, response.status_code)
             persisted = await run_in_threadpool(
                 telemetry.record_request,
                 request,
