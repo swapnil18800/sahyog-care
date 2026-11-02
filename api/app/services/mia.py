@@ -205,6 +205,7 @@ def classify_symptoms(state):
         "model": "typesafe/jev-1.14",
         "urgency": decision.urgency,
         "scope": decision.scope,
+        "reason_code": decision.reason_code,
     }
     if decision.urgency == "emergency":
         return {
@@ -234,8 +235,20 @@ def classify_symptoms(state):
             },
         }
     if decision.urgency != "routine_candidate" or not decision.kind:
+        clarification_codes = {
+            "MIA_MORE_INFORMATION_REQUIRED",
+            "MIA_ROUTINE_CONFIDENCE_LOW",
+            "MIA_INFORMATION_CONFIDENCE_LOW",
+            "MIA_SCOPE_CONFIDENCE_LOW",
+        }
+        result = handoff()
+        if decision.reason_code in clarification_codes:
+            result = response(
+                "clarify",
+                "Could you describe your symptoms together with how long you’ve had them and whether they are mild, severe or getting worse? I need a little more detail before asking the safety questions and showing doctor options.",
+            )
         return {
-            "response": handoff(),
+            "response": result,
             "assessment": assessment,
             "moderation": checked.metadata(),
             "model_called": True,

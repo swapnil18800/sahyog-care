@@ -247,3 +247,17 @@ The user-authorized synthetic navigator now asks explicit urgent-concern/adult/c
 Private settings were never read or displayed. Main inference is now enabled; the default acceptance runner refuses live flags before model calls. Use the isolated fresh-stack runner for further no-key regression checks. Clinical approval remains false. All changes remain uncommitted.
 
 Inspected browser evidence: [mobile upload hold](screenshots/patient-upload-held-390.png), [doctor source review](screenshots/doctor-source-review-1366.png), [mobile source-linked question](screenshots/patient-prescription-chat-390.png). These captures precede the final shorter question placeholder and source-link label polish.
+
+## Mia clarification recovery — 2 November 2026
+
+[142 focused tests](mia-clarification-check.txt) passed in Docker with mocked inference, covering the exact sneezing/itchy-nose description, mandatory safety questions, no second model call for fixed controls, uncertainty clarification, preserved model labels/reason codes, explicit unsupported/concerning handoff and emergency precedence. No clinical thresholds were lowered. Native question wording now treats a clear nasal symptom pair as enough to consider follow-up questions without requiring a diagnosed/seasonal allergy. A missing-information or confidence abstention asks for a fuller description instead of the generic handoff; it still exposes no doctor options or navigation token. The validated labels remain visible alongside the failing policy reason in the response and metadata-only validation trace.
+
+The API image was rebuilt and API/worker restarted using Docker-loaded private settings. No private settings were read and no paid call was made. Live Jev classification after this wording change remains unverified; the earlier live result is preserved as historical evidence. No frontend/schema change was needed. Diff checks passed; changes remain uncommitted.
+
+## App-wide request tracking — 2 November 2026
+
+[158 focused tests](request-tracking-unit-check.txt) passed, covering JSON tracking metadata validation/removal, payload/header mismatch, strict domain validation, JSON body bounds, retained route metadata, existing telemetry privacy and Mia safety. TypeScript checks and production Docker startup passed; API, worker and web became healthy with the private settings loaded by Docker. No private settings were read or printed.
+
+The initially added request-tracking panel and its browser store were removed following the user’s correction. JSON payload correlation and independent server IDs remain. [Browser checks](request-tracking-browser-check.txt) verify the payload/header linkage without exposing a tracking panel.
+
+[LiteLLM UI checks](litellm-ui-check.txt) reconfirmed operator login, wrong-password denial, configured models and clinical/Auth database isolation. No provider inference was performed. [Tracking semantics and dashboard instructions](JEV_AND_TRACKING.md#api-tracking-payload) distinguish client correlation from the authoritative server ID and distributed trace. Changes remain uncommitted.

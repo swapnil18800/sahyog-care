@@ -167,7 +167,7 @@ Patient Home offers **Talk to Mia** for public city/doctor/time choices and expl
 
 Mia's optional decision model is **`typesafe/jev-1.14`**, using native typed questions through local LangGraph → LiteLLM → OpenRouter. To enable it, add `MIA_AI_ENABLED=true`, `MIA_CLASSIFICATION_MODEL=typesafe/jev-1.14` and your `OPENROUTER_API_KEY` in your private `.env`, then use the explicit private-file startup command above. `.env.example` lists budget/rate settings; no private file is read by agents. Default startup remains offline.
 
-Every API call has a server request ID, an OpenTelemetry trace ID and workflow/turn correlation. Mia carries workflow correlation through sign-in and appointment confirmation. Errors show a short support reference. **http://127.0.0.1:16686** opens local Jaeger; model-attempt costs/status and request metadata persist in PostgreSQL. Traces exclude symptoms, notes, transcripts and credentials. See [setup, SQL inspection and trace boundaries](docs/JEV_AND_TRACKING.md).
+Every API call has a server request ID, an OpenTelemetry trace ID and workflow/turn correlation. The shared client adds a code-generated `tracking_id` to JSON payloads (correlation headers for GET/binary requests); the API generates its own authoritative ID. IDs are never created by the model or included in its input. Mia carries workflow correlation through sign-in and appointment confirmation. Errors show a short support reference. **http://127.0.0.1:16686** opens local Jaeger; model-attempt costs/status and request metadata persist in PostgreSQL. Traces exclude symptoms, notes, transcripts and credentials. See [setup, SQL inspection and trace boundaries](docs/JEV_AND_TRACKING.md).
 
 ## Patient prescriptions and input safety
 

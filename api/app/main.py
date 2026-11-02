@@ -50,6 +50,9 @@ from .schemas import (
 from .services import preparation
 
 app = FastAPI(title="Sahyog Care API", version="1.0.0")
+from .tracking_payload import TrackingPayloadMiddleware
+
+app.add_middleware(TrackingPayloadMiddleware)
 Actor = Annotated[dict, Depends(actor)]
 
 
@@ -108,6 +111,7 @@ async def trace(request, call_next):
             telemetry.set_attributes(span, **{"tracking.persisted": persisted})
             ids = telemetry.current_ids()
             response.headers["X-Trace-ID"] = tid
+            response.headers["X-Tracking-ID"] = tid
             response.headers["X-OTel-Trace-ID"] = ids["otel_trace_id"] or ""
             response.headers["X-Workflow-ID"] = ids["run_id"]
             response.headers["X-Turn-ID"] = ids["turn_id"]
@@ -128,7 +132,11 @@ async def http_error(request, exc):
 
 @app.get("/api/v1/health")
 def health():
-    from .ai.settings import mia_settings, guardrail_settings, settings as consultation_settings
+    from .ai.settings import (
+        mia_settings,
+        guardrail_settings,
+        settings as consultation_settings,
+    )
 
     mia_config, guard_config = mia_settings(), guardrail_settings()
     return {

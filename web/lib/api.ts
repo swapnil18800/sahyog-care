@@ -27,6 +27,16 @@ export async function api<T = unknown>(
   init: RequestInit = {},
   correlation: RequestCorrelation = requestCorrelation(),
 ): Promise<T> {
+  let body = init.body;
+  if (typeof body === 'string') {
+    try {
+      const parsed = JSON.parse(body);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed))
+        body = JSON.stringify({ ...parsed, tracking_id: correlation.turnId });
+    } catch {
+      /* Domain validation handles malformed bodies. */
+    }
+  }
   const session = await supabase()?.auth.getSession();
   const token = session?.data.session?.access_token;
   const headers = new Headers(init.headers);
@@ -37,7 +47,12 @@ export async function api<T = unknown>(
   headers.set('X-Turn-ID', correlation.turnId);
   let response: Response;
   try {
-    response = await fetch('/api/v1' + path, { ...init, cache: 'no-store', headers });
+    response = await fetch('/api/v1' + path, {
+      ...init,
+      body,
+      cache: 'no-store',
+      headers,
+    });
   } catch {
     throw new ApiError('NETWORK_UNAVAILABLE', 0, correlation);
   }

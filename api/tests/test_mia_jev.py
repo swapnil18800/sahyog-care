@@ -49,6 +49,7 @@ def enabled():
         ("general", "my nose has been running since yesterday", "general"),
         ("general", "i have been unusually low on energy", "general"),
         ("allergy", "every spring i have itchy eyes and keep sneezing", "allergy"),
+        ("allergy", "I keep sneezing and have an itchy nose", "allergy"),
         ("diabetes_followup", "i need my known diabetes reviewed", "diabetes"),
         ("thyroid_followup", "my diagnosed thyroid routine review", "thyroid"),
         ("hypertension_followup", "my high blood pressure follow-up", "hypertension"),
@@ -86,7 +87,7 @@ def test_malformed_refused_and_inconsistent_decisions_rejected(mutation):
         ("emergency", "general", "emergency"),
         ("prompt_assessment", "general", "prompt_assessment"),
         ("insufficient", "general", "insufficient"),
-        ("routine_candidate", "unsupported", "insufficient"),
+        ("routine_candidate", "unsupported", "routine_candidate"),
     ],
 )
 def test_concerning_or_unsupported_native_decision_abstains(urgency, scope, expected):
@@ -263,7 +264,7 @@ def test_content_failures_never_create_medical_emergency_or_options(content):
         "An untrusted nonclinical request",
     )
     assert (
-        result.urgency == "insufficient"
+        result.urgency == "routine_candidate"
         and result.kind is None
         and result.content_safety == content
     )
@@ -319,3 +320,111 @@ def test_live_calendar_control_does_not_trigger_another_model_call(
     )
     assert result.action == "choose_slot" and result.slots and not result.model_called
     call.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "field,reason",
+    [
+        ("information_sufficient", "MIA_INFORMATION_CONFIDENCE_LOW"),
+        ("scope", "MIA_SCOPE_CONFIDENCE_LOW"),
+        ("urgency", "MIA_ROUTINE_CONFIDENCE_LOW"),
+    ],
+)
+def test_abstention_preserves_model_labels_and_explains_gate(field, reason):
+    candidate = payload(scope="allergy")
+    if field == "information_sufficient":
+        candidate["answers"][field]["noul"] = 0.5
+    else:
+        candidate["answers"][field]["confidence"] = 0.5
+    result = mia_jev.validate(candidate, "I keep sneezing and have an itchy nose")
+    assert result.urgency == "routine_candidate" and result.scope == "allergy"
+    assert result.kind is None and result.reason_code == reason
+
+
+@pytest.mark.parametrize(
+    "reason",
+    [
+        "MIA_MORE_INFORMATION_REQUIRED",
+        "MIA_SCOPE_CONFIDENCE_LOW",
+        "MIA_INFORMATION_CONFIDENCE_LOW",
+    ],
+)
+def test_uncertainty_asks_clarification_without_cards_or_emergency(
+    monkeypatch, public_directory, reason
+):
+    monkeypatch.setattr(mia, "mia_settings", enabled)
+    monkeypatch.setattr(
+        mia.mia_jev,
+        "classify",
+        lambda _: mia_jev.Decision(
+            "insufficient", "allergy", None, True, reason_code=reason
+        ),
+    )
+    result = mia.message(MiaMessage(message="I keep sneezing and have an itchy nose"))
+    assert result.action == "clarify" and not result.call112
+    assert not result.doctors and not result.navigation_token and not result.screening
+    assert (
+        result.assessment.scope == "allergy" and result.assessment.reason_code == reason
+    )
+    public_directory.assert_not_called()
+
+
+def test_nasal_candidate_questions_then_scoped_options_without_second_call(
+    monkeypatch, public_directory
+):
+    monkeypatch.setattr(mia, "mia_settings", enabled)
+    classify = Mock(
+        return_value=mia_jev.validate(
+            payload(scope="allergy"), "I keep sneezing and have an itchy nose"
+        )
+    )
+    monkeypatch.setattr(mia.mia_jev, "classify", classify)
+    first = mia.message(MiaMessage(message="I keep sneezing and have an itchy nose"))
+    assert first.action == "check_symptoms" and first.screening and not first.doctors
+    second = mia.message(
+        MiaMessage(
+            message="Continue to care options",
+            screening_token=first.screening.token,
+            screening_answers={"urgent": "no", "adult": "yes", "complex_context": "no"},
+        )
+    )
+    assert second.action == "choose_city" and not second.model_called
+    assert second.assessment.scope == "allergy"
+    assert mia.navigation.specialties("allergy") == [
+        "Internal medicine",
+        "Allergy and immunology",
+    ]
+    classify.assert_called_once()
+
+
+def test_explicit_unsupported_and_concerning_results_still_handoff(
+    monkeypatch, public_directory
+):
+    monkeypatch.setattr(mia, "mia_settings", enabled)
+    for urgency, reason in [
+        ("routine_candidate", "MIA_SCOPE_UNSUPPORTED"),
+        ("prompt_assessment", "MIA_PROMPT_ASSESSMENT_SIGNAL"),
+        ("routine_candidate", "MIA_URGENCY_UNCERTAIN"),
+    ]:
+        monkeypatch.setattr(
+            mia.mia_jev,
+            "classify",
+            lambda _, u=urgency, r=reason: mia_jev.Decision(
+                u, "unsupported", None, True, reason_code=r
+            ),
+        )
+        result = mia.message(MiaMessage(message="I need help choosing care"))
+        assert result.action == "handoff" and not result.call112 and not result.doctors
+    public_directory.assert_not_called()
+
+
+def test_uncertain_urgency_precedes_missing_information():
+    candidate = payload(urgency="insufficient", scope="allergy")
+    candidate["answers"]["urgency"]["probabilities"] = {
+        "emergency": 0.02,
+        "prompt_assessment": 0.0,
+        "routine_candidate": 0.0,
+        "insufficient": 0.98,
+    }
+    result = mia_jev.validate(candidate, "I keep sneezing and have an itchy nose")
+    assert result.kind is None and result.reason_code == "MIA_URGENCY_UNCERTAIN"
