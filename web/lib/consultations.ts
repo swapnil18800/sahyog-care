@@ -70,7 +70,7 @@ export function consultationError(error: unknown): string {
     AI_BUDGET_EXCEEDED:
       'The configured AI spending limit has been reached. Your draft is preserved.',
     AI_PROVIDER_UNAVAILABLE:
-      'Transcription could not be completed. Retry your recording or enter the transcript manually.',
+      'The AI service could not complete this step. Any saved transcript is preserved; review it below before retrying.',
     AI_OUTPUT_INVALID:
       'The model output could not be verified. Review the transcript and try again.',
     APPOINTMENT_CANCELLED:

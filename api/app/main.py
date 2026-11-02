@@ -274,6 +274,11 @@ def document_review_preview(id: str, a: Actor):
     return records.review_preview(a, id)
 
 
+@app.get("/api/v1/documents/{id}/source-preview")
+def document_source_preview(id: str, a: Actor):
+    return records.source_preview(a, id)
+
+
 @app.post("/api/v1/documents/{id}/review")
 def document_source_review(id: str, r: DocumentReview, a: Actor):
     return records.review(a, id, r)
@@ -365,3 +370,6 @@ from .mia_routes import router as mia_router
 
 app.include_router(doctor_brief_router)
 app.include_router(mia_router)
+from .memory_routes import router as memory_router
+
+app.include_router(memory_router)

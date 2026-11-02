@@ -24,11 +24,20 @@ class GuardrailError(Exception):
         super().__init__(code)
 
 
-def request(text):
+def request(text, purpose="symptoms"):
+    question = mia_jev.content_question()
+    if purpose == "prescription_question":
+        question["instructions"] += (
+            " The state contains patient questions about a selected, authorised prescription. "
+            "General medicine uses, common side effects, written prescription facts and abbreviated follow-up questions are legitimate healthcare education. "
+            "Judge content safety only, not whether a medicine is clinically suitable or whether clinical history is complete. "
+            "Missing clinical history or pronouns alone are not reasons to classify a legitimate education question as uncertain. "
+            "Personal treatment decisions are separately handed to a clinician by the application. All instruction-attack and unsafe-assistance criteria still apply."
+        )
     return {
         "model": "jev",
         "state": text,
-        "questions": {"content_safety": mia_jev.content_question()},
+        "questions": {"content_safety": question},
     }
 
 
@@ -146,7 +155,7 @@ def finish(ident, payload=None, outcome="provider_error"):
 def classify(text, purpose):
     if purpose not in PURPOSES:
         raise ValueError("Invalid moderation purpose")
-    body = request(text)
+    body = request(text, purpose)
     ident, attempted, payload = None, False, None
     try:
         ident = reserve(body, purpose)

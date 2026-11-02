@@ -108,6 +108,48 @@ def test_source_quote_schema_rejects_invented_content(monkeypatch):
         gateway.classify({}, "test", "Patient: I feel cold")
 
 
+@pytest.mark.parametrize(
+    "code",
+    [
+        "AI_PROVIDER_UNAVAILABLE",
+        "AI_RESPONSE_INVALID",
+        "SOAP_EVIDENCE_INVALID",
+        "AI_DAILY_BUDGET_REACHED",
+    ],
+)
+def test_provider_failure_returns_grounded_editable_draft_without_retry(
+    monkeypatch, code
+):
+    from api.app.ai import consultation_workflow
+    from unittest.mock import Mock
+
+    monkeypatch.setattr(consultation_workflow, "settings", config)
+    classify = Mock(side_effect=HTTPException(503, detail={"code": code}))
+    monkeypatch.setattr(gateway, "classify", classify)
+    text = "Patient: I feel tired.\nDoctor: We will review your previous report."
+    result = consultation_workflow.run({"id": "actor"}, "visit", text)
+    assert result["transcript"] == text
+    assert result["mode"] == "manual_extractive_provider_fallback"
+    assert result["soap"]["subjective"] == text
+    assert result["soap"]["plan_as_stated"] == "Not discussed."
+    classify.assert_called_once()
+
+
+def test_draft_does_not_hide_unrelated_errors(monkeypatch):
+    from api.app.ai import consultation_workflow
+    from unittest.mock import Mock
+
+    monkeypatch.setattr(consultation_workflow, "settings", config)
+    monkeypatch.setattr(
+        gateway,
+        "classify",
+        Mock(side_effect=HTTPException(403, detail={"code": "ACCESS_DENIED"})),
+    )
+    with pytest.raises(HTTPException) as exc:
+        consultation_workflow.run({}, "visit", "Patient: Synthetic report.")
+    assert exc.value.status_code == 403
+
+
 def test_provider_payload_no_retry_and_unknown_cost_pending(monkeypatch):
     monkeypatch.setattr(gateway, "settings", config)
     reservations = []

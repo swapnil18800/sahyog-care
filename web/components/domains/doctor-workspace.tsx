@@ -387,9 +387,11 @@ function ConsultationPanel({
                   {soap ? 'Regenerate SOAP draft' : 'Create SOAP draft'}
                 </Button>
                 <span>
-                  {enabled
-                    ? 'Source-grounded draft · Doctor review required'
-                    : 'Extractive draft from the transcript · No model call'}
+                  {consultation?.mode === 'manual_extractive_provider_fallback'
+                    ? 'AI drafting unavailable · Local extractive draft · Review and complete each section'
+                    : enabled
+                      ? 'Source-grounded draft · Doctor review required'
+                      : 'Extractive draft from the transcript · No model call'}
                 </span>
               </div>
             )}

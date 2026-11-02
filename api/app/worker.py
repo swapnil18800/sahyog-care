@@ -12,6 +12,7 @@ if __name__ == "__main__":
             with safe_span("worker.refresh_slots"):
                 with transaction() as db:
                     db.execute("select care.refresh_slots()")
+                    db.execute("select care.purge_expired_chat_memories()")
             last_schedule_refresh = time.monotonic()
         if os.environ.get("SAHYOG_DOCKER"):
             Path("/tmp/sahyog-worker-alive").touch()

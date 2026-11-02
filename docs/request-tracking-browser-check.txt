@@ -1,0 +1,1 @@
+PASS: tracking UI absent on desktop/mobile; four unique generated JSON tracking IDs match request headers; independent server IDs returned; model_called=false throughout; no overflow/browser errors.

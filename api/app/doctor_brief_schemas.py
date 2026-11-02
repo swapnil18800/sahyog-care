@@ -4,6 +4,8 @@ from datetime import date as CalendarDate, datetime
 from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 from .consultation_schemas import DoctorAppointment
+from .memory_schemas import MemoryOut
+from uuid import UUID
 
 
 class DoctorIdentity(BaseModel):
@@ -56,6 +58,13 @@ class DoctorAssistantRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     message: str = Field(min_length=1, max_length=2000)
     date: CalendarDate | None = None
+    previous_intent: (
+        Literal["brief", "appointments", "patients", "busiest", "articles", "surgery"]
+        | None
+    ) = None
+    previous_date: CalendarDate | None = None
+    memory_version: int | None = Field(default=None, ge=1)
+    turn_id: UUID | None = None
 
 
 class DoctorAssistantResponse(BaseModel):
@@ -66,3 +75,4 @@ class DoctorAssistantResponse(BaseModel):
     articles: list[ReadingArticle] = Field(default_factory=list)
     bounded: Literal[True] = True
     model_called: Literal[False] = False
+    memory: MemoryOut | None = None

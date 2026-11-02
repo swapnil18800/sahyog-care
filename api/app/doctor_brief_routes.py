@@ -22,4 +22,4 @@ def brief(a: Actor, date: CalendarDate | None = None):
 
 @router.post("/doctor/assistant", response_model=DoctorAssistantResponse)
 def assistant(a: Actor, request: DoctorAssistantRequest):
-    return doctor_brief.answer(a, request.message, request.date)
+    return doctor_brief.respond(a, request)

@@ -149,6 +149,71 @@ def test_ready_state_alone_cannot_bypass_upload_review(change):
         records.require_ready(doc)
 
 
+def test_owner_can_preview_safe_unapproved_file_without_releasing_extraction(
+    monkeypatch,
+):
+    from api.app.services import access
+
+    monkeypatch.setattr(access, "audit", lambda *a: None)
+    raw = blank_pdf()
+    doc = {
+        "id": "upload-test",
+        "patient_id": "patient-001",
+        "object_key": "private/test",
+        "state": "needs_review",
+        "integrity_state": "verified",
+        "scan_state": "clean",
+        "review_state": "pending",
+        "source_verified": False,
+        "intake_kind": "reviewed_upload",
+        "mime": "application/pdf",
+        "sha256": hashlib.sha256(raw).hexdigest(),
+        "size_bytes": len(raw),
+    }
+    monkeypatch.setattr(records, "document", lambda *a: doc)
+    monkeypatch.setattr(
+        records, "storage", lambda: type("Storage", (), {"get": lambda *a: raw})()
+    )
+    monkeypatch.setattr(records, "audit", lambda *a: None)
+    renderer = Mock(
+        return_value=[{"page": 1, "image_data_url": "data:image/png;base64,test"}]
+    )
+    monkeypatch.setattr(intake, "preview_images", renderer)
+    extractor = Mock(side_effect=AssertionError("Preview must not run OCR"))
+    monkeypatch.setattr(intake, "extracted_pages", extractor)
+    owner = {"id": "patient-actor", "role": "patient", "patient_ids": ["patient-001"]}
+    assert records.source_preview(owner, doc["id"])["images"][0]["page"] == 1
+    extractor.assert_not_called()
+    with pytest.raises(HTTPException):
+        records.require_ready(doc)
+    for actor in [
+        owner | {"patient_ids": ["patient-002"]},
+        owner | {"role": "caregiver"},
+        owner | {"role": "doctor"},
+        owner | {"role": "front_desk"},
+    ]:
+        with pytest.raises(HTTPException) as exc:
+            records.source_preview(actor, doc["id"])
+        assert exc.value.status_code == 403
+    for change in [
+        {"scan_state": "unavailable"},
+        {"scan_state": "blocked"},
+        {"integrity_state": "failed"},
+        {"state": "processing"},
+        {"review_state": "rejected"},
+    ]:
+        previous = doc.copy()
+        doc.update(change)
+        with pytest.raises(HTTPException):
+            records.source_preview(owner, doc["id"])
+        doc.update(previous)
+    renderer.assert_called_once()
+    doc["sha256"] = "0" * 64
+    with pytest.raises(HTTPException):
+        records.source_preview(owner, doc["id"])
+    renderer.assert_called_once()
+
+
 def test_ownership_and_readiness_precede_guardrail_or_answer(monkeypatch):
     from api.app.services import guardrails
 

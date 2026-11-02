@@ -157,6 +157,10 @@ def run(actor, consultation_id, task, content, input_bound, *, audio=False):
                 json=body,
                 timeout=httpx.Timeout(120, connect=10),
             )
+            telemetry.set_attributes(
+                telemetry.trace.get_current_span(),
+                **{"http.response.status_code": response.status_code},
+            )
         if response.status_code != 200:
             deny("AI_PROVIDER_UNAVAILABLE", 503)
         payload = response.json()

@@ -134,9 +134,52 @@ def require_ready(d):
 def answer(actor, request):
     # Ownership and intake gates precede any question moderation/model call.
     evidence = pages(actor, request.document_id)
+    history = getattr(request, "history", [])
+    if any(turn.document_id != request.document_id for turn in history):
+        deny("PRESCRIPTION_CONTEXT_MISMATCH", 422)
     from .guardrails import check
+    from . import prescription_chat, chat_memory
+    from types import SimpleNamespace
 
-    decision = check(request.question, purpose="prescription_question")
+    memory_row, duplicate = (None, None)
+    medicine_name = getattr(request, "medicine_name", None)
+    if getattr(request, "memory_version", None) is not None:
+        memory_row, duplicate = chat_memory.prepare(
+            actor,
+            "prescription",
+            request.document_id,
+            request.memory_version,
+            request.turn_id,
+            request.question,
+            evidence,
+        )
+        history = [
+            SimpleNamespace(question=t["question"][:400])
+            for t in memory_row["turns"][-3:]
+        ]
+        if memory_row["turns"]:
+            medicine_name = memory_row["turns"][-1].get("medicine_name")
+        if duplicate:
+            result = prescription_chat.answer(
+                request.document_id,
+                request.question,
+                evidence,
+                [] if duplicate.get("medicine_name") else history,
+                duplicate.get("medicine_name"),
+            )
+            result["memory"] = chat_memory.metadata(memory_row)
+            return result
+
+    names = prescription_chat.available_medicines(
+        list(prescription_chat.source_lines(request.document_id, evidence))
+    )
+    decision = check(
+        "Prescription conversation; recorded generic names: "
+        + ", ".join(names)
+        + "\n"
+        + "\n".join([turn.question for turn in history] + [request.question]),
+        purpose="prescription_question",
+    )
     if not decision.allowed:
         action = (
             "guardrail_unavailable"
@@ -148,7 +191,23 @@ def answer(actor, request):
             )
         )
         return {"action": action, "answer": None, "citations": []}
-    return intake.factual_answer(request.document_id, request.question, evidence)
+    result = prescription_chat.answer(
+        request.document_id,
+        request.question,
+        evidence,
+        history,
+        medicine_name,
+    )
+    result["memory"] = chat_memory.append(
+        actor,
+        "prescription",
+        request.document_id,
+        memory_row,
+        getattr(request, "turn_id", None),
+        request.question,
+        result,
+    )
+    return result
 
 
 def intent(actor, request):
@@ -531,6 +590,29 @@ def review_preview(actor, id):
         "authenticity": "not_automatically_proven",
         "images": images,
     }
+
+
+def source_preview(actor, id):
+    """Owner-only sanitised file view, independent of clinical source approval."""
+    d = document(actor, id)
+    patient_access(actor, d["patient_id"], "upload", id)
+    if (
+        "object_key" not in d
+        or d.get("state") not in {"ready", "needs_review"}
+        or d.get("integrity_state") != "verified"
+        or d.get("scan_state") not in {"clean", "trusted_fixture"}
+        or d.get("review_state") == "rejected"
+    ):
+        deny("DOCUMENT_PREVIEW_UNAVAILABLE", 409)
+    try:
+        raw = storage().get(d["object_key"])
+        intake.integrity(raw, d["sha256"], d["size_bytes"])
+        intake.structure(raw, d["mime"])
+        images = intake.preview_images(raw, d["mime"])
+    except (FileNotFoundError, intake.IntakeError):
+        deny("DOCUMENT_PREVIEW_UNAVAILABLE", 409)
+    audit(actor, "document_source_preview", id)
+    return {"id": id, "images": images, "authenticity": "not_automatically_proven"}
 
 
 def review(actor, id, request):

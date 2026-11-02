@@ -346,6 +346,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/documents/{id}/source-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Document Source Preview */
+        get: operations["document_source_preview_api_v1_documents__id__source_preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/documents/{id}/review": {
         parameters: {
             query?: never;
@@ -754,6 +771,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/chat-memory/{flow}/{context}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read */
+        get: operations["read_api_v1_chat_memory__flow___context__get"];
+        /** Update */
+        put: operations["update_api_v1_chat_memory__flow___context__put"];
+        post?: never;
+        /** Forget */
+        delete: operations["forget_api_v1_chat_memory__flow___context__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat-memory/{flow}/{context}/turns/{turn_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Forget Turn */
+        delete: operations["forget_turn_api_v1_chat_memory__flow___context__turns__turn_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -766,6 +819,25 @@ export interface components {
             answer?: string | null;
             /** Citations */
             citations?: components["schemas"]["Citation"][];
+            /**
+             * Kind
+             * @default prescription_fact
+             * @enum {string}
+             */
+            kind: "prescription_fact" | "general_education" | "clarification" | "handoff";
+            /** References */
+            references?: components["schemas"]["MedicineReference"][];
+            /** Medicine Names */
+            medicine_names?: string[];
+            /** Suggested Questions */
+            suggested_questions?: string[];
+            /**
+             * Clinical Approved
+             * @default false
+             * @constant
+             */
+            clinical_approved: false;
+            memory?: components["schemas"]["MemoryOut"] | null;
         };
         /** AppointmentOut */
         AppointmentOut: {
@@ -970,6 +1042,14 @@ export interface components {
             message: string;
             /** Date */
             date?: string | null;
+            /** Previous Intent */
+            previous_intent?: ("brief" | "appointments" | "patients" | "busiest" | "articles" | "surgery") | null;
+            /** Previous Date */
+            previous_date?: string | null;
+            /** Memory Version */
+            memory_version?: number | null;
+            /** Turn Id */
+            turn_id?: string | null;
         };
         /** DoctorAssistantResponse */
         DoctorAssistantResponse: {
@@ -994,6 +1074,7 @@ export interface components {
              * @constant
              */
             model_called: false;
+            memory?: components["schemas"]["MemoryOut"] | null;
         };
         /** DoctorBrief */
         DoctorBrief: {
@@ -1177,6 +1258,70 @@ export interface components {
             role_label: string;
             /** Patients */
             patients: components["schemas"]["ReceptionPatient"][];
+        };
+        /** MedicineReference */
+        MedicineReference: {
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+            /** Checked On */
+            checked_on: string;
+        };
+        /** MemoryDelete */
+        MemoryDelete: {
+            /** Expected Version */
+            expected_version: number;
+        };
+        /** MemoryOut */
+        MemoryOut: {
+            /**
+             * Enabled
+             * @default false
+             */
+            enabled: boolean;
+            /**
+             * Version
+             * @default 0
+             */
+            version: number;
+            /** Expires At */
+            expires_at?: string | null;
+            /**
+             * Text Size
+             * @default standard
+             * @enum {string}
+             */
+            text_size: "standard" | "large";
+            /** Turns */
+            turns?: {
+                [key: string]: unknown;
+            }[];
+            /** Episodes */
+            episodes?: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Source Changed
+             * @default false
+             */
+            source_changed: boolean;
+            /**
+             * Source Unavailable
+             * @default false
+             */
+            source_unavailable: boolean;
+        };
+        /** MemoryUpdate */
+        MemoryUpdate: {
+            /** Expected Version */
+            expected_version: number;
+            /**
+             * Text Size
+             * @default standard
+             * @enum {string}
+             */
+            text_size: "standard" | "large";
         };
         /** MiaAssessment */
         MiaAssessment: {
@@ -1590,12 +1735,27 @@ export interface components {
             /** Expected Version */
             expected_version: number;
         };
+        /** PrescriptionTurn */
+        PrescriptionTurn: {
+            /** Document Id */
+            document_id: string;
+            /** Question */
+            question: string;
+        };
         /** Question */
         Question: {
             /** Document Id */
             document_id: string;
             /** Question */
             question: string;
+            /** History */
+            history?: components["schemas"]["PrescriptionTurn"][];
+            /** Medicine Name */
+            medicine_name?: ("Metformin" | "Amlodipine" | "Levothyroxine" | "Cetirizine") | null;
+            /** Memory Version */
+            memory_version?: number | null;
+            /** Turn Id */
+            turn_id?: string | null;
         };
         /** ReadingArticle */
         ReadingArticle: {
@@ -2590,6 +2750,39 @@ export interface operations {
             };
         };
     };
+    document_source_preview_api_v1_documents__id__source_preview_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     document_source_review_api_v1_documents__id__review_post: {
         parameters: {
             query?: never;
@@ -3413,6 +3606,155 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MiaResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_api_v1_chat_memory__flow___context__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                flow: "doctor" | "prescription";
+                context: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemoryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_api_v1_chat_memory__flow___context__put: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                flow: "doctor" | "prescription";
+                context: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemoryUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemoryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    forget_api_v1_chat_memory__flow___context__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                flow: "doctor" | "prescription";
+                context: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemoryDelete"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemoryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    forget_turn_api_v1_chat_memory__flow___context__turns__turn_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                flow: "doctor" | "prescription";
+                context: string;
+                turn_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemoryDelete"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemoryOut"];
                 };
             };
             /** @description Validation Error */

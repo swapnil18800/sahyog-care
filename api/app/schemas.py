@@ -1,6 +1,8 @@
 from datetime import date as CalendarDate, datetime
 from typing import Literal
 from pydantic import BaseModel, Field, ConfigDict
+from uuid import UUID
+from .memory_schemas import MemoryOut
 
 
 class Input(BaseModel):
@@ -16,9 +18,20 @@ class Booking(Input):
     front_desk_override: bool = False
 
 
+class PrescriptionTurn(Input):
+    document_id: str = Field(max_length=100)
+    question: str = Field(min_length=1, max_length=400)
+
+
 class Question(Input):
     document_id: str = Field(max_length=100)
     question: str = Field(min_length=1, max_length=500)
+    history: list[PrescriptionTurn] = Field(default_factory=list, max_length=3)
+    medicine_name: (
+        Literal["Metformin", "Amlodipine", "Levothyroxine", "Cetirizine"] | None
+    ) = None
+    memory_version: int | None = Field(default=None, ge=1)
+    turn_id: UUID | None = None
 
 
 class UploadIntent(Input):
@@ -106,10 +119,24 @@ class Citation(BaseModel):
     quote: str
 
 
+class MedicineReference(BaseModel):
+    title: str
+    url: str
+    checked_on: str
+
+
 class AnswerOut(BaseModel):
     action: str
     answer: str | None = None
     citations: list[Citation] = Field(default_factory=list)
+    kind: Literal[
+        "prescription_fact", "general_education", "clarification", "handoff"
+    ] = "prescription_fact"
+    references: list[MedicineReference] = Field(default_factory=list)
+    medicine_names: list[str] = Field(default_factory=list)
+    suggested_questions: list[str] = Field(default_factory=list)
+    clinical_approved: Literal[False] = False
+    memory: MemoryOut | None = None
 
 
 class ReceptionPatient(BaseModel):

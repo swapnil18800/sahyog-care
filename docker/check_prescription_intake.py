@@ -147,6 +147,19 @@ def _check_prescription_intake(client, tokens, passed, ids):
             pending["scan_state"] == "clean"
             and pending["reason"] == "source_verification_required"
         )
+        source_path = "/documents/" + id + "/source-preview"
+        source = client.get(source_path, headers=owner)
+        assert source.status_code == 200
+        assert set(source.json()) == {"id", "images", "authenticity"}
+        assert source.json()["images"][0]["image_data_url"].startswith(
+            "data:image/png;base64,"
+        )
+        assert client.get(source_path).status_code == 401
+        for denied in tokens:
+            if denied != "patient@sahyog.demo":
+                assert (
+                    client.get(source_path, headers=tokens[denied]).status_code == 403
+                )
         assert (
             client.get("/documents/" + id + "/pages", headers=owner).status_code == 409
         )
@@ -237,6 +250,36 @@ def _check_prescription_intake(client, tokens, passed, ids):
             answer["action"] == "answer_with_citations"
             and "Metformin" in answer["answer"]
         )
+        education = client.post(
+            "/questions",
+            headers=owner,
+            json={
+                "document_id": id,
+                "question": "What is it used for?",
+                "history": [{"document_id": id, "question": "Tell me about Metformin"}],
+            },
+        ).json()
+        assert education["kind"] == "general_education"
+        assert education["medicine_names"] == ["Metformin"]
+        assert (
+            education["references"][0]["url"]
+            == "https://www.nhs.uk/medicines/metformin/"
+        )
+        assert not education["clinical_approved"]
+        assert (
+            client.post(
+                "/questions",
+                headers=owner,
+                json={
+                    "document_id": id,
+                    "question": "What is it for?",
+                    "history": [
+                        {"document_id": "document-foreign", "question": "Metformin"}
+                    ],
+                },
+            ).status_code
+            == 422
+        )
         pages = client.get("/documents/" + id + "/pages", headers=owner).json()["items"]
         for cite in answer["citations"]:
             page = next(p for p in pages if p["page"] == cite["page"])
@@ -266,6 +309,12 @@ def _check_prescription_intake(client, tokens, passed, ids):
                 == 403
             )
     passed(
+        "prescription conversation resolves a follow-up to its source medicine and separately cites general NHS education; cross-document conversation context is rejected"
+    )
+    passed(
+        "owner can view sanitised uploaded PDF/PNG before source approval; unauthenticated, foreign patient and staff/caregiver preview requests denied; extracted details/chat remain gated"
+    )
+    passed(
         "untrusted fictional text PDF, PNG and scanned PDF require clean ClamAV plus explicitly shared assigned-doctor review before local extraction, OCR and exact-cited prescription facts"
     )
     passed(
@@ -280,6 +329,12 @@ def _check_prescription_intake(client, tokens, passed, ids):
     from api.app.storage import storage
 
     storage().put(d["object_key"], b"altered synthetic test bytes")
+    assert (
+        client.get(
+            "/documents/" + ids[-1] + "/source-preview", headers=owner
+        ).status_code
+        == 409
+    )
     assert (
         client.post(
             "/questions",

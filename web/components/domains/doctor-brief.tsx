@@ -15,6 +15,11 @@ import type { DoctorAssistantReply, DoctorDayBrief } from '@/lib/assistants';
 import { specialtyLabel } from '@/lib/specialties';
 import { Button, Message } from '../ui';
 import './doctor-brief.css';
+import {
+  ChatMemoryControls,
+  useChatMemory,
+  type SavedChatMemory,
+} from '../chat-memory';
 
 type Turn = {
   role: 'user' | 'assistant';
@@ -36,6 +41,25 @@ export default function DoctorBrief({ date }: { date?: string }) {
   const [busy, setBusy] = useState(false);
   const [retry, setRetry] = useState(0);
   const generation = useRef(0);
+  const memory = useChatMemory(
+    'doctor',
+    data?.date || null,
+    (saved) =>
+      setTurns(
+        saved.turns.flatMap((turn) => [
+          { role: 'user' as const, text: turn.question },
+          {
+            role: 'assistant' as const,
+            text: String(turn.response.message),
+            response: turn.response as unknown as DoctorAssistantReply,
+          },
+        ]),
+      ),
+    () => {
+      setTurns([]);
+      setQuestion('');
+    },
+  );
   useEffect(() => {
     const token = ++generation.current;
     setError('');
@@ -56,27 +80,53 @@ export default function DoctorBrief({ date }: { date?: string }) {
     };
   }, [date, retry]);
   async function ask(value: string) {
-    if (!value.trim() || busy) return;
+    if (!value.trim() || busy || memory.loading) return;
     const token = generation.current;
     setQuestion('');
     setBusy(true);
     setError('');
     setTurns((previous) => [
-      ...previous.slice(-9),
+      ...previous.slice(-23),
       { role: 'user', text: value.trim() },
     ]);
     try {
       const response = await post<DoctorAssistantReply>('/doctor/assistant', {
         message: value.trim(),
-        ...(date ? { date } : {}),
+        date: data?.date || date,
+        previous_intent: [
+          'brief',
+          'appointments',
+          'patients',
+          'busiest',
+          'articles',
+          'surgery',
+        ].includes(
+          turns.filter((turn) => turn.role === 'assistant').at(-1)?.response?.intent ||
+            '',
+        )
+          ? turns.filter((turn) => turn.role === 'assistant').at(-1)?.response?.intent
+          : null,
+        previous_date:
+          turns.filter((turn) => turn.role === 'assistant').at(-1)?.response?.brief
+            ?.date || null,
+        ...(memory.value.enabled
+          ? { memory_version: memory.value.version, turn_id: crypto.randomUUID() }
+          : {}),
       });
-      if (token === generation.current)
+      if (token === generation.current) {
         setTurns((previous) => [
-          ...previous.slice(-9),
+          ...previous.slice(-23),
           { role: 'assistant', text: response.message, response },
         ]);
+        memory.accept(response.memory as unknown as SavedChatMemory);
+      }
     } catch (e) {
-      if (token === generation.current) setError(humanError(e));
+      if (token === generation.current) {
+        setError(humanError(e));
+        setQuestion(value.trim());
+        if (e instanceof Error && e.message.startsWith('CHAT_MEMORY_'))
+          memory.refresh();
+      }
     } finally {
       if (token === generation.current) setBusy(false);
     }
@@ -171,7 +221,7 @@ export default function DoctorBrief({ date }: { date?: string }) {
               </div>
             </div>
             <section
-              className="doctor-assistant"
+              className={`doctor-assistant ${memory.value.text_size === 'large' ? 'chat-memory-large' : ''}`}
               aria-labelledby="doctor-assistant-title"
             >
               <div className="assistant-title">
@@ -179,6 +229,7 @@ export default function DoctorBrief({ date }: { date?: string }) {
                 <h2 id="doctor-assistant-title">A quick question?</h2>
               </div>
               <p>Your assigned appointments and selected reading, in one place.</p>
+              <ChatMemoryControls memory={memory} busy={busy} />
               <div className="doctor-chat-log" aria-live="polite" aria-busy={busy}>
                 {turns.map((turn, index) => (
                   <div className={`doctor-chat-turn ${turn.role}`} key={index}>
@@ -247,7 +298,7 @@ export default function DoctorBrief({ date }: { date?: string }) {
                   {data.prompts.slice(0, 3).map((prompt) => (
                     <button
                       key={prompt}
-                      disabled={busy}
+                      disabled={busy || memory.loading}
                       onClick={() => void ask(prompt)}
                     >
                       {prompt}
@@ -271,11 +322,11 @@ export default function DoctorBrief({ date }: { date?: string }) {
                   onChange={(event) => setQuestion(event.target.value)}
                   maxLength={2000}
                   placeholder="Ask about your day…"
-                  disabled={busy}
+                  disabled={busy || memory.loading}
                 />
                 <button
                   type="submit"
-                  disabled={busy || !question.trim()}
+                  disabled={busy || memory.loading || !question.trim()}
                   aria-label="Send doctor assistant question"
                 >
                   <Send size={18} />

@@ -20,9 +20,13 @@ def check():
     inference = response.json().get("inference", {})
     required = {"mia_enabled", "record_guardrail_enabled", "consultation_enabled"}
     if not required <= inference.keys():
-        raise RuntimeError("Inference status unavailable; update the API before running no-key acceptance")
+        raise RuntimeError(
+            "Inference status unavailable; update the API before running no-key acceptance"
+        )
     if any(inference[key] for key in required):
-        raise RuntimeError("Live inference is enabled. Acceptance stopped before model calls; use python3 docker/verify_fresh.py for isolated no-key checks")
+        raise RuntimeError(
+            "Live inference is enabled. Acceptance stopped before model calls; use python3 docker/verify_fresh.py for isolated no-key checks"
+        )
     from scripts.app.check_seed import check as check_seed
 
     check_seed()
@@ -452,6 +456,9 @@ def check():
     from docker.check_prescription_intake import check_prescription_intake
 
     check_prescription_intake(c, tokens, passed)
+    from docker.check_chat_memory import check as check_chat_memory
+
+    check_chat_memory()
     from docker.check_tracking import check_tracking
 
     check_tracking(c, passed)

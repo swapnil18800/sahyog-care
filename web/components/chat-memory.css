@@ -1,0 +1,67 @@
+.chat-memory-controls {
+  color: var(--navy);
+  margin: 16px 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface, #fff);
+}
+.chat-memory-controls summary {
+  cursor: pointer;
+  font-weight: 650;
+  min-height: 32px;
+}
+.chat-memory-controls p {
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 10px 0;
+}
+.chat-memory-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.chat-memory-actions label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+}
+.chat-memory-actions select {
+  min-height: 44px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px;
+  color: var(--navy);
+}
+.chat-memory-controls ol {
+  list-style: none;
+  padding: 0;
+}
+.chat-memory-controls li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.chat-memory-controls li > span {
+  flex: 1;
+  min-width: 140px;
+}
+.chat-memory-controls small {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.chat-memory-large .record-chat-answer p,
+.chat-memory-large .record-chat-question,
+.chat-memory-large .doctor-chat-turn > p {
+  font-size: 16px;
+  line-height: 1.8;
+}

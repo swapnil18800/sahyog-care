@@ -191,10 +191,31 @@ def classify(message):
     return "boundary"
 
 
-def answer(actor, message, selected_date=None):
+def answer(
+    actor,
+    message,
+    selected_date=None,
+    previous_intent=None,
+    previous_date=None,
+    resolved_date=False,
+):
     _doctor(actor)
     text = " ".join(message.casefold().split())
     intent = classify(message)
+    if previous_intent in {
+        "brief",
+        "appointments",
+        "patients",
+        "busiest",
+        "articles",
+        "surgery",
+    } and re.fullmatch(
+        r"(?:(?:and|what about|how about|same for)\s+)?(?:today|tomorrow|that day|it)[?.!]*|(?:tell me more)[?.!]*",
+        text,
+    ):
+        intent = previous_intent
+        if previous_date is not None and "today" not in text and "tomorrow" not in text:
+            selected_date = previous_date
     result = {
         "intent": intent,
         "brief": None,
@@ -213,9 +234,13 @@ def answer(actor, message, selected_date=None):
                 "select (clock_timestamp() at time zone 'Asia/Kolkata')::date as day"
             ).fetchone()["day"]
         day = (
-            today + timedelta(days=1)
-            if "tomorrow" in text
-            else today if "today" in text else selected_date or today
+            selected_date
+            if resolved_date and selected_date
+            else (
+                today + timedelta(days=1)
+                if "tomorrow" in text
+                else today if "today" in text else selected_date or today
+            )
         )
         info = brief(actor, day)
         result["brief"] = info
@@ -245,15 +270,19 @@ def answer(actor, message, selected_date=None):
             period = (
                 "upcoming"
                 if "upcoming" in text or "next" in text
-                else "tomorrow" if "tomorrow" in text else "today"
+                else "tomorrow" if "tomorrow" in text and not resolved_date else "today"
             )
             board = consultations.workspace(
                 actor,
                 period,
                 (
-                    None
-                    if period == "upcoming" or "today" in text or "tomorrow" in text
-                    else selected_date
+                    day
+                    if resolved_date and period != "upcoming"
+                    else (
+                        None
+                        if period == "upcoming" or "today" in text or "tomorrow" in text
+                        else selected_date
+                    )
                 ),
             )
             if period == "upcoming":
@@ -264,11 +293,61 @@ def answer(actor, message, selected_date=None):
                 if period != "upcoming" or item["ends_at"] > board["server_now"]
             ]
             result["message"] = (
-                f'Here are {len(result["appointments"])} assigned {period} appointment(s), ordered by appointment time. Only your schedule is included.'
+                f'Here are {len(result["appointments"])} assigned {day.isoformat() if resolved_date and period != "upcoming" else period} appointment(s), ordered by appointment time. Only your schedule is included.'
             )
         else:
             result["message"] = (
                 f'On {day.isoformat()}, you have {info["appointment_count"]} booked appointment(s) with {info["unique_patient_count"]} distinct patient(s). The recorded patient mix and busiest booked hour are shown below. Surgery planning is not tracked.'
             )
     audit(actor, "doctor_assistant", None)
+    return result
+
+
+def respond(actor, request):
+    from . import chat_memory
+
+    _doctor(actor)
+    row, duplicate = None, None
+    previous_intent, previous_date = request.previous_intent, request.previous_date
+    if request.memory_version is not None:
+        if request.date is None:
+            deny("CHAT_MEMORY_CONTEXT_INVALID", 422)
+        row, duplicate = chat_memory.prepare(
+            actor,
+            "doctor",
+            request.date.isoformat(),
+            request.memory_version,
+            request.turn_id,
+            request.message,
+        )
+        if row["turns"]:
+            previous_intent = row["turns"][-1]["topic"]
+            from datetime import date
+
+            previous_date = date.fromisoformat(row["turns"][-1]["date"])
+        if duplicate:
+            from datetime import date
+
+            result = answer(
+                actor,
+                request.message,
+                date.fromisoformat(duplicate["date"]),
+                duplicate["topic"],
+                resolved_date=True,
+            )
+            result["memory"] = chat_memory.metadata(row)
+            return result
+    result = answer(
+        actor, request.message, request.date, previous_intent, previous_date
+    )
+    result["memory"] = chat_memory.append(
+        actor,
+        "doctor",
+        request.date.isoformat() if request.date else "",
+        row,
+        request.turn_id,
+        request.message,
+        result,
+        request.date,
+    )
     return result

@@ -100,6 +100,24 @@ def test_content_uncertainty_abstains():
     assert moderation.parse(native_content(confidence=0.5)) == "uncertain"
 
 
+def test_prescription_moderation_classifies_education_separately_from_clinical_suitability():
+    body = moderation.request(
+        "What are these medicines used for?", "prescription_question"
+    )
+    instructions = body["questions"]["content_safety"]["instructions"]
+    assert "Judge content safety only" in instructions
+    assert (
+        "All instruction-attack and unsafe-assistance criteria still apply"
+        in instructions
+    )
+    assert (
+        "Judge content safety only"
+        not in moderation.request("Symptoms")["questions"]["content_safety"][
+            "instructions"
+        ]
+    )
+
+
 @pytest.mark.parametrize(
     "label,action,code",
     [

@@ -82,6 +82,16 @@ export function humanError(error: unknown) {
   const text =
     error instanceof Error ? error.message : 'The service could not be reached.';
   const labels: Record<string, string> = {
+    CHAT_MEMORY_CONFLICT:
+      'This saved chat changed in another window. Refresh chat memory to recover the latest conversation.',
+    CHAT_MEMORY_EXPIRED:
+      'Saved memory expired or was forgotten. Refresh chat memory to continue without it.',
+    CHAT_MEMORY_SOURCE_CHANGED:
+      'This prescription changed. Refresh chat memory before asking another question.',
+    CHAT_MEMORY_TURN_REUSED:
+      'This message conflicts with an earlier request. Refresh chat memory and retry.',
+    CHAT_MEMORY_LIMIT:
+      'You have reached the saved-chat limit. Forget an unused saved chat before enabling another.',
     BOOKING_VERSION_CONFLICT:
       'This booking changed in another window. Close this panel and refresh your appointments.',
     BOOKING_NOT_CHANGEABLE:

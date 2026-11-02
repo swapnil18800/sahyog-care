@@ -299,6 +299,12 @@
   overflow-wrap: anywhere;
 }
 .record-chat-answer .citation {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
   margin: 10px 7px 0 0;
 }
 .record-chat-thinking {

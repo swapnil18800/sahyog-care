@@ -7,6 +7,7 @@ scoped state and gateway without moving authorization or publication into a mode
 from typing import TypedDict
 from langgraph.graph import StateGraph, START, END
 from langsmith import tracing_context
+from fastapi import HTTPException
 from ..errors import deny
 from . import gateway
 from .settings import settings
@@ -61,10 +62,27 @@ def extractive(transcript):
 
 def draft(state):
     if settings().enabled:
-        soap = gateway.classify(
-            state["actor"], state["consultation_id"], state["transcript"]
-        )
-        mode = "openrouter_source_quotes"
+        try:
+            soap = gateway.classify(
+                state["actor"], state["consultation_id"], state["transcript"]
+            )
+            mode = "openrouter_source_quotes"
+        except HTTPException as exc:
+            code = exc.detail.get("code") if isinstance(exc.detail, dict) else None
+            if code not in {
+                "AI_PROVIDER_UNAVAILABLE",
+                "AI_RESPONSE_INVALID",
+                "SOAP_EVIDENCE_INVALID",
+                "AI_GATEWAY_NOT_CONFIGURED",
+                "AI_MODEL_PRICING_NOT_CONFIGURED",
+                "AI_ATTEMPT_BUDGET_TOO_SMALL",
+                "AI_DAILY_BUDGET_REACHED",
+            }:
+                raise
+            # No second paid attempt, fabricated source or relaxed grounding.
+            # The original attempt retains its existing accounting reservation.
+            soap = extractive(state["transcript"])
+            mode = "manual_extractive_provider_fallback"
     else:
         soap = extractive(state["transcript"])
         mode = "manual_extractive_no_inference"

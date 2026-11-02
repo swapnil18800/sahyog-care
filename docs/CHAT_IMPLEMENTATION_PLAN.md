@@ -207,6 +207,8 @@ Acceptance: one correlated turn across graph/provider/tool boundaries; distinct 
 
 ## Memory and privacy
 
+**Implemented exception, 2 November 2026:** the user authorized opt-in seven-day memory for the doctor day assistant and patient prescription chat. See [the implemented scope and retention contract](CHAT_MEMORY.md). Their private bounded PostgreSQL conversations, topic episodes and explicit text-size preference do not implement a longitudinal health profile or change Mia's care-navigation retention proposal below.
+
 Use three distinct stores of information:
 
 - Conversation state: recent turns, asked questions, selected language, user-reported facts with source-turn references, unresolved safety concerns, route-policy decision and selected appointment proposal. PostgreSQL-backed LangGraph checkpoints support reload/restart. Proposed default: a 24-hour thread lifetime, visible reset/delete controls and no cross-session health profile.
