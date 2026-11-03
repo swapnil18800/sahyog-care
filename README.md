@@ -234,7 +234,7 @@ docker compose --env-file docker/compose.defaults up -d --wait
 
 Docker generates internal Auth/database credentials. The default startup needs no paid API key: live models are disabled, while local PDF extraction/OCR and malware scanning are available. The acceptance runner stops before model calls if live inference is enabled; use `python3 docker/verify_fresh.py` for an isolated no-key check without changing the running app. See [fresh-stack verification](docs/docker-fresh-check.txt) for the last recorded role/data acceptance results.
 
-[Detailed setup/troubleshooting](docs/LOCAL_DOCKER.md) · [Verification evidence](docs/VERIFICATION.md) · [Architecture](docs/ARCHITECTURE.md)
+[Detailed setup/troubleshooting](docs/LOCAL_DOCKER.md) · [Verification evidence](docs/VERIFICATION.md) · [Manual test protocol](docs/MANUAL_TESTING.md) · [Architecture](docs/ARCHITECTURE.md)
 
 ## Prepare for an appointment
 
