@@ -45,7 +45,15 @@ def check_tracking(client, passed):
     assert row["status_code"] == 200 and row["duration_ms"] >= 0
     with httpx.Client(timeout=10) as traces:
         api_trace = _trace(traces, trace_id)
-        assert any(s["operationName"] == "api.request" for s in api_trace["spans"])
+        # Request spans are renamed "<METHOD> <route>"; operation.name keeps the kind.
+        assert any(
+            s["operationName"] == "api.request"
+            or any(
+                t["key"] == "operation.name" and t["value"] == "api.request"
+                for t in s["tags"]
+            )
+            for s in api_trace["spans"]
+        )
     passed(
         "every API call returns request/workflow/turn/OTel IDs and persists allowlisted route metadata; real API spans reach Jaeger"
     )
