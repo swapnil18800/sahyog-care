@@ -269,7 +269,7 @@ def check_scheduling(client, headers, passed):
         headers=headers,
         json={
             "document_id": "document-201",
-            "question": "What is the encounter status?",
+            "question": "What status is recorded for the historical encounter?",
         },
     ).json()
     citation = answer["citations"][0]

@@ -421,7 +421,7 @@ def classify_mia(body):
             result = httpx.post(
                 url, headers=headers, json=body, timeout=httpx.Timeout(25, connect=5)
             )
-        cost = result.headers.get("x-litellm-response-cost")
+            cost = result.headers.get("x-litellm-response-cost")
             telemetry.http_result(telemetry.trace.get_current_span(), result.status_code)
         if result.status_code != 200 or len(result.content) > 65536:
             raise MiaGatewayError(
