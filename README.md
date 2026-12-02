@@ -1,5 +1,7 @@
 # Sahyog Care
 
+Built together by [Bharath Parsam](https://github.com/bharathparsam) and [Swapnil Padhi](https://github.com/swapnil18800). Copied from [bharathparsam/sahyog_care](https://github.com/bharathparsam/sahyog_care) with its full commit history. All patient, clinician and medical data in this repository is synthetic.
+
 Local MVP for appointment booking, private medical records and clinician consultation review. It covers **type 2 diabetes, hypertension, hypothyroidism and allergic rhinitis** with natural fictional names, four medicine entries and 30 seeded records. Clinical sign-off and patient medication instructions remain withheld.
 
 The product plan has four flows: **Patient, Doctor, Medical store and Front desk**. Patient, doctor and front-desk workspaces exist; the medical-store workspace is planned. Its existing four-entry catalogue is fixture data, not a completed store flow. See [flow scope and delivery gates](docs/PRODUCT_FLOWS.md) and [dataset/asset retention](docs/DATA_RETENTION.md).
