@@ -8,6 +8,8 @@ The product plan has four flows: **Patient, Doctor, Medical store and Front desk
 
 The directory has **eight fictional clinicians in Pune and eight in Hyderabad**. Each city has two each in endocrinology, cardiology, allergy and immunology, and General Medicine (stored internally as `Internal medicine`). Filter by specialty or search a condition. Each profile shows its care focus. These are fictional profiles. [Specialty scope and sources](docs/CLINICIAN_DIRECTORY.md).
 
+**MCP + LangGraph prototype:** [`mcp/`](mcp/README.md) is a separate Python project that exposes booking, records, clinical and knowledge tools as MCP servers behind a LangGraph supervisor, with CLI, HTTP API and Claude Desktop/Code clients and a free-vs-paid model comparison. It runs on its own small synthetic SQLite dataset and does not yet call this app's services.
+
 ## Start the application
 
 Install and start **Docker Desktop with Compose v2**, then run from this directory:

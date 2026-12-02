@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "sahyog-knowledge": {
+      "command": "/ABSOLUTE/PATH/TO/sahyog-care/mcp/.venv/bin/python",
+      "args": ["/ABSOLUTE/PATH/TO/sahyog-care/mcp/servers/knowledge_server.py"]
+    },
+    "sahyog-clinical": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "http://127.0.0.1:8103/mcp", "--header", "Authorization:Bearer demo-dr-meera"]
+    },
+    "sahyog-records": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "http://127.0.0.1:8102/mcp", "--header", "Authorization:Bearer demo-dr-meera"]
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "sahyog-booking": {
+      "type": "http",
+      "url": "http://127.0.0.1:8101/mcp",
+      "headers": { "Authorization": "Bearer demo-arjun" }
+    },
+    "sahyog-records": {
+      "type": "http",
+      "url": "http://127.0.0.1:8102/mcp",
+      "headers": { "Authorization": "Bearer demo-arjun" }
+    },
+    "sahyog-knowledge": {
+      "type": "stdio",
+      "command": "/ABSOLUTE/PATH/TO/sahyog-care/mcp/.venv/bin/python",
+      "args": ["/ABSOLUTE/PATH/TO/sahyog-care/mcp/servers/knowledge_server.py"]
+    }
+  }
+}

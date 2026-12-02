@@ -1,0 +1,29 @@
+[project]
+name = "mcp-langgraph-hub"
+version = "0.1.0"
+description = "Multiple MCP servers + LangGraph multi-agent clients"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "mcp[cli]",
+    "langchain-mcp-adapters",
+    "langgraph",
+    "langchain",
+    "langchain-openai",
+    "python-dotenv",
+    "httpx",
+    "fastapi>=0.165.0",
+]
+
+[project.optional-dependencies]
+direct = [
+    "langchain-anthropic>=1.7.13",
+    "langchain-google-genai>=4.5.3",
+]
+
+[dependency-groups]
+dev = ["pytest", "pytest-asyncio"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
